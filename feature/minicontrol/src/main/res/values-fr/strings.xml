@@ -3,7 +3,7 @@
   <!-- Accessibility descriptions -->
   <string name="description_album_cover">Pochette de l’album</string>
   <string name="main_button_next_description">Lire le titre suivant</string>
-  <string name="main_button_play_pause_description">Lecture ou pause</string>
+  <string name="main_button_play_pause_description">Lire ou mettre en pause</string>
   <string name="main_button_previous_description">Lire le titre précédent</string>
   <string name="main_button_stop_description">Arrêter la lecture</string>
   <!-- Messages -->

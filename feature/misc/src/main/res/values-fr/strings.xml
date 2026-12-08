@@ -22,7 +22,7 @@
   <!-- What's New -->
   <string name="entry_type_bug">Correction de bug</string>
   <string name="entry_type_feature">Nouvelle fonctionnalité</string>
-  <string name="entry_type_removed">Supprimé</string>
+  <string name="entry_type_removed">Suppression</string>
   <string name="whats_new_empty">Aucun historique des modifications disponible</string>
   <string name="whats_new_got_it">J’ai compris</string>
   <string name="whats_new_latest_badge">Dernière</string>

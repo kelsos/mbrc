@@ -7,7 +7,7 @@
   <!-- Playback actions (used in notification) -->
   <string name="action_next">Suivant</string>
   <string name="action_pause">Pause</string>
-  <string name="action_play">Lecture</string>
+  <string name="action_play">Lire</string>
   <string name="action_previous">Précédent</string>
   <string name="action_learn_more">En savoir plus</string>
 

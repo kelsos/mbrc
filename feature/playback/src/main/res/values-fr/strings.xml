@@ -87,7 +87,7 @@
   <string name="track_details_duration">Durée</string>
   <string name="track_details_size">Taille</string>
   <string name="track_details_play_count">Nombre de lectures</string>
-  <string name="track_details_skip_count">Nombre de passages</string>
+  <string name="track_details_skip_count">Nombre de sauts</string>
   <string name="track_details_last_played">Dernière lecture</string>
   <string name="track_details_date_added">Date d’ajout</string>
   <string name="track_details_date_modified">Date de modification</string>

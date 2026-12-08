@@ -5,7 +5,7 @@
   <string name="navigate_back">Revenir en arrière</string>
 
   <!-- Common actions -->
-  <string name="action_play">Lecture</string>
+  <string name="action_play">Lire</string>
   <string name="action_retry">Réessayer</string>
   <string name="action_search_clear">Effacer la recherche</string>
 

@@ -4,7 +4,7 @@
   <string name="nav_connections">Connexions</string>
   <!-- Call actions -->
   <string name="action_none">Ne rien faire</string>
-  <string name="action_pause">Pause</string>
+  <string name="action_pause">Mettre en pause</string>
   <string name="action_reduce_volume">Baisser le volume</string>
   <string name="action_stop">Arrêter</string>
   <!-- Common -->
@@ -35,7 +35,7 @@
   <string name="connection_manager_no_connections_hint">Ajoutez une connexion manuellement ou recherchez MusicBee sur votre réseau</string>
   <string name="connection_manager_open_menu">Ajouter ou rechercher</string>
   <string name="connection_manager_port_error">Le port doit être compris entre 1 et 65535</string>
-  <string name="connection_manager_scan">RECHERCHER</string>
+  <string name="connection_manager_scan">Rechercher</string>
   <string name="connection_manager_scanning">Recherche de MusicBee sur votre réseau…</string>
   <!-- Connect link (QR code) -->
   <string name="connect_link_title">Se connecter à MusicBee</string>

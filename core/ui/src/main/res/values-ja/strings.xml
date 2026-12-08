@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Navigation -->
+  <string name="drawer_open">ナビゲーション ドロワーを開く</string>
+  <string name="navigate_back">戻る</string>
+
+  <!-- Common actions -->
+  <string name="action_play">再生</string>
+  <string name="action_retry">再試行</string>
+  <string name="action_search_clear">検索をクリア</string>
+
+  <!-- Common UI -->
+  <string name="menu_overflow_description">その他のオプション</string>
+
+  <!-- FAB -->
+  <string name="fab_open_menu">操作メニューを開く</string>
+  <string name="fab_close_menu">操作メニューを閉じる</string>
+  <string name="no_data">データがありません</string>
+
+  <!-- Queue results -->
+  <string name="queue_result__failure">再生キューに追加できませんでした</string>
+  <string name="queue_result__success">%1$sを再生キューに追加しました</string>
+
+  <!-- Errors -->
+  <string name="connection_error_network_unavailable">ネットワークに接続できません。ネットワーク接続を確認してください。</string>
+  <string name="paging_load_failed">このリストを読み込めませんでした</string>
+</resources>

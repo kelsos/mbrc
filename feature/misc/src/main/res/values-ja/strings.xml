@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Navigation -->
+  <string name="nav_help">ヘルプとフィードバック</string>
+
+  <!-- Common -->
+  <string name="description_close">閉じる</string>
+
+  <!-- Feedback -->
+  <string name="common_feedback">フィードバック</string>
+  <string name="feedback_button_text">フィードバックを送信</string>
+  <string name="feedback_chooser_title">フィードバックの送信方法…</string>
+  <string name="feedback_device_information"><![CDATA[デバイスとアプリの情報を含める]]></string>
+  <string name="feedback_logs">ログを含める</string>
+  <string name="feedback_title">アプリの使い心地はいかがですか？</string>
+  <string name="tab_help">ヘルプ</string>
+  <string name="help_webview_unavailable">このデバイスでは Android System WebView を読み込めなかったため、ここにヘルプページを表示できません。</string>
+  <string name="help_open_in_browser">ヘルプをブラウザで開く</string>
+
+  <!-- Output selection -->
+  <string name="output_selection__connection_error">接続エラー</string>
+  <string name="output_selection__no_devices">出力デバイスが見つかりません</string>
+  <string name="output_selection__unknown_error">不明なエラー</string>
+  <string name="output_selection_title">出力先を選択</string>
+
+  <!-- What\'s New -->
+  <string name="entry_type_bug">バグ修正</string>
+  <string name="entry_type_feature">新機能</string>
+  <string name="entry_type_removed">削除</string>
+  <string name="whats_new_empty">変更履歴はありません</string>
+  <string name="whats_new_got_it">OK</string>
+  <string name="whats_new_latest_badge">最新</string>
+  <string name="whats_new_subtitle">最近の更新と改善</string>
+  <string name="whats_new_title">最新情報</string>
+  <string name="whats_new_version">バージョン %1$s</string>
+</resources>

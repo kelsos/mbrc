@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Actions -->
+  <string name="action_refresh">更新</string>
+  <string name="action_search_clear">検索をクリア</string>
+
+  <!-- Album cover -->
+  <string name="description_album_cover">再生中の曲のアルバムアートワークを表示します。</string>
+
+  <!-- Empty states -->
+  <string name="albums_list_empty">アルバムが見つかりません</string>
+  <string name="artists_list_empty">アーティストが見つかりません</string>
+  <string name="common_empty_no_tracks">曲が見つかりません</string>
+  <string name="genres_list_empty">ジャンルが見つかりません</string>
+
+  <!-- Library -->
+  <string name="common_library">ライブラリ</string>
+  <string name="library__sync_complete">同期が完了しました。%1$s、%2$s、%3$s、%4$s、%5$sを利用できます。</string>
+  <string name="library__sync_failed">ライブラリのメタデータ同期が不完全か、失敗しました。再生キューへの追加が正しく動作しない可能性があります。</string>
+  <string name="library__sync_progress">%3$sを同期しています (%1$d/%2$d)</string>
+  <string name="library_action__sync">ライブラリを同期</string>
+  <string name="library_album_artists_only">アルバムアーティストのみ</string>
+  <string name="library_menu__sync_state">ライブラリの同期状態</string>
+  <string name="library_search_hint">ライブラリを検索</string>
+  <string name="library_stats__description">MusicBee Remote で現在利用できるメタデータは次のとおりです:</string>
+  <string name="library_stats__title">ライブラリの同期情報</string>
+
+  <!-- Media types -->
+  <string name="media__albums">アルバム</string>
+  <string name="media__artists">アーティスト</string>
+  <string name="media__covers">アートワーク</string>
+  <string name="media__genres">ジャンル</string>
+  <string name="media__playlists">プレイリスト</string>
+  <string name="media__tracks">曲</string>
+
+  <!-- Menu -->
+  <string name="menu_overflow_description">その他のオプション</string>
+  <string name="menu_go_to_albums">アルバムへ移動</string>
+  <string name="menu_play">今すぐ再生</string>
+  <string name="menu_play_artist">今すぐ再生 (アーティスト)</string>
+  <string name="menu_play_queue_all">今すぐ再生 (すべてキューに追加)</string>
+  <string name="menu_queue_last">キューの最後に追加</string>
+  <string name="menu_queue_next">次に再生</string>
+  <string name="menu_play_all">すべて再生</string>
+  <string name="menu_shuffle_all">すべてシャッフル</string>
+  <string name="library__play_all_success">ライブラリ全体を再生しています</string>
+  <string name="library__play_all_failed">ライブラリを再生できませんでした</string>
+
+  <!-- Sync notification -->
+  <string name="notification__sync_description">ライブラリのメタデータを同期しています</string>
+  <string name="notification__sync_progress_albums">アルバム (%1$d/%2$d)</string>
+  <string name="notification__sync_progress_artists">アーティスト (%1$d/%2$d)</string>
+  <string name="notification__sync_progress_covers">アートワーク (%1$d/%2$d)</string>
+  <string name="notification__sync_progress_genres">ジャンル (%1$d/%2$d)</string>
+  <string name="notification__sync_progress_playlists">プレイリスト (%1$d/%2$d)</string>
+  <string name="notification__sync_progress_tracks">曲 (%1$d/%2$d)</string>
+  <string name="notification__sync_title">ライブラリの同期</string>
+  <string name="sync_notification__channel_description">ライブラリのメタデータ同期の進行状況を表示します</string>
+  <string name="sync_notification__channel_name">ライブラリのメタデータ同期</string>
+
+  <!-- Errors -->
+  <string name="connection_error_network_unavailable">ネットワークに接続できません。ネットワーク接続を確認してください。</string>
+
+  <!-- Unknown values -->
+  <string name="non_album_tracks">アルバムに属さない曲</string>
+  <string name="empty_album">[空]</string>
+  <string name="unknown_album">不明なアルバム</string>
+  <string name="unknown_artist">不明なアーティスト</string>
+  <string name="unknown_title">不明なタイトル</string>
+
+  <!-- Sorting -->
+  <string name="sort_title">並べ替え</string>
+  <string name="sort_by_name">名前</string>
+  <string name="sort_by_track_title">タイトル</string>
+  <string name="sort_by_artist">アーティスト</string>
+  <string name="sort_by_album">アルバム</string>
+  <string name="sort_by_album_artist">アルバムアーティスト</string>
+  <string name="sort_by_year">年</string>
+  <string name="sort_ascending">昇順</string>
+  <string name="sort_descending">降順</string>
+  <string name="sort_button_description">並べ替えオプション</string>
+
+  <!-- View mode -->
+  <string name="album_view_grid">グリッド表示</string>
+  <string name="album_view_list">リスト表示</string>
+  <string name="album_view_mode_description">アルバムの表示モードを切り替え</string>
+</resources>

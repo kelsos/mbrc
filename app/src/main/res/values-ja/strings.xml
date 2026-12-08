@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- App branding -->
+  <string name="application_description">MusicBee 用リモコンアプリ</string>
+  <string name="application_starting">接続しています…</string>
+
+  <!-- Playback actions (used in notification) -->
+  <string name="action_next">次へ</string>
+  <string name="action_pause">一時停止</string>
+  <string name="action_play">再生</string>
+  <string name="action_previous">前へ</string>
+  <string name="action_learn_more">詳細</string>
+
+  <!-- Connection errors -->
+  <string name="connection_error_network_unavailable">ネットワークに接続できません。ネットワーク接続を確認してください。</string>
+  <string name="connection_error_server_not_found">MusicBee サーバーが見つかりません。プラグインが実行中か確認してください。</string>
+  <string name="connection_error_connection_timeout">接続がタイムアウトしました。ネットワークを確認して、もう一度お試しください。</string>
+  <string name="connection_error_connection_refused">接続が拒否されました。MusicBee が実行中か確認してください。</string>
+  <string name="connection_error_authentication_failed">認証に失敗しました。このデバイスは接続を許可されていません。</string>
+  <string name="connection_error_unsupported_protocol">このバージョンのプラグインには対応していません。プラグインを更新してください。</string>
+  <string name="connection_error_all_retries_exhausted">何度か試しましたが接続できませんでした。設定を確認してください。</string>
+  <string name="connection_error_unknown">接続エラー: %1$s</string>
+  <string name="connect_link_connecting_to">%1$s に接続しています</string>
+  <string name="connection_error_not_allowed">このデバイスは MusicBee への接続を許可されていません。</string>
+  <string name="connection_error_party_mode">パーティーモードではこの操作は使用できません。</string>
+  <string name="plugin_update_available">プラグインの更新があります。快適にご利用いただくため更新してください。</string>
+
+  <!-- Local network permission (Android 17+) -->
+  <string name="local_network_rationale_title">MusicBee に接続</string>
+  <string name="local_network_rationale_message">MusicBee Remote は、ローカル ネットワーク経由でパソコンの MusicBee を操作します。そのため Android の権限が必要です。権限がないと、アプリはパソコンを検出することも接続することもできません。</string>
+  <string name="local_network_rationale_continue">続行</string>
+  <string name="local_network_rationale_not_now">後で</string>
+  <string name="local_network_denied_banner">「付近のデバイス」の権限がオフのため、MusicBee に接続できません。</string>
+  <string name="local_network_denied_grant">許可</string>
+  <string name="drawer_connection_local_network_denied">権限が必要です</string>
+  <plurals name="connection_commands_dropped">
+    <item quantity="other">%d 件のコマンドを送信できず、破棄しました。</item>
+  </plurals>
+
+  <!-- Common -->
+  <string name="common_library">ライブラリ</string>
+  <string name="common_settings">設定</string>
+
+  <!-- Drawer/Navigation -->
+  <string name="navigation_track_not_in_library">ライブラリに曲が見つかりません。ライブラリを同期してみてください。</string>
+  <string name="drawer_connection_status_active">接続済み</string>
+  <string name="drawer_connection_status_off">オフライン</string>
+  <string name="drawer_connection_status_on">認証中</string>
+  <string name="drawer_connection_not_connected">未接続</string>
+  <string name="drawer_connection_connecting">接続しています…</string>
+  <string name="drawer_connection_connecting_cycle">接続しています (%1$d/%2$d)…</string>
+  <string name="drawer_section_music">ミュージック</string>
+  <string name="drawer_version">バージョン %1$s</string>
+  <string name="nav_queue">再生キュー</string>
+  <string name="nav_help">ヘルプとフィードバック</string>
+  <string name="nav_now_playing">再生中</string>
+  <string name="nav_playlists">プレイリスト</string>
+  <string name="nav_radio">ラジオ</string>
+  <string name="nav_connections">接続</string>
+
+  <!-- Notification -->
+  <string name="notification__session_channel_description">メディア操作の通知を表示するために使用します。</string>
+  <string name="notification__session_channel_name">MusicBee Remote セッション</string>
+  <string name="notification__live">ライブ</string>
+
+  <!-- Main button descriptions (used in widget previews and notification) -->
+  <string name="main_button_next_description">押すと次の曲を再生します。</string>
+  <string name="main_button_play_pause_description">押すと曲の再生を開始します。再生中の場合は一時停止します。</string>
+  <string name="main_button_previous_description">押すと前の曲を再生します。</string>
+
+  <!-- Service -->
+  <string name="info_service_description">このサービスは、アプリとプラグインの間の通信を担当します。</string>
+</resources>

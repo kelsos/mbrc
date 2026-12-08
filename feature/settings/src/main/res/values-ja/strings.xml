@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Navigation -->
+  <string name="nav_connections">接続</string>
+
+  <!-- Call actions -->
+  <string name="action_none">何もしない</string>
+  <string name="action_pause">一時停止</string>
+  <string name="action_reduce_volume">音量を下げる</string>
+  <string name="action_stop">停止</string>
+
+  <!-- Common -->
+  <string name="action_learn_more">詳細</string>
+  <string name="common_add">追加</string>
+  <string name="common_edit">編集</string>
+  <string name="common_library">ライブラリ</string>
+  <string name="common_settings">設定</string>
+  <string name="navigate_back">戻る</string>
+
+  <!-- Connection Manager -->
+  <string name="connection_manager_add_connection">接続を追加</string>
+  <string name="connection_manager_close_menu">メニューを閉じる</string>
+  <string name="connection_manager_default_indicator">デフォルトの接続</string>
+  <string name="connection_manager_delete">削除</string>
+  <string name="connection_manager_delete_confirm_title">接続を削除しますか？</string>
+  <string name="connection_manager_delete_confirm_message">%1$s を削除します。この操作は元に戻せません。</string>
+  <string name="connection_manager_discovery_no_wifi">Wi-Fi に接続していません</string>
+  <string name="connection_manager_discovery_not_found">ネットワーク上に MusicBee プラグインが見つかりません</string>
+  <string name="connection_manager_discovery_local_network_denied">「付近のデバイス」の権限がオフのため、スキャンできません</string>
+  <plurals name="connection_manager_discovery_success_count">
+    <item quantity="other">ネットワーク上に MusicBee プラグインが %d 件見つかりました</item>
+  </plurals>
+  <string name="connection_manager_edit_connection">接続を編集</string>
+  <string name="connection_manager_error_loading">接続の読み込み中にエラーが発生しました</string>
+  <string name="connection_manager_no_connections">接続が設定されていません</string>
+  <string name="connection_manager_no_connections_hint">手動で接続を追加するか、ネットワークをスキャンして MusicBee を検出してください</string>
+  <string name="connection_manager_open_menu">追加またはスキャン</string>
+  <string name="connection_manager_port_error">ポートは 1～65535 の範囲で指定してください</string>
+  <string name="connection_manager_scan">スキャン</string>
+  <string name="connection_manager_scanning">ネットワーク上の MusicBee を探しています…</string>
+
+  <!-- Connect link (QR code) -->
+  <string name="connect_link_title">MusicBee に接続</string>
+  <string name="connect_link_message">このパソコンを追加して接続しますか？</string>
+  <string name="connect_link_message_saved">%1$s は保存済みです。デフォルトに設定して接続しますか？</string>
+  <string name="connect_link_already_connected_title">設定済み</string>
+  <string name="connect_link_already_connected_message">%1$s はすでにデフォルトのパソコンで、MusicBee Remote は接続済みか接続中です。</string>
+  <string name="connect_link_addresses">アドレス</string>
+  <string name="connect_link_port">ポート %1$d</string>
+  <string name="connect_link_connect">接続</string>
+  <string name="connect_link_connecting">MusicBee を探しています…</string>
+  <string name="connect_link_unreachable_title">MusicBee から応答がありません</string>
+  <string name="connect_link_unreachable_message">どのアドレスからも応答がありませんでした。スマートフォンがパソコンと同じネットワークにあり、MusicBee が実行中か確認してください。</string>
+  <string name="connect_link_try_again">再試行</string>
+  <string name="connect_link_local_network_title">「付近のデバイス」の権限がオフです</string>
+  <string name="connect_link_local_network_message">このパソコンに接続するには、MusicBee Remote がローカル ネットワーク上のデバイスにアクセスできる必要があります。アクセスを許可してから接続してください。</string>
+  <string name="connect_link_grant_access">アクセスを許可</string>
+  <string name="connect_link_save_failed_title">このパソコンを追加できませんでした</string>
+  <string name="connect_link_save_failed_message">MusicBee は応答しましたが、アプリでこのパソコンを保存または接続できませんでした。もう一度お試しください。</string>
+  <string name="connect_link_rejected_title">このリンクは使用できません</string>
+  <string name="connect_link_error_not_a_link">これは MusicBee Remote の接続リンクではありません。</string>
+  <string name="connect_link_error_newer_version">このリンクは新しいバージョンのプラグインで作成されています。使用するには MusicBee Remote を更新してください。</string>
+  <string name="connect_link_error_malformed">このリンクは不完全か破損しています。プラグインで QR コードをもう一度表示して、スキャンし直してください。</string>
+  <string name="connect_link_error_no_local_address">このリンクはローカル ネットワーク外を指しているため、使用しませんでした。</string>
+
+  <!-- Connection dialog -->
+  <string name="settings_dialog_hint_host">ホスト名 / IP</string>
+  <string name="settings_dialog_hint_name">パソコン名</string>
+  <string name="settings_dialog_hint_port">ポート番号</string>
+  <string name="settings_dialog_save">保存</string>
+
+  <!-- Settings screen -->
+  <string name="setting_appearance_theme">テーマ</string>
+  <string name="setting_miscellaneous_debug_logging">デバッグログ</string>
+  <string name="setting_miscellaneous_debug_logging_summary">アプリのデバッグログを有効にします。すべてを記録するため、動作が遅くなることがあります。</string>
+  <string name="setting_miscellaneous_plugin_updates">プラグインの更新確認</string>
+  <string name="setting_miscellaneous_plugin_updates_summary">プラグインの新しいバージョンを定期的に確認します</string>
+  <string name="settings_appearance">外観</string>
+  <string name="settings_build_time_title">ビルド日時</string>
+  <string name="settings_miscellaneous">その他</string>
+  <string name="settings_miscellaneous_incoming_call_action">着信時の動作</string>
+  <string name="settings_oss_license">オープンソース ライセンス</string>
+  <string name="settings_revision_title">リビジョン</string>
+  <string name="settings_title_license">ライセンス</string>
+
+  <!-- Rating settings -->
+  <string name="settings_rating">評価</string>
+  <string name="setting_half_star_rating">半星単位の評価</string>
+  <string name="setting_half_star_rating_summary">0.5 刻みの評価を有効にします (0.5、1.5 など)</string>
+  <string name="setting_show_rating_on_player">プレーヤーに評価を表示</string>
+  <string name="setting_show_rating_on_player_summary">プレーヤー画面の曲情報の下に星の評価を表示します</string>
+  <string name="setting_keep_screen_on">画面をオンのままにする</string>
+  <string name="setting_keep_screen_on_never">しない</string>
+  <string name="setting_keep_screen_on_while_charging">充電中のみ</string>
+  <string name="setting_keep_screen_on_always">常に</string>
+
+  <!-- About -->
+  <string name="preferences_about_version">MusicBee Remote のバージョン</string>
+  <string name="preferences_category_about">MusicBee Remote について</string>
+  <string name="preferences_library_track_default_action_title">ライブラリの曲をタップしたときの動作</string>
+
+  <!-- Theme options -->
+  <string name="theme_dark">ダーク</string>
+  <string name="theme_light">ライト</string>
+  <string name="theme_system">システムに従う</string>
+
+  <!-- Queue menu -->
+  <string name="menu_play">今すぐ再生</string>
+  <string name="menu_play_queue_all">今すぐ再生 (すべてキューに追加)</string>
+  <string name="menu_queue_last">キューの最後に追加</string>
+  <string name="menu_queue_next">次に再生</string>
+
+  <!-- License -->
+  <string name="musicbee_remote_license_title">MusicBee Remote のライセンス</string>
+  <string name="licenses_search_placeholder">ソフトウェア ライブラリを検索…</string>
+  <string name="licenses_clear_search">検索をクリア</string>
+  <string name="licenses_retry">再試行</string>
+  <string name="licenses_no_results">「%1$s」に一致するソフトウェア ライブラリはありません</string>
+  <string name="licenses_empty">ソフトウェア ライブラリが見つかりません</string>
+  <string name="license_loading_error">ライセンスを読み込めませんでした</string>
+  <string name="licenses_loading_error">ソフトウェア ライブラリを読み込めませんでした</string>
+
+  <!-- Plugin update -->
+  <string name="plugin_update__description">すべての機能を利用するには、MusicBee プラグインをバージョン %1$s に更新してください。</string>
+  <string name="plugin_update__title">プラグインが古くなっています</string>
+  <string name="update_required__content_description">更新アイコン</string>
+</resources>

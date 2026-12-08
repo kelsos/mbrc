@@ -37,7 +37,7 @@
   <string name="connection_manager_no_connections_hint">Füge eine Verbindung manuell hinzu oder durchsuche dein Netzwerk nach MusicBee</string>
   <string name="connection_manager_open_menu">Hinzufügen oder suchen</string>
   <string name="connection_manager_port_error">Der Port muss zwischen 1 und 65535 liegen</string>
-  <string name="connection_manager_scan">SUCHEN</string>
+  <string name="connection_manager_scan">Suchen</string>
   <string name="connection_manager_scanning">MusicBee wird in deinem Netzwerk gesucht…</string>
 
   <!-- Connect link (QR code) -->

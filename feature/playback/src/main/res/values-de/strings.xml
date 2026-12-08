@@ -20,7 +20,7 @@
   <string name="refresh_failed">Aktualisierung fehlgeschlagen.</string>
 
   <!-- Last.fm -->
-  <string name="lastfm_love">Lieben</string>
+  <string name="lastfm_love">Lieblingstitel</string>
   <string name="lastfm_scrobble">Last.fm-Scrobbling</string>
 
   <!-- Lyrics -->
@@ -60,7 +60,7 @@
   <string name="player_go_to_album">Zum Album</string>
   <string name="player_go_to_artist">Zum Interpreten</string>
   <string name="player_lfm_ban">Auf Last.fm sperren</string>
-  <string name="player_lfm_love">Auf Last.fm lieben</string>
+  <string name="player_lfm_love">Auf Last.fm als Lieblingstitel markieren</string>
   <string name="player_live">LIVE</string>
   <string name="player_scrobbling">Scrobbling</string>
   <string name="player_screen_title">Player</string>

@@ -82,13 +82,13 @@
   <string name="track_details_genre">Genre</string>
   <string name="track_details_composer">Komponist</string>
   <string name="track_details_track">Titelnummer</string>
-  <string name="track_details_disc">CD</string>
+  <string name="track_details_disc">Disc</string>
   <string name="track_details_grouping">Gruppierung</string>
   <string name="track_details_publisher">Verlag</string>
   <string name="track_details_encoder">Encoder</string>
   <string name="track_details_comment">Kommentar</string>
   <string name="track_details_format">Format</string>
-  <string name="track_details_kind">Art</string>
+  <string name="track_details_kind">Typ</string>
   <string name="track_details_bitrate">Bitrate</string>
   <string name="track_details_sample_rate">Abtastrate</string>
   <string name="track_details_channels">Kanäle</string>

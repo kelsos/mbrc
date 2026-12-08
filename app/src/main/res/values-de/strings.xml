@@ -5,10 +5,10 @@
   <string name="application_starting">Verbindung wird hergestellt…</string>
 
   <!-- Playback actions (used in notification) -->
-  <string name="action_next">Weiter</string>
-  <string name="action_pause">Pause</string>
-  <string name="action_play">Wiedergabe</string>
-  <string name="action_previous">Zurück</string>
+  <string name="action_next">Nächster Titel</string>
+  <string name="action_pause">Pausieren</string>
+  <string name="action_play">Abspielen</string>
+  <string name="action_previous">Vorheriger Titel</string>
   <string name="action_learn_more">Weitere Informationen</string>
 
   <!-- Connection errors -->

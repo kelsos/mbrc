@@ -3,7 +3,7 @@
   <!-- Accessibility descriptions -->
   <string name="description_album_cover">Albumcover</string>
   <string name="main_button_next_description">Nächsten Titel abspielen</string>
-  <string name="main_button_play_pause_description">Wiedergabe oder Pause</string>
+  <string name="main_button_play_pause_description">Abspielen oder pausieren</string>
   <string name="main_button_previous_description">Vorherigen Titel abspielen</string>
   <string name="main_button_stop_description">Wiedergabe stoppen</string>
 

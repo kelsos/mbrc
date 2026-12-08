@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Navigation -->
+  <string name="nav_help">Aide et commentaires</string>
+  <!-- Common -->
+  <string name="description_close">Fermer</string>
+  <!-- Feedback -->
+  <string name="common_feedback">Commentaires</string>
+  <string name="feedback_button_text">Envoyer des commentaires</string>
+  <string name="feedback_chooser_title">Envoyer des commentaires avec…</string>
+  <string name="feedback_device_information"><![CDATA[Inclure les informations sur l’appareil et l’application]]></string>
+  <string name="feedback_logs">Inclure les journaux</string>
+  <string name="feedback_title">Que pensez-vous de l’application ?</string>
+  <string name="tab_help">Aide</string>
+  <string name="help_webview_unavailable">Impossible d’afficher l’aide ici, car Android System WebView n’a pas pu se charger sur cet appareil.</string>
+  <string name="help_open_in_browser">Ouvrir l’aide dans le navigateur</string>
+  <!-- Output selection -->
+  <string name="output_selection__connection_error">Erreur de connexion</string>
+  <string name="output_selection__no_devices">Aucun périphérique de sortie trouvé</string>
+  <string name="output_selection__unknown_error">Erreur inconnue</string>
+  <string name="output_selection_title">Choisir la sortie</string>
+  <!-- What's New -->
+  <string name="entry_type_bug">Correction de bug</string>
+  <string name="entry_type_feature">Nouvelle fonctionnalité</string>
+  <string name="entry_type_removed">Supprimé</string>
+  <string name="whats_new_empty">Aucun historique des modifications disponible</string>
+  <string name="whats_new_got_it">J’ai compris</string>
+  <string name="whats_new_latest_badge">Dernière</string>
+  <string name="whats_new_subtitle">Mises à jour et améliorations récentes</string>
+  <string name="whats_new_title">Nouveautés</string>
+  <string name="whats_new_version">Version %1$s</string>
+</resources>

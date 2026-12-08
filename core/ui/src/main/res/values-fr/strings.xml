@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Navigation -->
+  <string name="drawer_open">Ouvrir le panneau de navigation</string>
+  <string name="navigate_back">Revenir en arrière</string>
+
+  <!-- Common actions -->
+  <string name="action_play">Lecture</string>
+  <string name="action_retry">Réessayer</string>
+  <string name="action_search_clear">Effacer la recherche</string>
+
+  <!-- Common UI -->
+  <string name="menu_overflow_description">Plus d’options</string>
+
+  <!-- FAB -->
+  <string name="fab_open_menu">Ouvrir le menu des actions</string>
+  <string name="fab_close_menu">Fermer le menu des actions</string>
+  <string name="no_data">Aucune donnée disponible</string>
+
+  <!-- Queue results -->
+  <string name="queue_result__failure">Échec de l’ajout à la file d’attente</string>
+  <string name="queue_result__success">Ajouté à la file d’attente : %1$s</string>
+
+  <!-- Errors -->
+  <string name="connection_error_network_unavailable">Réseau inaccessible. Vérifiez votre connexion réseau.</string>
+  <string name="paging_load_failed">Impossible de charger cette liste</string>
+</resources>

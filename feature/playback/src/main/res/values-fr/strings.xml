@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Accessibility descriptions -->
+  <string name="description_album_cover">Affiche la pochette de l’album du titre en cours.</string>
+  <string name="main_button_mute_description">Appuyez pour activer ou désactiver le son.</string>
+  <string name="main_button_next_description">Appuyez pour lire le titre suivant.</string>
+  <string name="main_button_play_pause_description">Appuyez pour lancer la lecture, ou pour la mettre en pause si un titre est déjà en cours.</string>
+  <string name="main_button_previous_description">Appuyez pour lire le titre précédent.</string>
+  <string name="main_button_stop_description">Appuyez de manière prolongée pour arrêter la lecture.</string>
+  <string name="main_button_repeat_description">Appuyez pour changer le mode de répétition (tout/aucun).</string>
+  <string name="main_button_shuffle_description">Appuyez pour activer ou désactiver la lecture aléatoire.</string>
+  <string name="menu_overflow_description">Plus d’options</string>
+  <!-- Actions -->
+  <string name="action_search_clear">Effacer la recherche</string>
+  <!-- Errors -->
+  <string name="connection_error_network_unavailable">Réseau inaccessible. Vérifiez votre connexion réseau.</string>
+  <string name="radio__play_failed">Une erreur s’est produite lors de la lecture de la station de radio.</string>
+  <string name="refresh_failed">Échec de l’actualisation.</string>
+  <!-- Last.fm -->
+  <string name="lastfm_love">J’aime</string>
+  <string name="lastfm_scrobble">Scrobbling Last.fm</string>
+  <!-- Lyrics -->
+  <string name="lyrics_collapse">Réduire les paroles</string>
+  <string name="lyrics_composer">Compositeur : %1$s</string>
+  <string name="lyrics_loading">Chargement des paroles…</string>
+  <string name="lyrics_not_found">Aucune parole disponible</string>
+  <string name="nav_lyrics">Paroles</string>
+  <string name="no_lyrics">Aucune parole trouvée</string>
+  <!-- Now playing -->
+  <plurals name="now_playing__track_count">
+    <item quantity="one">%d titre en file d’attente</item>
+    <item quantity="many">%d de titres en file d’attente</item>
+    <item quantity="other">%d titres en file d’attente</item>
+  </plurals>
+  <string name="menu_remove_track">Retirer le titre</string>
+  <string name="nav_now_playing">En cours de lecture</string>
+  <string name="nav_queue">File d’attente</string>
+  <string name="now_playing__drag_handle">Faire glisser pour réorganiser</string>
+  <string name="now_playing__empty_list">Votre file d’attente est vide</string>
+  <string name="now_playing__scroll_to_playing">Aller au titre en cours</string>
+  <string name="now_playing__search_not_found">Aucun titre ne correspond à votre recherche</string>
+  <string name="now_playing__search_success">Lecture : %1$s</string>
+  <string name="now_playing_empty">La file d’attente est vide</string>
+  <string name="now_playing_move_failed">Impossible de déplacer le titre</string>
+  <string name="now_playing_search_hint">Rechercher dans la file d’attente</string>
+  <string name="now_playing_search_no_results">Aucun résultat</string>
+  <string name="now_playing_track_removed">Titre retiré de la file d’attente</string>
+  <!-- Output selection -->
+  <string name="output_error">Impossible de charger les sorties</string>
+  <string name="output_loading">Chargement des sorties…</string>
+  <string name="output_selection__no_devices">Aucun périphérique de sortie trouvé</string>
+  <string name="output_selection_title">Choisir la sortie</string>
+  <!-- Player -->
+  <string name="player_go_to_album">Voir l’album</string>
+  <string name="player_go_to_artist">Voir l’artiste</string>
+  <string name="player_lfm_ban">Bannir sur Last.fm</string>
+  <string name="player_lfm_love">Aimer sur Last.fm</string>
+  <string name="player_live">EN DIRECT</string>
+  <string name="player_scrobbling">Scrobbling</string>
+  <string name="player_screen_title">Lecteur</string>
+  <string name="player_track_rating">Note du titre</string>
+  <string name="player_volume">Volume</string>
+  <!-- Rating -->
+  <string name="rate_the_playing_track">Noter le titre en cours</string>
+  <string name="rating_bomb">Note « bombe »</string>
+  <string name="rating_clear_description">Effacer la note</string>
+  <string name="rating_star_description">Note de %1$.1f étoile(s)</string>
+  <!-- Track Details -->
+  <string name="track_details_title">Détails du titre</string>
+  <string name="track_details_section_metadata">Métadonnées</string>
+  <string name="track_details_section_file">Propriétés du fichier</string>
+  <string name="track_details_section_statistics">Statistiques</string>
+  <string name="track_details_album_artist">Artiste de l’album</string>
+  <string name="track_details_genre">Genre</string>
+  <string name="track_details_composer">Compositeur</string>
+  <string name="track_details_track">Piste</string>
+  <string name="track_details_disc">Disque</string>
+  <string name="track_details_grouping">Regroupement</string>
+  <string name="track_details_publisher">Éditeur</string>
+  <string name="track_details_encoder">Encodeur</string>
+  <string name="track_details_comment">Commentaire</string>
+  <string name="track_details_format">Format</string>
+  <string name="track_details_kind">Type</string>
+  <string name="track_details_bitrate">Débit</string>
+  <string name="track_details_sample_rate">Fréquence d’échantillonnage</string>
+  <string name="track_details_channels">Canaux</string>
+  <string name="track_details_duration">Durée</string>
+  <string name="track_details_size">Taille</string>
+  <string name="track_details_play_count">Nombre de lectures</string>
+  <string name="track_details_skip_count">Nombre de passages</string>
+  <string name="track_details_last_played">Dernière lecture</string>
+  <string name="track_details_date_added">Date d’ajout</string>
+  <string name="track_details_date_modified">Date de modification</string>
+  <!-- Unknown values -->
+  <string name="unknown_artist">Artiste inconnu</string>
+  <string name="unknown_title">Titre inconnu</string>
+</resources>

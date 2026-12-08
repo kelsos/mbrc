@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Accessibility descriptions -->
+  <string name="description_album_cover">Pochette de l’album</string>
+  <string name="main_button_next_description">Lire le titre suivant</string>
+  <string name="main_button_play_pause_description">Lecture ou pause</string>
+  <string name="main_button_previous_description">Lire le titre précédent</string>
+  <string name="main_button_stop_description">Arrêter la lecture</string>
+  <!-- Messages -->
+  <string name="mini_control_action_failed">L’action a échoué</string>
+  <string name="mini_control_network_unavailable">Réseau indisponible</string>
+  <!-- Unknown values -->
+  <string name="unknown_artist">Artiste inconnu</string>
+  <string name="unknown_title">Titre inconnu</string>
+</resources>

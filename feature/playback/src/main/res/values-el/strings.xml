@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Accessibility descriptions -->
+  <string name="description_album_cover">Εμφανίζει το εξώφυλλο του άλμπουμ του τρέχοντος κομματιού.</string>
+  <string name="main_button_mute_description">Ενεργοποιεί ή απενεργοποιεί τη σίγαση.</string>
+  <string name="main_button_next_description">Παίζει το επόμενο κομμάτι.</string>
+  <string name="main_button_play_pause_description">Ξεκινά την αναπαραγωγή ενός κομματιού ή την παύει αν παίζει ήδη.</string>
+  <string name="main_button_previous_description">Παίζει το προηγούμενο κομμάτι.</string>
+  <string name="main_button_stop_description">Με παρατεταμένο πάτημα διακόπτει την αναπαραγωγή.</string>
+  <string name="main_button_repeat_description">Αλλάζει τη λειτουργία επανάληψης (όλα/κανένα).</string>
+  <string name="main_button_shuffle_description">Αλλάζει την τυχαία αναπαραγωγή (ενεργή/ανενεργή).</string>
+  <string name="menu_overflow_description">Περισσότερες επιλογές</string>
+
+  <!-- Actions -->
+  <string name="action_search_clear">Διαγραφή αναζήτησης</string>
+
+  <!-- Errors -->
+  <string name="connection_error_network_unavailable">Το δίκτυο δεν είναι διαθέσιμο. Ελέγξτε τη σύνδεσή σας στο δίκτυο.</string>
+  <string name="radio__play_failed">Παρουσιάστηκε σφάλμα κατά την αναπαραγωγή του ραδιοφωνικού σταθμού.</string>
+  <string name="refresh_failed">Η ανανέωση απέτυχε.</string>
+
+  <!-- Last.fm -->
+  <string name="lastfm_love">Μου αρέσει</string>
+  <string name="lastfm_scrobble">Scrobbling στο Last.fm</string>
+
+  <!-- Lyrics -->
+  <string name="lyrics_collapse">Σύμπτυξη στίχων</string>
+  <string name="lyrics_composer">Συνθέτης: %1$s</string>
+  <string name="lyrics_loading">Φόρτωση στίχων…</string>
+  <string name="lyrics_not_found">Δεν υπάρχουν διαθέσιμοι στίχοι</string>
+  <string name="nav_lyrics">Στίχοι</string>
+  <string name="no_lyrics">Δεν βρέθηκαν στίχοι</string>
+
+  <!-- Now playing -->
+  <plurals name="now_playing__track_count">
+    <item quantity="one">%d κομμάτι στην ουρά</item>
+    <item quantity="other">%d κομμάτια στην ουρά</item>
+  </plurals>
+  <string name="menu_remove_track">Αφαίρεση κομματιού</string>
+  <string name="nav_now_playing">Παίζει τώρα</string>
+  <string name="nav_queue">Ουρά αναπαραγωγής</string>
+  <string name="now_playing__drag_handle">Σύρετε για αναδιάταξη</string>
+  <string name="now_playing__empty_list">Η ουρά αναπαραγωγής σας είναι κενή</string>
+  <string name="now_playing__scroll_to_playing">Μετάβαση στο κομμάτι που παίζει</string>
+  <string name="now_playing__search_not_found">Κανένα κομμάτι δεν ταιριάζει με την αναζήτησή σας</string>
+  <string name="now_playing__search_success">Παίζει: %1$s</string>
+  <string name="now_playing_empty">Η ουρά αναπαραγωγής είναι κενή</string>
+  <string name="now_playing_move_failed">Η μετακίνηση του κομματιού απέτυχε</string>
+  <string name="now_playing_search_hint">Αναζήτηση στην ουρά</string>
+  <string name="now_playing_search_no_results">Δεν βρέθηκαν αποτελέσματα</string>
+  <string name="now_playing_track_removed">Το κομμάτι αφαιρέθηκε από την ουρά αναπαραγωγής</string>
+
+  <!-- Output selection -->
+  <string name="output_error">Η φόρτωση των εξόδων απέτυχε</string>
+  <string name="output_loading">Φόρτωση εξόδων…</string>
+  <string name="output_selection__no_devices">Δεν βρέθηκαν συσκευές εξόδου</string>
+  <string name="output_selection_title">Επιλογή εξόδου</string>
+
+  <!-- Player -->
+  <string name="player_go_to_album">Μετάβαση στο άλμπουμ</string>
+  <string name="player_go_to_artist">Μετάβαση στον καλλιτέχνη</string>
+  <string name="player_lfm_ban">Αποκλεισμός στο Last.fm</string>
+  <string name="player_lfm_love">Μου αρέσει στο Last.fm</string>
+  <string name="player_live">ΖΩΝΤΑΝΑ</string>
+  <string name="player_scrobbling">Scrobbling</string>
+  <string name="player_screen_title">Αναπαραγωγή</string>
+  <string name="player_track_rating">Βαθμολογία κομματιού</string>
+  <string name="player_volume">Ένταση</string>
+
+  <!-- Rating -->
+  <string name="rate_the_playing_track">Βαθμολογήστε το κομμάτι που παίζει</string>
+  <string name="rating_bomb">Χαμηλότερη βαθμολογία (βόμβα)</string>
+  <string name="rating_clear_description">Διαγραφή βαθμολογίας</string>
+  <string name="rating_star_description">Βαθμολογία %1$.1f αστέρια</string>
+
+  <!-- Track Details -->
+  <string name="track_details_title">Λεπτομέρειες κομματιού</string>
+  <string name="track_details_section_metadata">Μεταδεδομένα</string>
+  <string name="track_details_section_file">Ιδιότητες αρχείου</string>
+  <string name="track_details_section_statistics">Στατιστικά</string>
+  <string name="track_details_album_artist">Καλλιτέχνης άλμπουμ</string>
+  <string name="track_details_genre">Είδος</string>
+  <string name="track_details_composer">Συνθέτης</string>
+  <string name="track_details_track">Κομμάτι</string>
+  <string name="track_details_disc">Δίσκος</string>
+  <string name="track_details_grouping">Ομαδοποίηση</string>
+  <string name="track_details_publisher">Εκδότης</string>
+  <string name="track_details_encoder">Κωδικοποιητής</string>
+  <string name="track_details_comment">Σχόλιο</string>
+  <string name="track_details_format">Μορφή</string>
+  <string name="track_details_kind">Τύπος</string>
+  <string name="track_details_bitrate">Ρυθμός bit</string>
+  <string name="track_details_sample_rate">Συχνότητα δειγματοληψίας</string>
+  <string name="track_details_channels">Κανάλια</string>
+  <string name="track_details_duration">Διάρκεια</string>
+  <string name="track_details_size">Μέγεθος</string>
+  <string name="track_details_play_count">Αναπαραγωγές</string>
+  <string name="track_details_skip_count">Παραλείψεις</string>
+  <string name="track_details_last_played">Τελευταία αναπαραγωγή</string>
+  <string name="track_details_date_added">Ημερομηνία προσθήκης</string>
+  <string name="track_details_date_modified">Ημερομηνία τροποποίησης</string>
+
+  <!-- Unknown values -->
+  <string name="unknown_artist">Άγνωστος καλλιτέχνης</string>
+  <string name="unknown_title">Άγνωστος τίτλος</string>
+</resources>

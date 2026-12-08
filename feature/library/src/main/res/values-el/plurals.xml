@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="track">
+    <item quantity="one">%d κομμάτι</item>
+    <item quantity="other">%d κομμάτια</item>
+  </plurals>
+  <plurals name="genre">
+    <item quantity="one">%d είδος</item>
+    <item quantity="other">%d είδη</item>
+  </plurals>
+  <plurals name="album">
+    <item quantity="one">%d άλμπουμ</item>
+    <item quantity="other">%d άλμπουμ</item>
+  </plurals>
+  <plurals name="artist">
+    <item quantity="one">%d καλλιτέχνης</item>
+    <item quantity="other">%d καλλιτέχνες</item>
+  </plurals>
+  <plurals name="playlist">
+    <item quantity="one">%d λίστα αναπαραγωγής</item>
+    <item quantity="other">%d λίστες αναπαραγωγής</item>
+  </plurals>
+</resources>

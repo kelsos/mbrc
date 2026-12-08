@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Navigation -->
+  <string name="nav_playlists">Λίστες αναπαραγωγής</string>
+  <string name="nav_radio">Ραδιόφωνο</string>
+
+  <!-- Playlists -->
+  <string name="playlists_list_empty">Δεν βρέθηκαν λίστες αναπαραγωγής</string>
+  <string name="playlists_load_failed">Παρουσιάστηκε σφάλμα κατά τη φόρτωση των λιστών αναπαραγωγής.</string>
+  <string name="playlists_load_success">Οι λίστες αναπαραγωγής σας φορτώθηκαν</string>
+
+  <!-- Radio -->
+  <string name="radio__loading_failed">Παρουσιάστηκε σφάλμα κατά τη φόρτωση των ραδιοφωνικών σταθμών</string>
+  <string name="radio__loading_success">Οι ραδιοφωνικοί σταθμοί ανανεώθηκαν</string>
+  <string name="radio__no_radio_stations">Δεν βρέθηκαν ραδιοφωνικοί σταθμοί</string>
+  <string name="radio__play">Αναπαραγωγή ραδιοφωνικού σταθμού</string>
+  <string name="radio__play_failed">Παρουσιάστηκε σφάλμα κατά την αναπαραγωγή του ραδιοφωνικού σταθμού.</string>
+  <string name="radio__play_successful">Ο ραδιοφωνικός σταθμός προστέθηκε στην ουρά αναπαραγωγής.</string>
+</resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Navigation -->
+  <string name="nav_help">Βοήθεια &amp; σχόλια</string>
+
+  <!-- Common -->
+  <string name="description_close">Κλείσιμο</string>
+
+  <!-- Feedback -->
+  <string name="common_feedback">Σχόλια</string>
+  <string name="feedback_button_text">Αποστολή σχολίων</string>
+  <string name="feedback_chooser_title">Αποστολή σχολίων με…</string>
+  <string name="feedback_device_information"><![CDATA[Να συμπεριληφθούν πληροφορίες συσκευής & εφαρμογής]]></string>
+  <string name="feedback_logs">Να συμπεριληφθούν αρχεία καταγραφής</string>
+  <string name="feedback_title">Πώς σας φαίνεται η εφαρμογή;</string>
+  <string name="tab_help">Βοήθεια</string>
+  <string name="help_webview_unavailable">Η σελίδα βοήθειας δεν μπορεί να εμφανιστεί εδώ, επειδή το Android System WebView δεν φορτώθηκε σε αυτήν τη συσκευή.</string>
+  <string name="help_open_in_browser">Άνοιγμα βοήθειας στο πρόγραμμα περιήγησης</string>
+
+  <!-- Output selection -->
+  <string name="output_selection__connection_error">Σφάλμα σύνδεσης</string>
+  <string name="output_selection__no_devices">Δεν βρέθηκαν συσκευές εξόδου</string>
+  <string name="output_selection__unknown_error">Άγνωστο σφάλμα</string>
+  <string name="output_selection_title">Επιλογή εξόδου</string>
+
+  <!-- What\'s New -->
+  <string name="entry_type_bug">Διόρθωση σφάλματος</string>
+  <string name="entry_type_feature">Νέα λειτουργία</string>
+  <string name="entry_type_removed">Καταργήθηκε</string>
+  <string name="whats_new_empty">Δεν υπάρχει διαθέσιμο ιστορικό αλλαγών</string>
+  <string name="whats_new_got_it">Εντάξει</string>
+  <string name="whats_new_latest_badge">Νέο</string>
+  <string name="whats_new_subtitle">Πρόσφατες ενημερώσεις και βελτιώσεις</string>
+  <string name="whats_new_title">Τι νέο υπάρχει</string>
+  <string name="whats_new_version">Έκδοση %1$s</string>
+</resources>

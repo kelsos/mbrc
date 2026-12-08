@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Accessibility descriptions -->
+  <string name="action_next">Weiter</string>
+  <string name="action_pause">Pause</string>
+  <string name="action_previous">Zurück</string>
+  <string name="description_album_cover">Albumcover</string>
+
+  <!-- Unknown values -->
+  <string name="unknown_album">Unbekanntes Album</string>
+  <string name="unknown_artist">Unbekannter Interpret</string>
+  <string name="unknown_title">Unbekannter Titel</string>
+</resources>

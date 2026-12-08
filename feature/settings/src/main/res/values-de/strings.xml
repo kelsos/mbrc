@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Navigation -->
+  <string name="nav_connections">Verbindungen</string>
+
+  <!-- Call actions -->
+  <string name="action_none">Nichts tun</string>
+  <string name="action_pause">Pausieren</string>
+  <string name="action_reduce_volume">Lautstärke verringern</string>
+  <string name="action_stop">Stoppen</string>
+
+  <!-- Common -->
+  <string name="action_learn_more">Weitere Informationen</string>
+  <string name="common_add">Hinzufügen</string>
+  <string name="common_edit">Bearbeiten</string>
+  <string name="common_library">Mediathek</string>
+  <string name="common_settings">Einstellungen</string>
+  <string name="navigate_back">Zurück</string>
+
+  <!-- Connection Manager -->
+  <string name="connection_manager_add_connection">Verbindung hinzufügen</string>
+  <string name="connection_manager_close_menu">Menü schließen</string>
+  <string name="connection_manager_default_indicator">Standardverbindung</string>
+  <string name="connection_manager_delete">Löschen</string>
+  <string name="connection_manager_delete_confirm_title">Verbindung löschen?</string>
+  <string name="connection_manager_delete_confirm_message">%1$s wird entfernt. Das kann nicht rückgängig gemacht werden.</string>
+  <string name="connection_manager_discovery_no_wifi">Keine WLAN-Verbindung verfügbar</string>
+  <string name="connection_manager_discovery_not_found">Kein MusicBee-Plugin im Netzwerk gefunden</string>
+  <string name="connection_manager_discovery_local_network_denied">Die Berechtigung „Geräte in der Nähe“ fehlt, daher ist keine Suche möglich</string>
+  <plurals name="connection_manager_discovery_success_count">
+    <item quantity="one">%d MusicBee-Plugin im Netzwerk gefunden</item>
+    <item quantity="other">%d MusicBee-Plugins im Netzwerk gefunden</item>
+  </plurals>
+  <string name="connection_manager_edit_connection">Verbindung bearbeiten</string>
+  <string name="connection_manager_error_loading">Fehler beim Laden der Verbindungen</string>
+  <string name="connection_manager_no_connections">Keine Verbindungen eingerichtet</string>
+  <string name="connection_manager_no_connections_hint">Füge eine Verbindung manuell hinzu oder durchsuche dein Netzwerk nach MusicBee</string>
+  <string name="connection_manager_open_menu">Hinzufügen oder suchen</string>
+  <string name="connection_manager_port_error">Der Port muss zwischen 1 und 65535 liegen</string>
+  <string name="connection_manager_scan">SUCHEN</string>
+  <string name="connection_manager_scanning">MusicBee wird in deinem Netzwerk gesucht…</string>
+
+  <!-- Connect link (QR code) -->
+  <string name="connect_link_title">Mit MusicBee verbinden</string>
+  <string name="connect_link_message">Diesen Computer hinzufügen und verbinden?</string>
+  <string name="connect_link_message_saved">%1$s ist bereits gespeichert. Als Standard festlegen und verbinden?</string>
+  <string name="connect_link_already_connected_title">Bereits eingerichtet</string>
+  <string name="connect_link_already_connected_message">%1$s ist bereits dein Standardcomputer, und MusicBee Remote ist damit verbunden oder stellt gerade die Verbindung her.</string>
+  <string name="connect_link_addresses">Adressen</string>
+  <string name="connect_link_port">Port %1$d</string>
+  <string name="connect_link_connect">Verbinden</string>
+  <string name="connect_link_connecting">MusicBee wird gesucht…</string>
+  <string name="connect_link_unreachable_title">MusicBee antwortet nicht</string>
+  <string name="connect_link_unreachable_message">Keine dieser Adressen hat geantwortet. Prüfe, ob das Smartphone im selben Netzwerk wie der Computer ist und ob MusicBee läuft.</string>
+  <string name="connect_link_try_again">Noch einmal versuchen</string>
+  <string name="connect_link_local_network_title">Berechtigung „Geräte in der Nähe“ fehlt</string>
+  <string name="connect_link_local_network_message">MusicBee Remote braucht Zugriff auf Geräte in deinem lokalen Netzwerk, um diesen Computer zu erreichen. Erlaube den Zugriff und verbinde dich dann.</string>
+  <string name="connect_link_grant_access">Zugriff erlauben</string>
+  <string name="connect_link_save_failed_title">Computer konnte nicht hinzugefügt werden</string>
+  <string name="connect_link_save_failed_message">MusicBee hat geantwortet, aber die App konnte diesen Computer nicht speichern oder sich nicht mit ihm verbinden. Versuche es noch einmal.</string>
+  <string name="connect_link_rejected_title">Dieser Link kann nicht verwendet werden</string>
+  <string name="connect_link_error_not_a_link">Das ist kein Verbindungslink von MusicBee Remote.</string>
+  <string name="connect_link_error_newer_version">Dieser Link stammt von einem neueren Plugin. Aktualisiere MusicBee Remote, um ihn zu verwenden.</string>
+  <string name="connect_link_error_malformed">Dieser Link ist unvollständig oder beschädigt. Lass den QR-Code im Plugin erneut anzeigen und scanne ihn noch einmal.</string>
+  <string name="connect_link_error_no_local_address">Dieser Link zeigt auf eine Adresse außerhalb deines lokalen Netzwerks und wurde daher nicht verwendet.</string>
+
+  <!-- Connection dialog -->
+  <string name="settings_dialog_hint_host">Hostname / IP</string>
+  <string name="settings_dialog_hint_name">Computername</string>
+  <string name="settings_dialog_hint_port">Portnummer</string>
+  <string name="settings_dialog_save">Speichern</string>
+
+  <!-- Settings screen -->
+  <string name="setting_appearance_theme">Design</string>
+  <string name="setting_miscellaneous_debug_logging">Debug-Protokollierung</string>
+  <string name="setting_miscellaneous_debug_logging_summary">Aktiviert die Debug-Protokollierung der App. Da alles protokolliert wird, kann die Leistung darunter leiden.</string>
+  <string name="setting_miscellaneous_plugin_updates">Nach Plugin-Updates suchen</string>
+  <string name="setting_miscellaneous_plugin_updates_summary">Regelmäßig nach neuen Versionen des Plugins suchen</string>
+  <string name="settings_appearance">Darstellung</string>
+  <string name="settings_build_time_title">Build-Zeit</string>
+  <string name="settings_miscellaneous">Sonstiges</string>
+  <string name="settings_miscellaneous_incoming_call_action">Bei eingehendem Anruf</string>
+  <string name="settings_oss_license">Open-Source-Lizenzen</string>
+  <string name="settings_revision_title">Revision</string>
+  <string name="settings_title_license">Lizenz</string>
+
+  <!-- Rating settings -->
+  <string name="settings_rating">Bewertung</string>
+  <string name="setting_half_star_rating">Halbe Sterne</string>
+  <string name="setting_half_star_rating_summary">Bewertungen in halben Schritten erlauben (0,5, 1,5 usw.)</string>
+  <string name="setting_show_rating_on_player">Bewertung im Player anzeigen</string>
+  <string name="setting_show_rating_on_player_summary">Zeigt die Sternebewertung im Player unter den Titelinfos an</string>
+  <string name="setting_keep_screen_on">Bildschirm eingeschaltet lassen</string>
+  <string name="setting_keep_screen_on_never">Nie</string>
+  <string name="setting_keep_screen_on_while_charging">Beim Laden</string>
+  <string name="setting_keep_screen_on_always">Immer</string>
+
+  <!-- About -->
+  <string name="preferences_about_version">Version von MusicBee Remote</string>
+  <string name="preferences_category_about">Über MusicBee Remote</string>
+  <string name="preferences_library_track_default_action_title">Aktion für Titel in der Mediathek</string>
+
+  <!-- Theme options -->
+  <string name="theme_dark">Dunkel</string>
+  <string name="theme_light">Hell</string>
+  <string name="theme_system">Systemstandard</string>
+
+  <!-- Queue menu -->
+  <string name="menu_play">Jetzt abspielen</string>
+  <string name="menu_play_queue_all">Jetzt abspielen (alle einreihen)</string>
+  <string name="menu_queue_last">Am Ende einreihen</string>
+  <string name="menu_queue_next">Als Nächstes abspielen</string>
+
+  <!-- License -->
+  <string name="musicbee_remote_license_title">Lizenz von MusicBee Remote</string>
+  <string name="licenses_search_placeholder">Bibliotheken durchsuchen…</string>
+  <string name="licenses_clear_search">Suche löschen</string>
+  <string name="licenses_retry">Wiederholen</string>
+  <string name="licenses_no_results">Keine Bibliotheken für „%1$s“ gefunden</string>
+  <string name="licenses_empty">Keine Bibliotheken gefunden</string>
+  <string name="license_loading_error">Lizenz konnte nicht geladen werden</string>
+  <string name="licenses_loading_error">Bibliotheken konnten nicht geladen werden</string>
+
+  <!-- Plugin update -->
+  <string name="plugin_update__description">Bitte aktualisiere das MusicBee-Plugin auf Version %1$s, um alle Funktionen nutzen zu können.</string>
+  <string name="plugin_update__title">Plugin veraltet</string>
+  <string name="update_required__content_description">Update-Symbol</string>
+</resources>

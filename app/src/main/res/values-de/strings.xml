@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- App branding -->
+  <string name="application_description">Fernbedienung für MusicBee</string>
+  <string name="application_starting">Verbindung wird hergestellt…</string>
+
+  <!-- Playback actions (used in notification) -->
+  <string name="action_next">Weiter</string>
+  <string name="action_pause">Pause</string>
+  <string name="action_play">Wiedergabe</string>
+  <string name="action_previous">Zurück</string>
+  <string name="action_learn_more">Weitere Informationen</string>
+
+  <!-- Connection errors -->
+  <string name="connection_error_network_unavailable">Netzwerk nicht erreichbar. Bitte prüfe deine Netzwerkverbindung.</string>
+  <string name="connection_error_server_not_found">MusicBee-Server nicht gefunden. Prüfe, ob das Plugin läuft.</string>
+  <string name="connection_error_connection_timeout">Zeitüberschreitung bei der Verbindung. Prüfe dein Netzwerk und versuche es noch einmal.</string>
+  <string name="connection_error_connection_refused">Verbindung abgelehnt. Prüfe, ob MusicBee läuft.</string>
+  <string name="connection_error_authentication_failed">Authentifizierung fehlgeschlagen. Dieses Gerät darf keine Verbindung herstellen.</string>
+  <string name="connection_error_unsupported_protocol">Diese Plugin-Version wird nicht unterstützt. Bitte aktualisiere das Plugin.</string>
+  <string name="connection_error_all_retries_exhausted">Nach mehreren Versuchen keine Verbindung möglich. Bitte prüfe deine Einstellungen.</string>
+  <string name="connection_error_unknown">Verbindungsfehler: %1$s</string>
+  <string name="connect_link_connecting_to">Verbindung zu %1$s wird hergestellt</string>
+  <string name="connection_error_not_allowed">Dieses Gerät darf keine Verbindung zu MusicBee herstellen.</string>
+  <string name="connection_error_party_mode">Befehl im Partymodus nicht verfügbar.</string>
+  <string name="plugin_update_available">Ein Plugin-Update ist verfügbar. Aktualisiere es, um alle Funktionen nutzen zu können.</string>
+
+  <!-- Local network permission (Android 17+) -->
+  <string name="local_network_rationale_title">Mit MusicBee verbinden</string>
+  <string name="local_network_rationale_message">MusicBee Remote steuert MusicBee auf deinem Computer über dein lokales Netzwerk. Dafür braucht Android deine Erlaubnis. Ohne sie kann die App deinen Computer weder finden noch erreichen.</string>
+  <string name="local_network_rationale_continue">Weiter</string>
+  <string name="local_network_rationale_not_now">Nicht jetzt</string>
+  <string name="local_network_denied_banner">Die Berechtigung „Geräte in der Nähe“ fehlt, daher ist MusicBee nicht erreichbar.</string>
+  <string name="local_network_denied_grant">Erlauben</string>
+  <string name="drawer_connection_local_network_denied">Berechtigung erforderlich</string>
+  <plurals name="connection_commands_dropped">
+    <item quantity="one">%d Befehl konnte nicht gesendet werden und wurde verworfen.</item>
+    <item quantity="other">%d Befehle konnten nicht gesendet werden und wurden verworfen.</item>
+  </plurals>
+
+  <!-- Common -->
+  <string name="common_library">Mediathek</string>
+  <string name="common_settings">Einstellungen</string>
+
+  <!-- Drawer/Navigation -->
+  <string name="navigation_track_not_in_library">Titel nicht in der Mediathek gefunden. Synchronisiere deine Mediathek.</string>
+  <string name="drawer_connection_status_active">Verbunden</string>
+  <string name="drawer_connection_status_off">Offline</string>
+  <string name="drawer_connection_status_on">Authentifizierung…</string>
+  <string name="drawer_connection_not_connected">Nicht verbunden</string>
+  <string name="drawer_connection_connecting">Verbindung wird hergestellt…</string>
+  <string name="drawer_connection_connecting_cycle">Verbindung wird hergestellt (%1$d/%2$d)…</string>
+  <string name="drawer_section_music">MUSIK</string>
+  <string name="drawer_version">Version %1$s</string>
+  <string name="nav_queue">Warteschlange</string>
+  <string name="nav_help">Hilfe &amp; Feedback</string>
+  <string name="nav_now_playing">Jetzt läuft</string>
+  <string name="nav_playlists">Playlists</string>
+  <string name="nav_radio">Radio</string>
+  <string name="nav_connections">Verbindungen</string>
+
+  <!-- Notification -->
+  <string name="notification__session_channel_description">Zeigt die Benachrichtigung mit den Mediensteuerelementen an.</string>
+  <string name="notification__session_channel_name">MusicBee Remote-Sitzung</string>
+  <string name="notification__live">LIVE</string>
+
+  <!-- Main button descriptions (used in widget previews and notification) -->
+  <string name="main_button_next_description">Spielt beim Tippen den nächsten Titel ab.</string>
+  <string name="main_button_play_pause_description">Startet beim Tippen die Wiedergabe oder pausiert sie, wenn bereits ein Titel läuft.</string>
+  <string name="main_button_previous_description">Spielt beim Tippen den vorherigen Titel ab.</string>
+
+  <!-- Service -->
+  <string name="info_service_description">Dieser Dienst übernimmt die Kommunikation zwischen der App und dem Plugin.</string>
+</resources>

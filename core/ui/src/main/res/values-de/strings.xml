@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Navigation -->
+  <string name="drawer_open">Navigationsmenü öffnen</string>
+  <string name="navigate_back">Zurück</string>
+
+  <!-- Common actions -->
+  <string name="action_play">Wiedergabe</string>
+  <string name="action_retry">Wiederholen</string>
+  <string name="action_search_clear">Suche löschen</string>
+
+  <!-- Common UI -->
+  <string name="menu_overflow_description">Weitere Optionen</string>
+
+  <!-- FAB -->
+  <string name="fab_open_menu">Aktionsmenü öffnen</string>
+  <string name="fab_close_menu">Aktionsmenü schließen</string>
+  <string name="no_data">Keine Daten verfügbar</string>
+
+  <!-- Queue results -->
+  <string name="queue_result__failure">Hinzufügen zur Warteschlange fehlgeschlagen</string>
+  <string name="queue_result__success">%1$s zur Warteschlange hinzugefügt</string>
+
+  <!-- Errors -->
+  <string name="connection_error_network_unavailable">Netzwerk nicht erreichbar. Bitte prüfe deine Netzwerkverbindung.</string>
+  <string name="paging_load_failed">Diese Liste konnte nicht geladen werden</string>
+</resources>

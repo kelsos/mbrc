@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Accessibility descriptions -->
+  <string name="description_album_cover">Zeigt das Albumcover des aktuellen Titels an.</string>
+  <string name="main_button_mute_description">Schaltet beim Tippen die Stummschaltung ein oder aus.</string>
+  <string name="main_button_next_description">Spielt beim Tippen den nächsten Titel ab.</string>
+  <string name="main_button_play_pause_description">Startet beim Tippen die Wiedergabe oder pausiert sie, wenn bereits ein Titel läuft.</string>
+  <string name="main_button_previous_description">Spielt beim Tippen den vorherigen Titel ab.</string>
+  <string name="main_button_stop_description">Stoppt die Wiedergabe bei langem Drücken.</string>
+  <string name="main_button_repeat_description">Wechselt beim Tippen die Wiederholung (alle/aus).</string>
+  <string name="main_button_shuffle_description">Schaltet beim Tippen die Zufallswiedergabe ein oder aus.</string>
+  <string name="menu_overflow_description">Weitere Optionen</string>
+
+  <!-- Actions -->
+  <string name="action_search_clear">Suche löschen</string>
+
+  <!-- Errors -->
+  <string name="connection_error_network_unavailable">Netzwerk nicht erreichbar. Bitte prüfe deine Netzwerkverbindung.</string>
+  <string name="radio__play_failed">Beim Abspielen des Radiosenders ist ein Fehler aufgetreten.</string>
+  <string name="refresh_failed">Aktualisierung fehlgeschlagen.</string>
+
+  <!-- Last.fm -->
+  <string name="lastfm_love">Lieben</string>
+  <string name="lastfm_scrobble">Last.fm-Scrobbling</string>
+
+  <!-- Lyrics -->
+  <string name="lyrics_collapse">Songtext einklappen</string>
+  <string name="lyrics_composer">Komponist: %1$s</string>
+  <string name="lyrics_loading">Songtext wird geladen…</string>
+  <string name="lyrics_not_found">Kein Songtext verfügbar</string>
+  <string name="nav_lyrics">Songtext</string>
+  <string name="no_lyrics">Kein Songtext gefunden</string>
+
+  <!-- Now playing -->
+  <plurals name="now_playing__track_count">
+    <item quantity="one">%d Titel in der Warteschlange</item>
+    <item quantity="other">%d Titel in der Warteschlange</item>
+  </plurals>
+  <string name="menu_remove_track">Titel entfernen</string>
+  <string name="nav_now_playing">Jetzt läuft</string>
+  <string name="nav_queue">Warteschlange</string>
+  <string name="now_playing__drag_handle">Zum Neuanordnen ziehen</string>
+  <string name="now_playing__empty_list">Deine Warteschlange ist leer</string>
+  <string name="now_playing__scroll_to_playing">Zum laufenden Titel springen</string>
+  <string name="now_playing__search_not_found">Kein passender Titel gefunden</string>
+  <string name="now_playing__search_success">Wiedergabe: %1$s</string>
+  <string name="now_playing_empty">Die Warteschlange ist leer</string>
+  <string name="now_playing_move_failed">Titel konnte nicht verschoben werden</string>
+  <string name="now_playing_search_hint">In der Warteschlange suchen</string>
+  <string name="now_playing_search_no_results">Keine Ergebnisse gefunden</string>
+  <string name="now_playing_track_removed">Titel aus der Warteschlange entfernt</string>
+
+  <!-- Output selection -->
+  <string name="output_error">Ausgaben konnten nicht geladen werden</string>
+  <string name="output_loading">Ausgaben werden geladen…</string>
+  <string name="output_selection__no_devices">Keine Ausgabegeräte gefunden</string>
+  <string name="output_selection_title">Ausgabe wählen</string>
+
+  <!-- Player -->
+  <string name="player_go_to_album">Zum Album</string>
+  <string name="player_go_to_artist">Zum Interpreten</string>
+  <string name="player_lfm_ban">Auf Last.fm sperren</string>
+  <string name="player_lfm_love">Auf Last.fm lieben</string>
+  <string name="player_live">LIVE</string>
+  <string name="player_scrobbling">Scrobbling</string>
+  <string name="player_screen_title">Player</string>
+  <string name="player_track_rating">Bewertung des Titels</string>
+  <string name="player_volume">Lautstärke</string>
+
+  <!-- Rating -->
+  <string name="rate_the_playing_track">Laufenden Titel bewerten</string>
+  <string name="rating_bomb">Bombe (schlechteste Bewertung)</string>
+  <string name="rating_clear_description">Bewertung entfernen</string>
+  <string name="rating_star_description">%1$.1f Sterne</string>
+
+  <!-- Track Details -->
+  <string name="track_details_title">Titeldetails</string>
+  <string name="track_details_section_metadata">Metadaten</string>
+  <string name="track_details_section_file">Dateieigenschaften</string>
+  <string name="track_details_section_statistics">Statistik</string>
+  <string name="track_details_album_artist">Albuminterpret</string>
+  <string name="track_details_genre">Genre</string>
+  <string name="track_details_composer">Komponist</string>
+  <string name="track_details_track">Titelnummer</string>
+  <string name="track_details_disc">CD</string>
+  <string name="track_details_grouping">Gruppierung</string>
+  <string name="track_details_publisher">Verlag</string>
+  <string name="track_details_encoder">Encoder</string>
+  <string name="track_details_comment">Kommentar</string>
+  <string name="track_details_format">Format</string>
+  <string name="track_details_kind">Art</string>
+  <string name="track_details_bitrate">Bitrate</string>
+  <string name="track_details_sample_rate">Abtastrate</string>
+  <string name="track_details_channels">Kanäle</string>
+  <string name="track_details_duration">Dauer</string>
+  <string name="track_details_size">Größe</string>
+  <string name="track_details_play_count">Wiedergaben</string>
+  <string name="track_details_skip_count">Übersprungen</string>
+  <string name="track_details_last_played">Zuletzt gespielt</string>
+  <string name="track_details_date_added">Hinzugefügt am</string>
+  <string name="track_details_date_modified">Geändert am</string>
+
+  <!-- Unknown values -->
+  <string name="unknown_artist">Unbekannter Interpret</string>
+  <string name="unknown_title">Unbekannter Titel</string>
+</resources>

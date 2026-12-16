@@ -7,6 +7,9 @@ Changelog
 
 ### Fixed
 - Fixes a sync that fails or is interrupted removing items from the app. When the connection dropped while genres, artists, albums, tracks, playlists or radio stations were loading, everything in that list that had not been loaded again yet was deleted and stayed missing until the next complete sync. The existing items are now kept, and items no longer in MusicBee are only removed once the whole list has loaded.
+- Fixes the playlist or radio list going empty when it was refreshed twice in quick succession, for example by pulling to refresh right after opening the screen.
+- Fixes a library sync that was cut short never being picked up again. The app only synced on its own when the library was completely empty, so a first sync that stopped after the genres left artists, albums and tracks missing until you synced by hand. The app now starts it again the next time it connects.
+- Fixes an album missing from the library when another album's title and artist read the same put together, such as tracks by Metallica without an album next to an album named Metallica without an artist.
 
 ## [1.7.1] - 2026-11-27
 ### Added

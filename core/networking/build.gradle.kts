@@ -45,4 +45,5 @@ dependencies {
   testImplementation(libs.mockk)
   testImplementation(libs.robolectric)
   testImplementation(libs.squareup.moshi.lib)
+  testImplementation(libs.turbine)
 }

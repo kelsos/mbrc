@@ -29,4 +29,11 @@ interface LibrarySettings {
   // Album view mode
   val albumViewModeFlow: Flow<AlbumViewMode>
   suspend fun setAlbumViewMode(mode: AlbumViewMode)
+
+  /**
+   * True from the start of a library sync until its metadata has all been stored, so it stays true
+   * after a sync that failed or was interrupted. False when no sync has run since this was added.
+   */
+  val librarySyncPendingFlow: Flow<Boolean>
+  suspend fun setLibrarySyncPending(pending: Boolean)
 }

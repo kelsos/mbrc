@@ -10,6 +10,7 @@ import com.google.common.truth.Truth.assertThat
 import com.kelsos.mbrc.core.common.data.Progress
 import com.kelsos.mbrc.core.common.test.testDispatcher
 import com.kelsos.mbrc.core.common.test.testDispatcherModule
+import com.kelsos.mbrc.core.common.utilities.epoch
 import com.kelsos.mbrc.core.data.Database
 import com.kelsos.mbrc.core.data.radio.RadioRepository
 import com.kelsos.mbrc.core.data.radio.RadioStationDao
@@ -18,11 +19,17 @@ import com.kelsos.mbrc.core.networking.api.ContentApi
 import com.kelsos.mbrc.core.networking.dto.RadioStationDto
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
 import io.mockk.verify
 import java.io.IOException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
@@ -70,6 +77,7 @@ class RadioRepositoryTest : KoinTest {
   fun tearDown() {
     database.close()
     stopKoin()
+    unmockkStatic(::epoch)
   }
 
   @Test
@@ -429,5 +437,29 @@ class RadioRepositoryTest : KoinTest {
     assertThat(result.exceptionOrNull()).isInstanceOf(IOException::class.java)
     assertThat(dao.all().map { it.name })
       .containsExactly("refetched", "not refetched", "new")
+  }
+
+  @Test
+  fun `overlapping refreshes keep the fetched stations`() = runTest(testDispatcher) {
+    val firstMayFinish = CompletableDeferred<Unit>()
+    val page = listOf(RadioStationDto(name = "only", url = "http://only"))
+    mockkStatic(::epoch)
+    every { epoch() } returnsMany listOf(1_000L, 2_000L)
+    every { contentApi.getRadioStations(any()) } returnsMany listOf(
+      flow {
+        emit(page)
+        firstMayFinish.await()
+      },
+      flowOf(page)
+    )
+
+    val first = launch { repository.getRemote(null) }
+    runCurrent()
+    val second = launch { repository.getRemote(null) }
+    runCurrent()
+    firstMayFinish.complete(Unit)
+    joinAll(first, second)
+
+    assertThat(dao.all().map { it.name }).containsExactly("only")
   }
 }

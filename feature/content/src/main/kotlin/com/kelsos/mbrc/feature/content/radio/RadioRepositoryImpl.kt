@@ -11,6 +11,8 @@ import com.kelsos.mbrc.core.data.radio.RadioStationDao
 import com.kelsos.mbrc.core.networking.api.ContentApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 class RadioRepositoryImpl(
@@ -18,6 +20,8 @@ class RadioRepositoryImpl(
   private val contentApi: ContentApi,
   private val dispatchers: AppCoroutineDispatchers
 ) : RadioRepository {
+  private val refreshMutex = Mutex()
+
   override suspend fun count(): Long = withContext(dispatchers.database) {
     dao.count()
   }
@@ -26,7 +30,15 @@ class RadioRepositoryImpl(
     dao.getAll()
   }, key = { it.id }) { it.toRadioStation() }
 
+  /**
+   * Runs one refresh at a time. A refresh prunes every row it did not write itself, so two that
+   * overlap would delete each other's rows.
+   */
   override suspend fun getRemote(progress: Progress?) {
+    refreshMutex.withLock { fetchAndPrune(progress) }
+  }
+
+  private suspend fun fetchAndPrune(progress: Progress?) {
     withContext(dispatchers.network) {
       val added = epoch()
       val allPages = contentApi.getRadioStations(progress)

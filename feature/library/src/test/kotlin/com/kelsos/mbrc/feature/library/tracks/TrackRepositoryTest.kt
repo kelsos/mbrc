@@ -22,7 +22,9 @@ import com.kelsos.mbrc.core.networking.dto.TrackDto
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -92,6 +94,15 @@ class TrackRepositoryTest : KoinTest {
     genre = genre,
     year = year
   )
+
+  private fun createCachedTrack(path: String) = TrackGenerator(
+    baseArtist = "Artist",
+    baseTitle = "Track",
+    baseAlbum = "Album",
+    basePath = "/path/to",
+    genre = "Rock",
+    dateAdded = OLDER_DATE_ADDED
+  ).generateTrack { src = path }
 
   @Test
   fun countShouldReturnCorrectCount() {
@@ -1214,5 +1225,36 @@ class TrackRepositoryTest : KoinTest {
         }
       ).containsExactly("Alpha Rock", "The Rock Band").inOrder()
     }
+  }
+
+  @Test
+  fun `cached tracks survive a fetch that fails before the first page`() = runTest(testDispatcher) {
+    dao.insertAll(listOf(createCachedTrack("first"), createCachedTrack("second")))
+    every { libraryApi.getTracks(any()) } returns flow { throw IOException("Network error") }
+
+    val result = runCatching { repository.getRemote(null) }
+
+    assertThat(result.exceptionOrNull()).isInstanceOf(IOException::class.java)
+    assertThat(dao.all().map { it.src }).containsExactly("first", "second")
+  }
+
+  @Test
+  fun `cached tracks survive a fetch that fails after one page`() = runTest(testDispatcher) {
+    dao.insertAll(listOf(createCachedTrack("refetched"), createCachedTrack("not refetched")))
+    every { libraryApi.getTracks(any()) } returns flow {
+      emit(
+        listOf(
+          createTrackDto(artist = "Artist", title = "Track", src = "refetched"),
+          createTrackDto(artist = "Artist", title = "Track", src = "new")
+        )
+      )
+      throw IOException("Network error")
+    }
+
+    val result = runCatching { repository.getRemote(null) }
+
+    assertThat(result.exceptionOrNull()).isInstanceOf(IOException::class.java)
+    assertThat(dao.all().map { it.src })
+      .containsExactly("refetched", "not refetched", "new")
   }
 }

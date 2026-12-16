@@ -21,7 +21,9 @@ import com.kelsos.mbrc.core.networking.dto.ArtistDto
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -804,5 +806,47 @@ class ArtistRepositoryTest : KoinTest {
         .containsExactly("The Who", "The Beatles", "Adele")
         .inOrder()
     }
+  }
+
+  @Test
+  fun `cached artists survive a fetch that fails before the first page`() =
+    runTest(testDispatcher) {
+      dao.insertAll(
+        listOf(
+          ArtistEntity(artist = "first", dateAdded = 500L),
+          ArtistEntity(artist = "second", dateAdded = 500L)
+        )
+      )
+      every { libraryApi.getArtists(any()) } returns flow { throw IOException("Network error") }
+
+      val result = runCatching { repository.getRemote(null) }
+
+      assertThat(result.exceptionOrNull()).isInstanceOf(IOException::class.java)
+      assertThat(dao.all().map { it.artist }).containsExactly("first", "second")
+    }
+
+  @Test
+  fun `cached artists survive a fetch that fails after one page`() = runTest(testDispatcher) {
+    dao.insertAll(
+      listOf(
+        ArtistEntity(artist = "refetched", dateAdded = 500L),
+        ArtistEntity(artist = "not refetched", dateAdded = 500L)
+      )
+    )
+    every { libraryApi.getArtists(any()) } returns flow {
+      emit(
+        listOf(
+          ArtistDto(artist = "refetched"),
+          ArtistDto(artist = "new")
+        )
+      )
+      throw IOException("Network error")
+    }
+
+    val result = runCatching { repository.getRemote(null) }
+
+    assertThat(result.exceptionOrNull()).isInstanceOf(IOException::class.java)
+    assertThat(dao.all().map { it.artist })
+      .containsExactly("refetched", "not refetched", "new")
   }
 }

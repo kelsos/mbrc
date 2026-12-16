@@ -19,7 +19,9 @@ import com.kelsos.mbrc.core.networking.dto.GenreDto
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -350,5 +352,46 @@ class GenreRepositoryTest : KoinTest {
 
       assertThat(result.map { it.genre }).containsExactly("Rock", "Pop Rock", "Hard Rock").inOrder()
     }
+  }
+
+  @Test
+  fun `cached genres survive a fetch that fails before the first page`() = runTest(testDispatcher) {
+    dao.insertAll(
+      listOf(
+        GenreEntity(genre = "first", dateAdded = 500L),
+        GenreEntity(genre = "second", dateAdded = 500L)
+      )
+    )
+    every { libraryApi.getGenres(any()) } returns flow { throw IOException("Network error") }
+
+    val result = runCatching { repository.getRemote(null) }
+
+    assertThat(result.exceptionOrNull()).isInstanceOf(IOException::class.java)
+    assertThat(dao.all().map { it.genre }).containsExactly("first", "second")
+  }
+
+  @Test
+  fun `cached genres survive a fetch that fails after one page`() = runTest(testDispatcher) {
+    dao.insertAll(
+      listOf(
+        GenreEntity(genre = "refetched", dateAdded = 500L),
+        GenreEntity(genre = "not refetched", dateAdded = 500L)
+      )
+    )
+    every { libraryApi.getGenres(any()) } returns flow {
+      emit(
+        listOf(
+          GenreDto(genre = "refetched"),
+          GenreDto(genre = "new")
+        )
+      )
+      throw IOException("Network error")
+    }
+
+    val result = runCatching { repository.getRemote(null) }
+
+    assertThat(result.exceptionOrNull()).isInstanceOf(IOException::class.java)
+    assertThat(dao.all().map { it.genre })
+      .containsExactly("refetched", "not refetched", "new")
   }
 }

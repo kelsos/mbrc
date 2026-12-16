@@ -25,7 +25,9 @@ import com.kelsos.mbrc.core.networking.dto.AlbumDto
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -1319,5 +1321,46 @@ class AlbumRepositoryTest : KoinTest {
       assertThat(result.first().album).isEmpty()
       assertThat(result.map { it.album }).containsExactly("", "Alpha Album", "Zulu Album").inOrder()
     }
+  }
+
+  @Test
+  fun `cached albums survive a fetch that fails before the first page`() = runTest(testDispatcher) {
+    dao.insert(
+      listOf(
+        AlbumEntity(artist = "Artist", album = "first", dateAdded = 500L),
+        AlbumEntity(artist = "Artist", album = "second", dateAdded = 500L)
+      )
+    )
+    every { libraryApi.getAlbums(any()) } returns flow { throw IOException("Network error") }
+
+    val result = runCatching { repository.getRemote(null) }
+
+    assertThat(result.exceptionOrNull()).isInstanceOf(IOException::class.java)
+    assertThat(dao.all().map { it.album }).containsExactly("first", "second")
+  }
+
+  @Test
+  fun `cached albums survive a fetch that fails after one page`() = runTest(testDispatcher) {
+    dao.insert(
+      listOf(
+        AlbumEntity(artist = "Artist", album = "refetched", dateAdded = 500L),
+        AlbumEntity(artist = "Artist", album = "not refetched", dateAdded = 500L)
+      )
+    )
+    every { libraryApi.getAlbums(any()) } returns flow {
+      emit(
+        listOf(
+          AlbumDto(artist = "Artist", album = "refetched"),
+          AlbumDto(artist = "Artist", album = "new")
+        )
+      )
+      throw IOException("Network error")
+    }
+
+    val result = runCatching { repository.getRemote(null) }
+
+    assertThat(result.exceptionOrNull()).isInstanceOf(IOException::class.java)
+    assertThat(dao.all().map { it.album })
+      .containsExactly("refetched", "not refetched", "new")
   }
 }

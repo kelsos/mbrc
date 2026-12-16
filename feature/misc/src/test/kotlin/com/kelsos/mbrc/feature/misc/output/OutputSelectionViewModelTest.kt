@@ -6,9 +6,11 @@ import com.kelsos.mbrc.core.common.test.testDispatcher
 import com.kelsos.mbrc.core.common.test.testDispatcherModule
 import com.kelsos.mbrc.core.common.utilities.AppError
 import com.kelsos.mbrc.core.common.utilities.Outcome
+import com.kelsos.mbrc.core.networking.MalformedReplyException
 import com.kelsos.mbrc.core.networking.NoDefaultConnectionException
 import com.kelsos.mbrc.core.networking.api.OutputApi
 import com.kelsos.mbrc.core.networking.dto.OutputResponse
+import com.kelsos.mbrc.core.networking.protocol.base.Protocol
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -141,6 +143,23 @@ class OutputSelectionViewModelTest : KoinTest {
     }
 
   @Test
+  fun `reload should emit Unknown error when the plugin sends a malformed reply`() =
+    runTest(testDispatcher) {
+      val malformedReply = MalformedReplyException(
+        Protocol.PlayerOutput,
+        IllegalArgumentException("Expected BEGIN_OBJECT but was STRING")
+      )
+      coEvery { outputApi.getOutputs() } throws malformedReply
+
+      viewModel.events.test {
+        viewModel.reload()
+        advanceUntilIdle()
+
+        assertThat(awaitItem()).isEqualTo(Outcome.Failure(AppError.Unknown(malformedReply)))
+      }
+    }
+
+  @Test
   fun `reload should emit Unknown error on generic IOException`() = runTest(testDispatcher) {
     val ioException = IOException("Some IO error")
     coEvery { outputApi.getOutputs() } throws ioException
@@ -241,6 +260,23 @@ class OutputSelectionViewModelTest : KoinTest {
         val event = awaitItem()
         assertThat(event).isInstanceOf(Outcome.Failure::class.java)
         assertThat((event as Outcome.Failure).error).isEqualTo(AppError.NetworkTimeout)
+      }
+    }
+
+  @Test
+  fun `setOutput should emit Unknown error when the plugin sends a malformed reply`() =
+    runTest(testDispatcher) {
+      val malformedReply = MalformedReplyException(
+        Protocol.PlayerOutputSwitch,
+        IllegalArgumentException("Expected BEGIN_OBJECT but was STRING")
+      )
+      coEvery { outputApi.setOutput(any()) } throws malformedReply
+
+      viewModel.events.test {
+        viewModel.setOutput("Headphones")
+        advanceUntilIdle()
+
+        assertThat(awaitItem()).isEqualTo(Outcome.Failure(AppError.Unknown(malformedReply)))
       }
     }
 

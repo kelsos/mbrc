@@ -8,8 +8,11 @@ import com.kelsos.mbrc.core.networking.data.DeserializationAdapter
 import com.kelsos.mbrc.core.networking.protocol.base.Protocol
 import com.kelsos.mbrc.core.networking.protocol.models.Page
 import com.kelsos.mbrc.core.networking.protocol.models.PageRange
+import com.squareup.moshi.JsonDataException
+import com.squareup.moshi.JsonEncodingException
 import com.squareup.moshi.Types
 import java.io.IOException
+import java.lang.reflect.ParameterizedType
 import kotlin.reflect.KClass
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -25,10 +28,10 @@ class ApiBase(
     payload: Any = ""
   ): T where T : Any {
     val type = Types.newParameterizedType(GenericSocketMessage::class.java, kClazz.java)
-    val connection = apiRequestManager.openConnection()
-    val response = apiRequestManager.request(connection, SocketMessage.create(request, payload))
-    connection.close()
-    return adapter.objectify<GenericSocketMessage<T>>(response, type).data
+    val response = apiRequestManager.openConnection().use { connection ->
+      apiRequestManager.request(connection, SocketMessage.create(request, payload))
+    }
+    return parseData(request, response, type)
   }
 
   fun <T : Any> getAllPages(
@@ -51,7 +54,7 @@ class ApiBase(
           }
           val message = SocketMessage.create(request, range)
           val response = apiRequestManager.request(connection, message)
-          val page = adapter.objectify<GenericSocketMessage<Page<T>>>(response, type).data
+          val page = parseData<Page<T>>(request, response, type)
           val total = expectedTotal ?: page.total
           page.validate(nextOffset, total)
           expectedTotal = total
@@ -74,26 +77,38 @@ class ApiBase(
 
     return flow {
       val start = now()
-      val connection = apiRequestManager.openConnection()
-      var current = 0
-      for (item in payload) {
-        progress?.invoke(++current, payload.size)
-        val entryStart = now()
-        val message = SocketMessage.create(request, item)
-        val response = apiRequestManager.request(connection, message)
-        val socketMessage =
-          adapter.objectify<GenericSocketMessage<T>>(
-            response,
-            type
-          )
+      apiRequestManager.openConnection().use { connection ->
+        var current = 0
+        for (item in payload) {
+          progress?.invoke(++current, payload.size)
+          val entryStart = now()
+          val message = SocketMessage.create(request, item)
+          val response = apiRequestManager.request(connection, message)
+          val data = parseData<T>(request, response, type)
 
-        Timber.v("duration ${now() - entryStart} ms")
-        emit(ResponseWithPayload(item, socketMessage.data))
+          Timber.v("duration ${now() - entryStart} ms")
+          emit(ResponseWithPayload(item, data))
+        }
       }
-      connection.close()
       Timber.v("duration ${System.currentTimeMillis() - start} ms")
     }
   }
+
+  /**
+   * Reads the payload of a reply to [request].
+   *
+   * @throws MalformedReplyException when the reply is not JSON, is null, or has the wrong shape
+   */
+  private fun <T : Any> parseData(request: Protocol, response: String, type: ParameterizedType): T =
+    try {
+      adapter.objectify<GenericSocketMessage<T>>(response, type).data
+    } catch (e: JsonDataException) {
+      throw MalformedReplyException(request, e)
+    } catch (e: JsonEncodingException) {
+      throw MalformedReplyException(request, e)
+    } catch (e: IllegalStateException) {
+      throw MalformedReplyException(request, e)
+    }
 
   private fun Page<*>.validate(expectedOffset: Int, expectedTotal: Int) {
     if (offset != expectedOffset || total != expectedTotal || total < expectedOffset) {

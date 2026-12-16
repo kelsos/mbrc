@@ -1363,4 +1363,26 @@ class AlbumRepositoryTest : KoinTest {
     assertThat(dao.all().map { it.album })
       .containsExactly("refetched", "not refetched", "new")
   }
+
+  @Test
+  fun `albums whose title and artist join to the same text are both kept`() =
+    runTest(testDispatcher) {
+      dao.insert(
+        listOf(
+          AlbumEntity(artist = "Metallica", album = "", dateAdded = 500L),
+          AlbumEntity(artist = "", album = "Metallica", dateAdded = 500L)
+        )
+      )
+      every { libraryApi.getAlbums(any()) } returns flowOf(
+        listOf(
+          AlbumDto(artist = "Metallica", album = ""),
+          AlbumDto(artist = "", album = "Metallica")
+        )
+      )
+
+      repository.getRemote(null)
+
+      assertThat(dao.all().map { it.artist to it.album })
+        .containsExactly("Metallica" to "", "" to "Metallica")
+    }
 }

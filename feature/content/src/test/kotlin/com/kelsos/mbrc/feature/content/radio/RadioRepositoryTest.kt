@@ -19,7 +19,9 @@ import com.kelsos.mbrc.core.networking.dto.RadioStationDto
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -383,5 +385,49 @@ class RadioRepositoryTest : KoinTest {
       assertThat(mappedRadioStation.url).isEqualTo("http://test.com")
       assertThat(mappedRadioStation.id).isGreaterThan(0)
     }
+  }
+
+  @Test
+  fun `cached stations survive a fetch that fails before the first page`() =
+    runTest(testDispatcher) {
+      dao.insertAll(
+        listOf(
+          RadioStationEntity(name = "first", url = "http://first", dateAdded = 500L),
+          RadioStationEntity(name = "second", url = "http://second", dateAdded = 500L)
+        )
+      )
+      every { contentApi.getRadioStations(any()) } returns flow {
+        throw IOException("Network error")
+      }
+
+      val result = runCatching { repository.getRemote(null) }
+
+      assertThat(result.exceptionOrNull()).isInstanceOf(IOException::class.java)
+      assertThat(dao.all().map { it.name }).containsExactly("first", "second")
+    }
+
+  @Test
+  fun `cached stations survive a fetch that fails after one page`() = runTest(testDispatcher) {
+    dao.insertAll(
+      listOf(
+        RadioStationEntity(name = "refetched", url = "http://refetched", dateAdded = 500L),
+        RadioStationEntity(name = "not refetched", url = "http://not refetched", dateAdded = 500L)
+      )
+    )
+    every { contentApi.getRadioStations(any()) } returns flow {
+      emit(
+        listOf(
+          RadioStationDto(name = "refetched", url = "http://refetched"),
+          RadioStationDto(name = "new", url = "http://new")
+        )
+      )
+      throw IOException("Network error")
+    }
+
+    val result = runCatching { repository.getRemote(null) }
+
+    assertThat(result.exceptionOrNull()).isInstanceOf(IOException::class.java)
+    assertThat(dao.all().map { it.name })
+      .containsExactly("refetched", "not refetched", "new")
   }
 }

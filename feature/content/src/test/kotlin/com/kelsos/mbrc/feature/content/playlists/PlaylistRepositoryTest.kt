@@ -567,39 +567,6 @@ class PlaylistRepositoryTest : KoinTest {
   }
 
   @Test
-  fun getRemoteShouldPropagateExceptionWhenApiFails() {
-    runTest(testDispatcher) {
-      // Given: existing playlists in database
-      val existingPlaylist = createPlaylistEntity(
-        name = "Existing Playlist",
-        url = "existing"
-      )
-      dao.insertAll(listOf(existingPlaylist))
-
-      // And: API throws an exception
-      every { contentApi.getPlaylists(any()) } returns flow {
-        throw IOException("Network error")
-      }
-
-      // When & Then: exception should propagate
-      var exceptionThrown = false
-      try {
-        repository.getRemote(null)
-      } catch (e: IOException) {
-        exceptionThrown = true
-      }
-
-      assertThat(exceptionThrown).isTrue()
-
-      // Note: Due to onCompletion running regardless of exception status,
-      // existing data is removed even when an exception occurs.
-      // This documents the current behavior (which may be a bug to fix later).
-      val storedPlaylists = dao.all()
-      assertThat(storedPlaylists).isEmpty()
-    }
-  }
-
-  @Test
   fun getRemoteShouldHandleEmptyApiResponse() {
     runTest(testDispatcher) {
       // Given: existing playlists in database
@@ -620,5 +587,47 @@ class PlaylistRepositoryTest : KoinTest {
       val storedPlaylists = dao.all()
       assertThat(storedPlaylists).isEmpty()
     }
+  }
+
+  @Test
+  fun `cached playlists survive a fetch that fails before the first page`() =
+    runTest(testDispatcher) {
+      dao.insertAll(
+        listOf(
+          createPlaylistEntity(name = "first", url = "first", dateAdded = OLDER_DATE_ADDED),
+          createPlaylistEntity(name = "second", url = "second", dateAdded = OLDER_DATE_ADDED)
+        )
+      )
+      every { contentApi.getPlaylists(any()) } returns flow { throw IOException("Network error") }
+
+      val result = runCatching { repository.getRemote(null) }
+
+      assertThat(result.exceptionOrNull()).isInstanceOf(IOException::class.java)
+      assertThat(dao.all().map { it.name }).containsExactly("first", "second")
+    }
+
+  @Test
+  fun `cached playlists survive a fetch that fails after one page`() = runTest(testDispatcher) {
+    dao.insertAll(
+      listOf(
+        createPlaylistEntity(name = "refetched", url = "refetched", dateAdded = OLDER_DATE_ADDED),
+        createPlaylistEntity(name = "missing", url = "missing", dateAdded = OLDER_DATE_ADDED)
+      )
+    )
+    every { contentApi.getPlaylists(any()) } returns flow {
+      emit(
+        listOf(
+          createPlaylistDto(name = "refetched", url = "refetched"),
+          createPlaylistDto(name = "new", url = "new")
+        )
+      )
+      throw IOException("Network error")
+    }
+
+    val result = runCatching { repository.getRemote(null) }
+
+    assertThat(result.exceptionOrNull()).isInstanceOf(IOException::class.java)
+    assertThat(dao.all().map { it.name })
+      .containsExactly("refetched", "missing", "new")
   }
 }

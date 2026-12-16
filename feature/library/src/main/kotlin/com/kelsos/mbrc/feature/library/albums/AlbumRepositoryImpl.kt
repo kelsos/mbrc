@@ -83,7 +83,7 @@ class AlbumRepositoryImpl(
       val default = CachedAlbumCover(0, null)
       val cached =
         dao.all().associate { entry ->
-          entry.album + entry.artist to CachedAlbumCover(entry.id, entry.cover)
+          Pair(entry.album, entry.artist) to CachedAlbumCover(entry.id, entry.cover)
         }
       val allPages = libraryApi.getAlbums(progress)
 
@@ -97,7 +97,7 @@ class AlbumRepositoryImpl(
         }.collect { albums ->
           val list =
             albums.map { dto ->
-              val key = dto.album + dto.artist
+              val key = Pair(dto.album, dto.artist)
 
               if (cached.containsKey(key)) {
                 val cachedAlbum = cached.getOrDefault(key, default)

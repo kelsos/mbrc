@@ -175,6 +175,10 @@ class SettingsManagerDataStore(
     AlbumViewMode.fromString(value)
   }
 
+  override val librarySyncPendingFlow: Flow<Boolean> = dataStore.data.map { prefs ->
+    prefs[PreferenceKeys.LIBRARY_SYNC_PENDING] ?: DefaultValues.LIBRARY_SYNC_PENDING
+  }
+
   override suspend fun setTheme(theme: Theme) {
     dataStore.edit { preferences ->
       preferences[PreferenceKeys.THEME] = theme.value
@@ -274,6 +278,12 @@ class SettingsManagerDataStore(
   override suspend fun setAlbumViewMode(mode: AlbumViewMode) {
     dataStore.edit { preferences ->
       preferences[PreferenceKeys.ALBUM_VIEW_MODE] = mode.value
+    }
+  }
+
+  override suspend fun setLibrarySyncPending(pending: Boolean) {
+    dataStore.edit { preferences ->
+      preferences[PreferenceKeys.LIBRARY_SYNC_PENDING] = pending
     }
   }
 

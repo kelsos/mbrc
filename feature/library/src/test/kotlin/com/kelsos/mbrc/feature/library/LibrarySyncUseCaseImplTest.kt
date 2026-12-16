@@ -4,6 +4,7 @@ package com.kelsos.mbrc.feature.library
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import com.kelsos.mbrc.core.common.settings.LibrarySettings
 import com.kelsos.mbrc.core.common.test.parserModule
 import com.kelsos.mbrc.core.common.test.testDispatcher
 import com.kelsos.mbrc.core.common.test.testDispatcherModule
@@ -20,15 +21,20 @@ import com.kelsos.mbrc.feature.library.domain.LibrarySyncUseCase
 import com.kelsos.mbrc.feature.library.domain.LibrarySyncUseCaseImpl
 import com.kelsos.mbrc.feature.library.domain.SyncOutcome
 import io.mockk.coEvery
+import io.mockk.coVerify
+import io.mockk.every
 import io.mockk.mockk
 import java.net.SocketTimeoutException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -43,6 +49,12 @@ import org.koin.test.inject
 
 @RunWith(AndroidJUnit4::class)
 class LibrarySyncUseCaseImplTest : KoinTest {
+  private val syncPending = MutableStateFlow(false)
+  private val librarySettings: LibrarySettings = mockk {
+    every { librarySyncPendingFlow } returns syncPending
+    coEvery { setLibrarySyncPending(any()) } coAnswers { syncPending.value = firstArg() }
+  }
+
   private val testModule =
     module {
       includes(testDispatcherModule, parserModule)
@@ -54,6 +66,7 @@ class LibrarySyncUseCaseImplTest : KoinTest {
       single<TrackRepository> { mockk() }
       single<PlaylistRepository> { mockk() }
       single<CoverCache> { mockk(relaxed = true) }
+      single<LibrarySettings> { librarySettings }
     }
 
   private val genreRepository: GenreRepository by inject()
@@ -61,6 +74,7 @@ class LibrarySyncUseCaseImplTest : KoinTest {
   private val albumRepository: AlbumRepository by inject()
   private val trackRepository: TrackRepository by inject()
   private val playlistRepository: PlaylistRepository by inject()
+  private val coverCache: CoverCache by inject()
   private val sync: LibrarySyncUseCase by inject()
 
   @Before
@@ -112,7 +126,7 @@ class LibrarySyncUseCaseImplTest : KoinTest {
   }
 
   @Test
-  fun nonEmptyLibraryManualSyncTwiceConsecutiveCalled() {
+  fun aSyncStartedDuringAnotherRunsAfterIt() {
     runTest(testDispatcher) {
       mockCacheState(false)
       mockSuccessfulRepositoryResponse()
@@ -122,17 +136,12 @@ class LibrarySyncUseCaseImplTest : KoinTest {
       advanceTimeBy(TASK_DELAY / 2)
       assertThat(sync.isRunning()).isTrue()
 
-      val secondSyncResult = sync.sync()
-
-      assertThat(secondSyncResult).isEqualTo(Outcome.Failure(AppError.NoOp))
-
+      val secondJob = async { sync.sync() }
       advanceTimeBy(TASK_DELAY)
-      assertThat(sync.isRunning()).isTrue()
-      advanceTimeBy(5 * TASK_DELAY)
+      coVerify(exactly = 1) { genreRepository.getRemote(any()) }
 
-      val syncResult = firstJob.await()
-
-      assertThat(syncResult).isInstanceOf(Outcome.Success::class.java)
+      assertThat(firstJob.await()).isInstanceOf(Outcome.Success::class.java)
+      assertThat(secondJob.await()).isInstanceOf(Outcome.Success::class.java)
       assertThat(sync.isRunning()).isFalse()
     }
   }
@@ -183,9 +192,6 @@ class LibrarySyncUseCaseImplTest : KoinTest {
       advanceTimeBy(TASK_DELAY / 2)
       assertThat(sync.isRunning()).isTrue()
 
-      val secondSyncResult = sync.sync()
-      assertThat(secondSyncResult).isEqualTo(Outcome.Failure(AppError.NoOp))
-
       advanceTimeBy(5 * TASK_DELAY)
 
       val syncResult = firstJob.await()
@@ -193,6 +199,47 @@ class LibrarySyncUseCaseImplTest : KoinTest {
       assertThat(syncResult).isInstanceOf(Outcome.Failure::class.java)
       assertThat(sync.isRunning()).isFalse()
     }
+  }
+
+  @Test
+  fun `an automatic sync runs again after one that failed partway`() = runTest(testDispatcher) {
+    mockCacheState(false)
+    mockFailedRepositoryResponse()
+    assertThat(sync.sync()).isInstanceOf(Outcome.Failure::class.java)
+
+    mockSuccessfulRepositoryResponse()
+
+    assertThat(sync.sync(auto = true)).isInstanceOf(Outcome.Success::class.java)
+    assertThat(sync.sync(auto = true)).isEqualTo(Outcome.Failure(AppError.NoOp))
+  }
+
+  @Test
+  fun `an automatic sync that replaces a cancelled one completes the library`() =
+    runTest(testDispatcher) {
+      mockCacheState(false)
+      mockSuccessfulRepositoryResponse()
+      coEvery { trackRepository.getRemote(any()) } coAnswers {
+        withContext(NonCancellable) { delay(TASK_DELAY) }
+      }
+      val replaced = launch { sync.sync() }
+      advanceTimeBy(3 * TASK_DELAY + TASK_DELAY / 2)
+
+      replaced.cancel()
+      val result = sync.sync(auto = true)
+
+      assertThat(result).isInstanceOf(Outcome.Success::class.java)
+      assertThat(syncPending.value).isFalse()
+    }
+
+  @Test
+  fun `a cover failure does not leave the library sync pending`() = runTest(testDispatcher) {
+    mockCacheState(false)
+    mockSuccessfulRepositoryResponse()
+    coEvery { coverCache.cache(any()) } throws SocketTimeoutException()
+
+    assertThat(sync.sync()).isInstanceOf(Outcome.Failure::class.java)
+
+    assertThat(syncPending.value).isFalse()
   }
 
   private fun mockCacheState(isEmpty: Boolean) {

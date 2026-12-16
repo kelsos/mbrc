@@ -105,6 +105,17 @@ class SettingsManagerDataStoreTest {
   }
 
   @Test
+  fun `a library sync is only pending once marked`() = runTest {
+    val manager = manager()
+
+    assertThat(manager.librarySyncPendingFlow.first()).isFalse()
+
+    manager.setLibrarySyncPending(true)
+
+    assertThat(manager.librarySyncPendingFlow.first()).isTrue()
+  }
+
+  @Test
   fun `every sort preference round trips through its own key`() = runTest {
     val manager = manager()
 

@@ -5,6 +5,9 @@ Changelog
 ### Added
 - MusicBee Remote now supports French, German, Greek and Japanese. The French, German and Japanese translations were machine-generated and may contain errors. They still need review by native speakers. We welcome [translation corrections](TRANSLATING.md).
 
+### Fixed
+- Fixes a sync that fails or is interrupted removing items from the app. When the connection dropped while genres, artists, albums, tracks, playlists or radio stations were loading, everything in that list that had not been loaded again yet was deleted and stayed missing until the next complete sync. The existing items are now kept, and items no longer in MusicBee are only removed once the whole list has loaded.
+
 ## [1.7.1] - 2026-11-27
 ### Added
 - The app is now available in Simplified Chinese, translated by yangf73. It follows your phone's language, and on Android 13 and later you can also choose it for MusicBee Remote alone in the system's per-app language setting. Anything not yet translated falls back to English.

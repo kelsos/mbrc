@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="track">
+    <item quantity="one">%d titre</item>
+    <item quantity="many">%d de titres</item>
+    <item quantity="other">%d titres</item>
+  </plurals>
+</resources>

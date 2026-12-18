@@ -207,6 +207,9 @@ interface AlbumDao {
   @Query("select * from album")
   fun all(): List<AlbumEntity>
 
+  @Query("SELECT MAX(:now, COALESCE(MAX(date_added), 0) + 1) FROM album")
+  fun nextRefreshMarker(now: Long): Long
+
   @Query("delete from album where date_added < :added")
   fun removePreviousEntries(added: Long)
 

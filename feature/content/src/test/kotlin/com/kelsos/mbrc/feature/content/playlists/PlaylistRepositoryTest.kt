@@ -640,6 +640,24 @@ class PlaylistRepositoryTest : KoinTest {
   }
 
   @Test
+  fun `a second refresh in the same second prunes removed items`() = runTest(testDispatcher) {
+    mockkStatic(::epoch)
+    every { epoch() } returns 1_000L
+    val items = listOf("kept", "removed").map { name ->
+      createPlaylistDto(name = name, url = name)
+    }
+    every { contentApi.getPlaylists(any()) } returnsMany listOf(
+      flowOf(items),
+      flowOf(items.take(1))
+    )
+
+    repository.getRemote(null)
+    repository.getRemote(null)
+
+    assertThat(dao.all().map { it.name }).containsExactly("kept")
+  }
+
+  @Test
   fun `overlapping refreshes keep the fetched playlists`() = runTest(testDispatcher) {
     val firstMayFinish = CompletableDeferred<Unit>()
     val page = listOf(createPlaylistDto(name = "only", url = "only"))

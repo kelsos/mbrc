@@ -79,7 +79,7 @@ class AlbumRepositoryImpl(
 
   override suspend fun getRemote(progress: Progress?) {
     withContext(dispatchers.network) {
-      val added = epoch()
+      val added = withContext(dispatchers.database) { dao.nextRefreshMarker(epoch()) }
       val default = CachedAlbumCover(0, null)
       val cached =
         dao.all().associate { entry ->

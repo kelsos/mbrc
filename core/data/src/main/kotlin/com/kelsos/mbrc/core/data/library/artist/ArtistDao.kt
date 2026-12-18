@@ -75,6 +75,9 @@ interface ArtistDao {
   @Query("select count(*) from artist")
   fun count(): Long
 
+  @Query("SELECT MAX(:now, COALESCE(MAX(date_added), 0) + 1) FROM artist")
+  fun nextRefreshMarker(now: Long): Long
+
   @Query("delete from artist where date_added < :added")
   fun removePreviousEntries(added: Long)
 

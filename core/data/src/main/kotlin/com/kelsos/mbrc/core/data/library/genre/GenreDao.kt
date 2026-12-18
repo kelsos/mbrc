@@ -48,6 +48,9 @@ interface GenreDao {
   @Query("select count(*) from genre")
   fun count(): Long
 
+  @Query("SELECT MAX(:now, COALESCE(MAX(date_added), 0) + 1) FROM genre")
+  fun nextRefreshMarker(now: Long): Long
+
   @Query("delete from genre where date_added < :added")
   fun removePreviousEntries(added: Long)
 

@@ -180,6 +180,7 @@ android {
       signingConfig = releaseSigningConfig
       isDebuggable = false
       isMinifyEnabled = true
+      isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
 
       buildConfigField("String", "GIT_SHA", "\"${gitHashProvider.get()}\"")
@@ -210,6 +211,7 @@ android {
       matchingFallbacks += "release"
       isDebuggable = false
       isMinifyEnabled = false
+      isShrinkResources = false
     }
   }
 

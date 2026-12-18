@@ -6,7 +6,7 @@ import com.squareup.moshi.JsonClass
 @JsonClass(generateAdapter = true)
 class Page<T> {
   @Json(name = "total")
-  var total: Int = 0
+  var total: Int = MISSING_TOTAL
 
   @Json(name = "offset")
   var offset: Int = 0
@@ -16,4 +16,8 @@ class Page<T> {
 
   @Json(name = "data")
   var data: List<T> = ArrayList()
+
+  private companion object {
+    const val MISSING_TOTAL = -1
+  }
 }

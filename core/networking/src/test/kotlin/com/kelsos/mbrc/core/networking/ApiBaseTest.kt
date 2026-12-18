@@ -5,27 +5,18 @@ import com.kelsos.mbrc.core.networking.client.GenericSocketMessage
 import com.kelsos.mbrc.core.networking.data.DeserializationAdapter
 import com.kelsos.mbrc.core.networking.protocol.base.Protocol
 import com.kelsos.mbrc.core.networking.protocol.models.Page
+import com.kelsos.mbrc.core.networking.protocol.models.PageRange
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import java.io.IOException
 import java.lang.reflect.ParameterizedType
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
 
-/**
- * Covers how `getAllPages` decides it has read the whole collection.
- *
- * The termination condition is `page.offset + page.limit > page.total`, which trusts the server's
- * own `total`. That trust is the suspected cause of the partial now-playing loads (only ~6-7k of
- * ~15.7k tracks), so the boundaries are pinned here rather than reasoned about.
- *
- * Tests named `currently` record behaviour that is not necessarily desirable. They exist so a
- * change to it is deliberate, and should be read as a description of today rather than a
- * specification.
- */
 class ApiBaseTest {
 
   private lateinit var requestManager: RequestManager
@@ -105,21 +96,21 @@ class ApiBaseTest {
   }
 
   @Test
-  fun `a total that is an exact multiple of the page size currently costs an extra request`() =
-    runTest {
-      val total = ApiBase.LIMIT * 2
-      serve(
-        page(offset = 0, total = total, size = ApiBase.LIMIT),
-        page(offset = ApiBase.LIMIT, total = total, size = ApiBase.LIMIT),
-        page(offset = total, total = total, size = 0)
-      )
+  fun `an exact multiple ends without fetching an empty page`() = runTest {
+    val total = ApiBase.LIMIT * 2
+    serve(
+      page(offset = 0, total = total, size = ApiBase.LIMIT),
+      page(offset = ApiBase.LIMIT, total = total, size = ApiBase.LIMIT)
+    )
 
-      val emitted = apiBase.getAllPages(Protocol.LibraryBrowseTracks, String::class, null).toList()
+    val emitted = apiBase.getAllPages(Protocol.LibraryBrowseTracks, String::class, null).toList()
 
-      assertThat(emitted.flatten()).hasSize(total)
-      assertThat(emitted.last()).isEmpty()
-      coVerify(exactly = 3) { requestManager.request(any(), any()) }
+    assertThat(emitted.flatten()).hasSize(total)
+    assertThat(emitted).hasSize(2)
+    coVerify(exactly = 1) {
+      requestManager.request(connection, match { (it.data as PageRange).offset == ApiBase.LIMIT })
     }
+  }
 
   @Test
   fun `every item is read when the collection spans many pages`() = runTest {
@@ -164,6 +155,61 @@ class ApiBaseTest {
       ApiBase.LIMIT to 1_000,
       1_000 to 1_000
     ).inOrder()
+  }
+
+  @Test
+  fun `a missing total cannot clear the cache`() = runTest {
+    serve(Page<String>())
+    assertIncomplete()
+  }
+
+  @Test
+  fun `an oversized page cannot exceed the reported total`() = runTest {
+    serve(page(0, 1, 2))
+    assertIncomplete()
+  }
+
+  @Test
+  fun `a truncated last page fails before it can be stored`() = runTest {
+    val total = ApiBase.LIMIT + 3
+    serve(page(0, total, ApiBase.LIMIT), page(ApiBase.LIMIT, total, 2))
+    val received = mutableListOf<List<String>>()
+
+    val result = runCatching {
+      apiBase.getAllPages(Protocol.LibraryBrowseTracks, String::class, null).toList(received)
+    }
+
+    assertThat(result.exceptionOrNull()).isInstanceOf(IOException::class.java)
+    assertThat(received).hasSize(1)
+    coVerify(exactly = 1) { connection.close() }
+  }
+
+  @Test
+  fun `a short intermediate page cannot leave a gap`() = runTest {
+    serve(page(0, ApiBase.LIMIT + 1, ApiBase.LIMIT - 1))
+    assertIncomplete()
+  }
+
+  @Test
+  fun `a repeated offset cannot replace a missing page`() = runTest {
+    val total = ApiBase.LIMIT + 1
+    serve(page(0, total, ApiBase.LIMIT), page(0, total, 1))
+    assertIncomplete()
+  }
+
+  @Test
+  fun `a decreasing total cannot hide the missing tail`() = runTest {
+    val total = ApiBase.LIMIT + 2
+    serve(page(0, total, ApiBase.LIMIT), page(ApiBase.LIMIT, total - 1, 1))
+    assertIncomplete()
+  }
+
+  private suspend fun assertIncomplete() {
+    val result = runCatching {
+      apiBase.getAllPages(Protocol.LibraryBrowseTracks, String::class, null).toList()
+    }
+    assertThat(result.exceptionOrNull()).isInstanceOf(IOException::class.java)
+    coVerify(exactly = 1) { connection.close() }
   }
 
   @Test

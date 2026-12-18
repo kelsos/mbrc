@@ -2,6 +2,7 @@ package com.kelsos.mbrc.adapters
 
 import android.app.Application
 import android.graphics.Bitmap
+import android.net.Uri
 import android.util.Base64
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -19,8 +20,10 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class CoverHandlerImplTest {
   private val playbackApi: PlaybackApi = mockk()
   private lateinit var app: Application
@@ -41,17 +44,21 @@ class CoverHandlerImplTest {
     return Base64.encodeToString(stream.toByteArray(), Base64.DEFAULT)
   }
 
-  private fun storedCovers(): List<File> = app.filesDir.listFiles().orEmpty().filter { it.isFile }
+  private fun storedCovers(): List<File> =
+    File(app.filesDir, CoverHandlerImpl.COVER_DIR).listFiles().orEmpty().toList()
 
   @Test
   fun `a cover is stored and its uri returned`() = runTest(testDispatcher) {
-    coEvery { playbackApi.getCover() } returns CoverPayload(CoverPayload.SUCCESS, encodedCover())
+    val encoded = encodedCover()
+    coEvery { playbackApi.getCover() } returns CoverPayload(CoverPayload.SUCCESS, encoded)
 
     val uri = handler().fetchAndStoreCover()
 
     assertThat(uri).startsWith("file://")
     assertThat(storedCovers()).hasSize(1)
-    assertThat(uri).endsWith(storedCovers().single().name)
+    val file = storedCovers().single()
+    assertThat(uri).isEqualTo(Uri.fromFile(file).toString())
+    assertThat(file.readBytes()).isEqualTo(Base64.decode(encoded, Base64.DEFAULT))
   }
 
   @Test
@@ -99,21 +106,27 @@ class CoverHandlerImplTest {
     assertThat(coverDir.listFiles().orEmpty()).isEmpty()
   }
 
-  /**
-   * Pins current behaviour, which looks unintended: a finished cover is written to `filesDir`
-   * itself, while `clearPreviousCovers` only ever prunes the `cover/` subdirectory. Nothing
-   * removes the finished files, so a new cover for every track played accumulates indefinitely.
-   */
   @Test
-  fun `every distinct cover is kept forever`() = runTest(testDispatcher) {
-    val handler = handler()
+  fun `invalid image bytes do not produce a cover URI`() = runTest(testDispatcher) {
+    val invalid = Base64.encodeToString("invalid".toByteArray(), Base64.DEFAULT)
+    coEvery { playbackApi.getCover() } returns CoverPayload(CoverPayload.SUCCESS, invalid)
 
-    for (size in 2..5) {
-      coEvery { playbackApi.getCover() } returns
-        CoverPayload(CoverPayload.SUCCESS, encodedCover(size, size))
-      handler.fetchAndStoreCover()
-    }
-
-    assertThat(storedCovers().size).isAtLeast(2)
+    assertThat(handler().fetchAndStoreCover()).isEmpty()
+    assertThat(storedCovers()).isEmpty()
   }
+
+  @Test
+  fun `only the current and previous covers remain after repeated changes`() =
+    runTest(testDispatcher) {
+      val handler = handler()
+      val uris = listOf(2, 3, 2, 4).map { size ->
+        coEvery { playbackApi.getCover() } returns
+          CoverPayload(CoverPayload.SUCCESS, encodedCover(size, size))
+        handler.fetchAndStoreCover()
+      }
+
+      assertThat(storedCovers().map { Uri.fromFile(it).toString() })
+        .containsExactlyElementsIn(uris.takeLast(2))
+      assertThat(app.filesDir.listFiles().orEmpty().filter { it.isFile }).isEmpty()
+    }
 }

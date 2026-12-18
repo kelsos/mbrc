@@ -29,6 +29,7 @@
   <!-- Now playing -->
   <plurals name="now_playing__track_count">
     <item quantity="one">%d titre en file d’attente</item>
+    <item quantity="many">%d de titres en file d’attente</item>
     <item quantity="other">%d titres en file d’attente</item>
   </plurals>
   <string name="menu_remove_track">Retirer le titre</string>

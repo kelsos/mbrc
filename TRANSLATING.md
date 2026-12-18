@@ -107,6 +107,9 @@ The build runs Android lint over every translation. These mistakes fail it:
   </plurals>
   ```
 
+  Some modules also have `<plurals>` entries inside `strings.xml`, not only in `plurals.xml`.
+  The same rule applies to them.
+
   English uses `one` and `other`, Russian uses `one`, `few`, `many` and `other`. The
   [Unicode plural rules](https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html)
   list them for every language.
@@ -123,6 +126,40 @@ The build runs Android lint over every translation. These mistakes fail it:
 - Short labels such as `MUSIC` and `SCAN` are in capitals because of English design convention.
   Follow what reads naturally in your language.
 - Keep names as they are: MusicBee, MusicBee Remote, Last.fm.
+
+## Strings that need context
+
+Some English strings are short or ambiguous. These are the ones earlier translations got wrong, and
+what they mean in the app:
+
+| String | Meaning |
+|---|---|
+| `menu_queue_next` | Inserts the item right after the track that is playing. |
+| `menu_queue_last` | Adds the item to the end of the queue. |
+| `menu_play_queue_all` | Plays the item now and queues the rest of the list after it. |
+| `now_playing_empty`, `now_playing_search_hint`, `now_playing_track_removed` | Say "playlist" but mean the now playing queue. Use your word for queue, so they don't read like the Playlists screen. |
+| `licenses_*` | "Libraries" here are the open source software libraries the app uses, not the music library. |
+| `rating_bomb` | The bomb button that gives a track the lowest rating. |
+| `library__sync_progress` | `%3$s` is a category, such as the text of `media__albums`. |
+| `library__sync_complete` | The five values are counts built from the plurals, such as "120 albums". |
+| `queue_result__success` | `%1$s` is the `track` plural, such as "12 tracks". |
+| `whats_new_latest_badge` | A small badge on the newest version in What's New. Keep it as short as you can. |
+
+### The local network permission
+
+On Android 17 the app needs a permission to reach devices on your local network. Android does not
+call it "local network" in its own screens. It shows it under the **Nearby devices** permission
+group, in the system prompt and in the app's permission settings. In the strings that say the
+permission is missing (`local_network_denied_banner`,
+`connection_manager_discovery_local_network_denied` and `connect_link_local_network_title`), use
+the name your language's Android shows for that group, so people can find it in settings. For
+example: German „Geräte in der Nähe“, Simplified Chinese 附近设备.
+
+### Use the words people already know
+
+Before settling on a term, check what Android itself and popular music apps (MusicBee, Spotify,
+YouTube Music) call it in your language. Pick one word for each idea (queue, library, playlist,
+artist, track) and use it everywhere, including in the plurals.
 
 ## What stays in English
 

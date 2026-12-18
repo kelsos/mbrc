@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Navigation -->
+  <string name="nav_playlists">Playlists</string>
+  <string name="nav_radio">Radio</string>
+
+  <!-- Playlists -->
+  <string name="playlists_list_empty">Keine Playlists gefunden</string>
+  <string name="playlists_load_failed">Beim Laden der Playlists ist ein Fehler aufgetreten.</string>
+  <string name="playlists_load_success">Deine Playlists wurden geladen</string>
+
+  <!-- Radio -->
+  <string name="radio__loading_failed">Beim Laden der Radiosender ist ein Fehler aufgetreten</string>
+  <string name="radio__loading_success">Radiosender wurden aktualisiert</string>
+  <string name="radio__no_radio_stations">Keine Radiosender gefunden</string>
+  <string name="radio__play">Radiosender abspielen</string>
+  <string name="radio__play_failed">Beim Abspielen des Radiosenders ist ein Fehler aufgetreten.</string>
+  <string name="radio__play_successful">Der Radiosender wurde zur Warteschlange hinzugefügt.</string>
+</resources>

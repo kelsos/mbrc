@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Actions -->
+  <string name="action_refresh">Aktualisieren</string>
+  <string name="action_search_clear">Suche löschen</string>
+
+  <!-- Album cover -->
+  <string name="description_album_cover">Zeigt das Albumcover des aktuellen Titels an.</string>
+
+  <!-- Empty states -->
+  <string name="albums_list_empty">Keine Alben gefunden</string>
+  <string name="artists_list_empty">Keine Interpreten gefunden</string>
+  <string name="common_empty_no_tracks">Keine Titel gefunden</string>
+  <string name="genres_list_empty">Keine Genres gefunden</string>
+
+  <!-- Library -->
+  <string name="common_library">Mediathek</string>
+  <string name="library__sync_complete">Synchronisierung abgeschlossen. %1$s, %2$s, %3$s, %4$s und %5$s sind verfügbar.</string>
+  <string name="library__sync_failed">Die Synchronisierung der Mediathek-Metadaten war unvollständig oder ist fehlgeschlagen. Das Hinzufügen zur Warteschlange funktioniert dadurch möglicherweise nicht richtig.</string>
+  <string name="library__sync_progress">%3$s werden synchronisiert: %1$d von %2$d</string>
+  <string name="library_action__sync">Mediathek synchronisieren</string>
+  <string name="library_album_artists_only">Nur Albuminterpreten</string>
+  <string name="library_menu__sync_state">Synchronisierungsstatus</string>
+  <string name="library_search_hint">Mediathek durchsuchen</string>
+  <string name="library_stats__description">Diese Metadaten stehen MusicBee Remote zurzeit zur Verfügung:</string>
+  <string name="library_stats__title">Mediathek-Synchronisierung</string>
+
+  <!-- Media types -->
+  <string name="media__albums">Alben</string>
+  <string name="media__artists">Interpreten</string>
+  <string name="media__covers">Cover</string>
+  <string name="media__genres">Genres</string>
+  <string name="media__playlists">Playlists</string>
+  <string name="media__tracks">Titel</string>
+
+  <!-- Menu -->
+  <string name="menu_overflow_description">Weitere Optionen</string>
+  <string name="menu_go_to_albums">Zu den Alben</string>
+  <string name="menu_play">Jetzt abspielen</string>
+  <string name="menu_play_artist">Jetzt abspielen (Interpret)</string>
+  <string name="menu_play_queue_all">Jetzt abspielen (alle einreihen)</string>
+  <string name="menu_queue_last">Am Ende einreihen</string>
+  <string name="menu_queue_next">Als Nächstes abspielen</string>
+  <string name="menu_play_all">Alle abspielen</string>
+  <string name="menu_shuffle_all">Alle zufällig abspielen</string>
+  <string name="library__play_all_success">Gesamte Mediathek wird abgespielt</string>
+  <string name="library__play_all_failed">Mediathek konnte nicht abgespielt werden</string>
+
+  <!-- Sync notification -->
+  <string name="notification__sync_description">Mediathek-Metadaten werden synchronisiert</string>
+  <string name="notification__sync_progress_albums">Alben (%1$d/%2$d)</string>
+  <string name="notification__sync_progress_artists">Interpreten (%1$d/%2$d)</string>
+  <string name="notification__sync_progress_covers">Cover (%1$d/%2$d)</string>
+  <string name="notification__sync_progress_genres">Genres (%1$d/%2$d)</string>
+  <string name="notification__sync_progress_playlists">Playlists (%1$d/%2$d)</string>
+  <string name="notification__sync_progress_tracks">Titel (%1$d/%2$d)</string>
+  <string name="notification__sync_title">Mediathek-Synchronisierung</string>
+  <string name="sync_notification__channel_description">Zeigt den Fortschritt der Synchronisierung der Mediathek-Metadaten an</string>
+  <string name="sync_notification__channel_name">Synchronisierung der Mediathek-Metadaten</string>
+
+  <!-- Errors -->
+  <string name="connection_error_network_unavailable">Netzwerk nicht erreichbar. Bitte prüfe deine Netzwerkverbindung.</string>
+
+  <!-- Unknown values -->
+  <string name="non_album_tracks">Titel ohne Album</string>
+  <string name="empty_album">[Leer]</string>
+  <string name="unknown_album">Unbekanntes Album</string>
+  <string name="unknown_artist">Unbekannter Interpret</string>
+  <string name="unknown_title">Unbekannter Titel</string>
+
+  <!-- Sorting -->
+  <string name="sort_title">Sortieren nach</string>
+  <string name="sort_by_name">Name</string>
+  <string name="sort_by_track_title">Titel</string>
+  <string name="sort_by_artist">Interpret</string>
+  <string name="sort_by_album">Album</string>
+  <string name="sort_by_album_artist">Albuminterpret</string>
+  <string name="sort_by_year">Jahr</string>
+  <string name="sort_ascending">Aufsteigend</string>
+  <string name="sort_descending">Absteigend</string>
+  <string name="sort_button_description">Sortieroptionen</string>
+
+  <!-- View mode -->
+  <string name="album_view_grid">Rasteransicht</string>
+  <string name="album_view_list">Listenansicht</string>
+  <string name="album_view_mode_description">Albumansicht wechseln</string>
+</resources>

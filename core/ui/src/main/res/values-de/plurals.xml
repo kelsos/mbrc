@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="track">
+    <item quantity="one">%d Titel</item>
+    <item quantity="other">%d Titel</item>
+  </plurals>
+</resources>

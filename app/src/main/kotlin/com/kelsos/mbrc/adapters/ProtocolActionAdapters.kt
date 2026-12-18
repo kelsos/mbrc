@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import android.util.Base64
 import android.webkit.MimeTypeMap
 import androidx.core.net.toUri
+import com.kelsos.mbrc.core.common.state.AppStateFlow
 import com.kelsos.mbrc.core.common.state.AppStatePublisher
 import com.kelsos.mbrc.core.common.state.PlayerStatusModel
 import com.kelsos.mbrc.core.common.state.PlayingPosition
@@ -129,10 +130,13 @@ class PluginVersionHandlerImpl(private val pluginUpdateCheck: PluginUpdateCheckU
  */
 class CoverHandlerImpl(
   app: Application,
+  private val appState: AppStateFlow,
   private val playbackApi: PlaybackApi,
   private val dispatchers: AppCoroutineDispatchers
 ) : CoverHandler {
-  private val coverDir = File(app.filesDir, COVER_DIR)
+  private val filesDir = app.filesDir
+  private val coverDir = File(filesDir, COVER_DIR)
+  private var legacyCleanupPending = true
   private var lastCover: File? = null
 
   override suspend fun fetchAndStoreCover(): String = withContext(dispatchers.network) {
@@ -178,15 +182,27 @@ class CoverHandlerImpl(
   private fun pruneCovers(current: File? = null) {
     if (current != null && current == lastCover) return
     // The previous artwork can still be in use during the player's crossfade.
-    val previous = lastCover
+    val previous = lastCover?.toUri()?.toString() ?: appState.playingTrack.value.coverUrl
+    if (legacyCleanupPending) pruneLegacyCovers(if (current == null) "" else previous)
     lastCover = current
     coverDir.listFiles()?.forEach { file ->
-      if (current != null && (file == current || file == previous)) return@forEach
+      if (file == current) return@forEach
+      if (current != null && file.toUri().toString() == previous) return@forEach
       if (!file.delete()) Timber.w("Cannot remove cover %s", file.name)
     }
   }
 
+  private fun pruneLegacyCovers(previous: String) {
+    val files = filesDir.listFiles() ?: return
+    legacyCleanupPending = false
+    for (file in files) {
+      if (!LEGACY_COVER.matches(file.name) || !file.isFile) continue
+      if (file.toUri().toString() == previous || !file.delete()) legacyCleanupPending = true
+    }
+  }
+
   companion object {
+    private val LEGACY_COVER = Regex("[0-9a-f]{32}\\.jpg")
     const val COVER_DIR = "cover"
   }
 }

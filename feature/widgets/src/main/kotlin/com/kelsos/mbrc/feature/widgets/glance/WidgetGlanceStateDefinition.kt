@@ -11,6 +11,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import androidx.glance.state.GlanceStateDefinition
 import coil3.imageLoader
 import coil3.request.ImageRequest
+import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.toBitmap
 import com.kelsos.mbrc.feature.widgets.R
@@ -92,29 +93,25 @@ object WidgetGlanceStateDefinition : GlanceStateDefinition<Preferences> {
    * Loads and caches cover image from URL.
    */
   @Suppress("InjectDispatcher") // Using IO dispatcher directly in state definition object
-  suspend fun loadAndCacheCover(context: Context, url: String): Bitmap? {
-    if (url.isBlank()) {
-      deleteCachedBitmap(context)
-      return null
+  suspend fun loadAndCacheCover(context: Context, url: String): Bitmap? =
+    withContext(Dispatchers.IO) {
+      val bitmap = if (url.isBlank()) null else loadCover(context, url)
+      if (bitmap == null) deleteCachedBitmap(context)
+      bitmap
     }
 
-    return withContext(Dispatchers.IO) {
-      try {
-        val request = ImageRequest.Builder(context)
-          .data(url)
-          .size(context.resources.getDimensionPixelSize(R.dimen.widget_normal_height))
-          .allowHardware(false)
-          .build()
+  private suspend fun loadCover(context: Context, url: String): Bitmap? = try {
+    val request = ImageRequest.Builder(context)
+      .data(url)
+      .size(context.resources.getDimensionPixelSize(R.dimen.widget_normal_height))
+      .allowHardware(false)
+      .build()
 
-        val result = context.imageLoader.execute(request)
-        result.image?.toBitmap()?.also { bitmap ->
-          saveBitmapToCache(context, bitmap)
-        }
-      } catch (e: IOException) {
-        Timber.e(e, "Failed to load cover bitmap")
-        null
-      }
-    }
+    val result = context.imageLoader.execute(request) as? SuccessResult
+    result?.image?.toBitmap()?.takeIf { saveBitmapToCache(context, it) }
+  } catch (e: IOException) {
+    Timber.e(e, "Failed to load cover bitmap")
+    null
   }
 
   private fun loadCachedBitmap(context: Context): Bitmap? = try {
@@ -129,16 +126,10 @@ object WidgetGlanceStateDefinition : GlanceStateDefinition<Preferences> {
     null
   }
 
-  private fun saveBitmapToCache(context: Context, bitmap: Bitmap) {
-    try {
-      val cacheFile = File(context.filesDir, COVER_CACHE_FILE)
-      cacheFile.outputStream().use { out ->
-        bitmap.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, out)
-      }
-    } catch (e: IOException) {
-      Timber.e(e, "Failed to save bitmap to cache")
+  private fun saveBitmapToCache(context: Context, bitmap: Bitmap): Boolean =
+    File(context.filesDir, COVER_CACHE_FILE).outputStream().use { out ->
+      bitmap.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, out)
     }
-  }
 
   private fun deleteCachedBitmap(context: Context) {
     try {

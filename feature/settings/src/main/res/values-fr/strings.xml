@@ -26,7 +26,6 @@
   <string name="connection_manager_discovery_local_network_denied">L’autorisation « Appareils à proximité » n’est pas accordée, la recherche est donc impossible</string>
   <plurals name="connection_manager_discovery_success_count">
     <item quantity="one">%d plugin MusicBee trouvé sur le réseau</item>
-    <item quantity="many">%d de plugins MusicBee trouvés sur le réseau</item>
     <item quantity="other">%d plugins MusicBee trouvés sur le réseau</item>
   </plurals>
   <string name="connection_manager_edit_connection">Modifier la connexion</string>

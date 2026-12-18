@@ -35,7 +35,6 @@
   <string name="drawer_connection_local_network_denied">Autorisation requise</string>
   <plurals name="connection_commands_dropped">
     <item quantity="one">%d commande n’a pas pu être envoyée et a été abandonnée.</item>
-    <item quantity="many">%d de commandes n’ont pas pu être envoyées et ont été abandonnées.</item>
     <item quantity="other">%d commandes n’ont pas pu être envoyées et ont été abandonnées.</item>
   </plurals>
 

@@ -4,6 +4,7 @@
     version="1.8.0"
     release="Unreleased">
     <feature>MusicBee Remote now supports French, German, Greek and Japanese. The French, German and Japanese translations were machine-generated and may contain errors. They still need review by native speakers. We welcome corrections.</feature>
+    <bug>The output picker now shows a message when MusicBee reports no output devices. An unexpected reply shows an error instead of closing the app.</bug>
     <bug>Fixes a sync that fails or is interrupted removing items from the library, playlists and radio stations. The existing items are now kept, and items no longer in MusicBee are only removed once the whole list has loaded.</bug>
     <bug>Fixes the playlist or radio list going empty when it was refreshed twice in quick succession.</bug>
     <bug>Fixes a library sync that was cut short never being picked up again. The app now starts it again the next time it connects.</bug>

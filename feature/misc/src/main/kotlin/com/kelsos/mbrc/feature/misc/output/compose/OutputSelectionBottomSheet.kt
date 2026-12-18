@@ -25,9 +25,6 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -36,7 +33,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kelsos.mbrc.core.common.utilities.AppError
 import com.kelsos.mbrc.core.common.utilities.Outcome
-import com.kelsos.mbrc.core.networking.dto.OutputResponse
 import com.kelsos.mbrc.feature.misc.R
 import com.kelsos.mbrc.feature.misc.output.OutputSelectionViewModel
 import org.koin.androidx.compose.koinViewModel
@@ -49,42 +45,10 @@ fun OutputSelectionBottomSheet(
   viewModel: OutputSelectionViewModel = koinViewModel()
 ) {
   val sheetState = rememberModalBottomSheetState()
-  val outputs by viewModel.outputs.collectAsStateWithLifecycle(initialValue = OutputResponse())
-  val events by viewModel.events.collectAsStateWithLifecycle(initialValue = null)
+  val state by viewModel.state.collectAsStateWithLifecycle()
 
-  var isLoading by remember { mutableStateOf(true) }
-  var errorMessage by remember { mutableStateOf<Int?>(null) }
-
-  LaunchedEffect(Unit) {
+  LaunchedEffect(viewModel) {
     viewModel.reload()
-  }
-
-  LaunchedEffect(outputs) {
-    if (outputs.devices.isNotEmpty()) {
-      isLoading = false
-      errorMessage = null
-    }
-  }
-
-  LaunchedEffect(events) {
-    when (val event = events) {
-      is Outcome.Success -> {
-        isLoading = false
-        errorMessage = null
-      }
-
-      is Outcome.Failure -> {
-        isLoading = false
-        errorMessage = when (event.error) {
-          is AppError.ConnectionRefused, is AppError.NetworkTimeout ->
-            R.string.output_selection__connection_error
-
-          else -> R.string.output_selection__unknown_error
-        }
-      }
-
-      null -> { /* Initial state */ }
-    }
   }
 
   ModalBottomSheet(
@@ -118,9 +82,8 @@ fun OutputSelectionBottomSheet(
         )
       }
 
-      val error = errorMessage
-      when {
-        isLoading -> {
+      when (val result = state) {
+        null -> {
           Box(
             modifier = Modifier
               .fillMaxWidth()
@@ -131,7 +94,13 @@ fun OutputSelectionBottomSheet(
           }
         }
 
-        error != null -> {
+        is Outcome.Failure -> {
+          val error = when (result.error) {
+            AppError.ConnectionRefused, AppError.NetworkTimeout, AppError.NotConnected ->
+              R.string.output_selection__connection_error
+
+            else -> R.string.output_selection__unknown_error
+          }
           Box(
             modifier = Modifier
               .fillMaxWidth()
@@ -146,34 +115,35 @@ fun OutputSelectionBottomSheet(
           }
         }
 
-        outputs.devices.isEmpty() -> {
-          Box(
-            modifier = Modifier
-              .fillMaxWidth()
-              .padding(24.dp),
-            contentAlignment = Alignment.Center
-          ) {
-            Text(
-              text = stringResource(R.string.output_selection__no_devices),
-              style = MaterialTheme.typography.bodyLarge,
-              color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-          }
-        }
-
-        else -> {
-          LazyColumn(
-            modifier = Modifier.fillMaxWidth()
-          ) {
-            items(outputs.devices) { device ->
-              OutputDeviceItem(
-                device = device,
-                isSelected = device == outputs.active,
-                onClick = {
-                  viewModel.setOutput(device)
-                  onDismiss()
-                }
+        is Outcome.Success -> {
+          val outputs = result.data
+          if (outputs.devices.isEmpty()) {
+            Box(
+              modifier = Modifier
+                .fillMaxWidth()
+                .padding(24.dp),
+              contentAlignment = Alignment.Center
+            ) {
+              Text(
+                text = stringResource(R.string.output_selection__no_devices),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
               )
+            }
+          } else {
+            LazyColumn(
+              modifier = Modifier.fillMaxWidth()
+            ) {
+              items(outputs.devices) { device ->
+                OutputDeviceItem(
+                  device = device,
+                  isSelected = device == outputs.active,
+                  onClick = {
+                    viewModel.setOutput(device)
+                    onDismiss()
+                  }
+                )
+              }
             }
           }
         }

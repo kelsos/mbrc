@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="track">
+    <item quantity="one">%d κομμάτι</item>
+    <item quantity="other">%d κομμάτια</item>
+  </plurals>
+</resources>

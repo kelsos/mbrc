@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Navigation -->
+  <string name="drawer_open">Άνοιγμα συρταριού πλοήγησης</string>
+  <string name="navigate_back">Πίσω</string>
+
+  <!-- Common actions -->
+  <string name="action_play">Αναπαραγωγή</string>
+  <string name="action_retry">Επανάληψη</string>
+  <string name="action_search_clear">Διαγραφή αναζήτησης</string>
+
+  <!-- Common UI -->
+  <string name="menu_overflow_description">Περισσότερες επιλογές</string>
+
+  <!-- FAB -->
+  <string name="fab_open_menu">Άνοιγμα μενού ενεργειών</string>
+  <string name="fab_close_menu">Κλείσιμο μενού ενεργειών</string>
+  <string name="no_data">Δεν υπάρχουν διαθέσιμα δεδομένα</string>
+
+  <!-- Queue results -->
+  <string name="queue_result__failure">Η προσθήκη στην ουρά αναπαραγωγής απέτυχε</string>
+  <string name="queue_result__success">Προσθήκη στην ουρά αναπαραγωγής: %1$s</string>
+
+  <!-- Errors -->
+  <string name="connection_error_network_unavailable">Το δίκτυο δεν είναι διαθέσιμο. Ελέγξτε τη σύνδεσή σας στο δίκτυο.</string>
+  <string name="paging_load_failed">Δεν ήταν δυνατή η φόρτωση αυτής της λίστας</string>
+</resources>

@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Navigation -->
+  <string name="nav_connections">Συνδέσεις</string>
+
+  <!-- Call actions -->
+  <string name="action_none">Καμία ενέργεια</string>
+  <string name="action_pause">Παύση</string>
+  <string name="action_reduce_volume">Μείωση έντασης</string>
+  <string name="action_stop">Διακοπή</string>
+
+  <!-- Common -->
+  <string name="action_learn_more">Μάθετε περισσότερα</string>
+  <string name="common_add">Προσθήκη</string>
+  <string name="common_edit">Επεξεργασία</string>
+  <string name="common_library">Βιβλιοθήκη</string>
+  <string name="common_settings">Ρυθμίσεις</string>
+  <string name="navigate_back">Πίσω</string>
+
+  <!-- Connection Manager -->
+  <string name="connection_manager_add_connection">Προσθήκη σύνδεσης</string>
+  <string name="connection_manager_close_menu">Κλείσιμο μενού</string>
+  <string name="connection_manager_default_indicator">Προεπιλεγμένη σύνδεση</string>
+  <string name="connection_manager_delete">Διαγραφή</string>
+  <string name="connection_manager_delete_confirm_title">Διαγραφή σύνδεσης;</string>
+  <string name="connection_manager_delete_confirm_message">Η σύνδεση %1$s θα αφαιρεθεί. Η ενέργεια δεν μπορεί να αναιρεθεί.</string>
+  <string name="connection_manager_discovery_no_wifi">Δεν υπάρχει διαθέσιμη σύνδεση Wi-Fi</string>
+  <string name="connection_manager_discovery_not_found">Δεν βρέθηκε πρόσθετο του MusicBee στο δίκτυο</string>
+  <string name="connection_manager_discovery_local_network_denied">Η άδεια «Συσκευές σε κοντινή απόσταση» είναι απενεργοποιημένη, οπότε δεν είναι δυνατή η σάρωση</string>
+  <plurals name="connection_manager_discovery_success_count">
+    <item quantity="one">Βρέθηκε %d πρόσθετο του MusicBee στο δίκτυο</item>
+    <item quantity="other">Βρέθηκαν %d πρόσθετα του MusicBee στο δίκτυο</item>
+  </plurals>
+  <string name="connection_manager_edit_connection">Επεξεργασία σύνδεσης</string>
+  <string name="connection_manager_error_loading">Σφάλμα κατά τη φόρτωση των συνδέσεων</string>
+  <string name="connection_manager_no_connections">Δεν έχουν οριστεί συνδέσεις</string>
+  <string name="connection_manager_no_connections_hint">Προσθέστε μια σύνδεση χειροκίνητα ή σαρώστε το δίκτυό σας για να βρείτε το MusicBee</string>
+  <string name="connection_manager_open_menu">Προσθήκη ή σάρωση</string>
+  <string name="connection_manager_port_error">Η θύρα πρέπει να είναι από 1 έως 65535</string>
+  <string name="connection_manager_scan">ΣΑΡΩΣΗ</string>
+  <string name="connection_manager_scanning">Αναζήτηση του MusicBee στο δίκτυό σας…</string>
+
+  <!-- Connect link (QR code) -->
+  <string name="connect_link_title">Σύνδεση στο MusicBee</string>
+  <string name="connect_link_message">Να προστεθεί αυτός ο υπολογιστής και να γίνει σύνδεση;</string>
+  <string name="connect_link_message_saved">Ο υπολογιστής %1$s είναι ήδη αποθηκευμένος. Να οριστεί ως προεπιλογή και να γίνει σύνδεση;</string>
+  <string name="connect_link_already_connected_title">Έχει ήδη ρυθμιστεί</string>
+  <string name="connect_link_already_connected_message">Ο υπολογιστής %1$s είναι ήδη ο προεπιλεγμένος σας και το MusicBee Remote είναι συνδεδεμένο ή συνδέεται σε αυτόν.</string>
+  <string name="connect_link_addresses">Διευθύνσεις</string>
+  <string name="connect_link_port">Θύρα %1$d</string>
+  <string name="connect_link_connect">Σύνδεση</string>
+  <string name="connect_link_connecting">Αναζήτηση του MusicBee…</string>
+  <string name="connect_link_unreachable_title">Το MusicBee δεν απάντησε</string>
+  <string name="connect_link_unreachable_message">Καμία από αυτές τις διευθύνσεις δεν απάντησε. Ελέγξτε ότι το τηλέφωνο είναι στο ίδιο δίκτυο με τον υπολογιστή και ότι εκτελείται το MusicBee.</string>
+  <string name="connect_link_try_again">Δοκιμάστε ξανά</string>
+  <string name="connect_link_local_network_title">Η άδεια «Συσκευές σε κοντινή απόσταση» είναι απενεργοποιημένη</string>
+  <string name="connect_link_local_network_message">Το MusicBee Remote χρειάζεται πρόσβαση σε συσκευές του τοπικού σας δικτύου για να συνδεθεί σε αυτόν τον υπολογιστή. Παραχωρήστε την πρόσβαση και μετά συνδεθείτε.</string>
+  <string name="connect_link_grant_access">Παραχώρηση πρόσβασης</string>
+  <string name="connect_link_save_failed_title">Δεν ήταν δυνατή η προσθήκη του υπολογιστή</string>
+  <string name="connect_link_save_failed_message">Το MusicBee απάντησε, αλλά η εφαρμογή δεν μπόρεσε να αποθηκεύσει ή να συνδεθεί σε αυτόν τον υπολογιστή. Δοκιμάστε ξανά.</string>
+  <string name="connect_link_rejected_title">Δεν είναι δυνατή η χρήση αυτού του συνδέσμου</string>
+  <string name="connect_link_error_not_a_link">Αυτός δεν είναι σύνδεσμος σύνδεσης του MusicBee Remote.</string>
+  <string name="connect_link_error_newer_version">Αυτός ο σύνδεσμος προέρχεται από νεότερη έκδοση του πρόσθετου. Ενημερώστε το MusicBee Remote για να τον χρησιμοποιήσετε.</string>
+  <string name="connect_link_error_malformed">Ο σύνδεσμος είναι ελλιπής ή κατεστραμμένος. Εμφανίστε ξανά τον κωδικό QR στο πρόσθετο και σαρώστε τον ξανά.</string>
+  <string name="connect_link_error_no_local_address">Αυτός ο σύνδεσμος οδηγεί εκτός του τοπικού σας δικτύου, οπότε δεν χρησιμοποιήθηκε.</string>
+
+  <!-- Connection dialog -->
+  <string name="settings_dialog_hint_host">Όνομα κεντρικού υπολογιστή / IP</string>
+  <string name="settings_dialog_hint_name">Όνομα υπολογιστή</string>
+  <string name="settings_dialog_hint_port">Αριθμός θύρας</string>
+  <string name="settings_dialog_save">Αποθήκευση</string>
+
+  <!-- Settings screen -->
+  <string name="setting_appearance_theme">Θέμα</string>
+  <string name="setting_miscellaneous_debug_logging">Καταγραφή εντοπισμού σφαλμάτων</string>
+  <string name="setting_miscellaneous_debug_logging_summary">Ενεργοποιεί την καταγραφή εντοπισμού σφαλμάτων για την εφαρμογή. Μπορεί να μειώσει την απόδοση, αφού καταγράφει τα πάντα.</string>
+  <string name="setting_miscellaneous_plugin_updates">Έλεγχος ενημερώσεων πρόσθετου</string>
+  <string name="setting_miscellaneous_plugin_updates_summary">Περιοδικός έλεγχος για νεότερες εκδόσεις του πρόσθετου</string>
+  <string name="settings_appearance">Εμφάνιση</string>
+  <string name="settings_build_time_title">Χρόνος δημιουργίας</string>
+  <string name="settings_miscellaneous">Διάφορα</string>
+  <string name="settings_miscellaneous_incoming_call_action">Ενέργεια σε εισερχόμενη κλήση</string>
+  <string name="settings_oss_license">Άδειες ανοιχτού κώδικα</string>
+  <string name="settings_revision_title">Αναθεώρηση</string>
+  <string name="settings_title_license">Άδεια χρήσης</string>
+
+  <!-- Rating settings -->
+  <string name="settings_rating">Βαθμολογία</string>
+  <string name="setting_half_star_rating">Βαθμολογίες με μισό αστέρι</string>
+  <string name="setting_half_star_rating_summary">Βαθμολόγηση ανά μισό αστέρι (0,5, 1,5 κ.λπ.)</string>
+  <string name="setting_show_rating_on_player">Εμφάνιση βαθμολογίας στην αναπαραγωγή</string>
+  <string name="setting_show_rating_on_player_summary">Εμφάνιση της βαθμολογίας κάτω από τις πληροφορίες του κομματιού στην οθόνη αναπαραγωγής</string>
+  <string name="setting_keep_screen_on">Οθόνη πάντα ενεργή</string>
+  <string name="setting_keep_screen_on_never">Ποτέ</string>
+  <string name="setting_keep_screen_on_while_charging">Κατά τη φόρτιση</string>
+  <string name="setting_keep_screen_on_always">Πάντα</string>
+
+  <!-- About -->
+  <string name="preferences_about_version">Έκδοση MusicBee Remote</string>
+  <string name="preferences_category_about">Σχετικά με το MusicBee Remote</string>
+  <string name="preferences_library_track_default_action_title">Ενέργεια για κομμάτια βιβλιοθήκης</string>
+
+  <!-- Theme options -->
+  <string name="theme_dark">Σκούρο</string>
+  <string name="theme_light">Φωτεινό</string>
+  <string name="theme_system">Όπως το σύστημα</string>
+
+  <!-- Queue menu -->
+  <string name="menu_play">Αναπαραγωγή τώρα</string>
+  <string name="menu_play_queue_all">Αναπαραγωγή τώρα (όλα στην ουρά)</string>
+  <string name="menu_queue_last">Στο τέλος της ουράς</string>
+  <string name="menu_queue_next">Αναπαραγωγή αμέσως μετά</string>
+
+  <!-- License -->
+  <string name="musicbee_remote_license_title">Άδεια χρήσης του MusicBee Remote</string>
+  <string name="licenses_search_placeholder">Αναζήτηση βιβλιοθηκών λογισμικού…</string>
+  <string name="licenses_clear_search">Διαγραφή αναζήτησης</string>
+  <string name="licenses_retry">Επανάληψη</string>
+  <string name="licenses_no_results">Δεν βρέθηκαν βιβλιοθήκες λογισμικού για «%1$s»</string>
+  <string name="licenses_empty">Δεν βρέθηκαν βιβλιοθήκες λογισμικού</string>
+  <string name="license_loading_error">Η φόρτωση της άδειας χρήσης απέτυχε</string>
+  <string name="licenses_loading_error">Η φόρτωση των βιβλιοθηκών λογισμικού απέτυχε</string>
+
+  <!-- Plugin update -->
+  <string name="plugin_update__description">Ενημερώστε το πρόσθετο του MusicBee στην έκδοση %1$s για να έχετε όλες τις λειτουργίες.</string>
+  <string name="plugin_update__title">Παλιά έκδοση πρόσθετου</string>
+  <string name="update_required__content_description">Εικονίδιο ενημέρωσης</string>
+</resources>

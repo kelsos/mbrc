@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Accessibility descriptions -->
+  <string name="action_next">Επόμενο</string>
+  <string name="action_pause">Παύση</string>
+  <string name="action_previous">Προηγούμενο</string>
+  <string name="description_album_cover">Εξώφυλλο άλμπουμ</string>
+
+  <!-- Unknown values -->
+  <string name="unknown_album">Άγνωστο άλμπουμ</string>
+  <string name="unknown_artist">Άγνωστος καλλιτέχνης</string>
+  <string name="unknown_title">Άγνωστος τίτλος</string>
+</resources>

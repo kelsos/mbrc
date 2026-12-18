@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- App branding -->
+  <string name="application_description">Εφαρμογή τηλεχειρισμού για το MusicBee</string>
+  <string name="application_starting">Γίνεται προσπάθεια σύνδεσης…</string>
+
+  <!-- Playback actions (used in notification) -->
+  <string name="action_next">Επόμενο</string>
+  <string name="action_pause">Παύση</string>
+  <string name="action_play">Αναπαραγωγή</string>
+  <string name="action_previous">Προηγούμενο</string>
+  <string name="action_learn_more">Μάθετε περισσότερα</string>
+
+  <!-- Connection errors -->
+  <string name="connection_error_network_unavailable">Το δίκτυο δεν είναι διαθέσιμο. Ελέγξτε τη σύνδεσή σας στο δίκτυο.</string>
+  <string name="connection_error_server_not_found">Δεν βρέθηκε ο διακομιστής του MusicBee. Ελέγξτε ότι εκτελείται το πρόσθετο.</string>
+  <string name="connection_error_connection_timeout">Λήξη χρονικού ορίου σύνδεσης. Ελέγξτε το δίκτυό σας και δοκιμάστε ξανά.</string>
+  <string name="connection_error_connection_refused">Η σύνδεση απορρίφθηκε. Ελέγξτε ότι εκτελείται το MusicBee.</string>
+  <string name="connection_error_authentication_failed">Η ταυτοποίηση απέτυχε. Αυτή η συσκευή δεν επιτρέπεται να συνδεθεί.</string>
+  <string name="connection_error_unsupported_protocol">Η έκδοση του πρόσθετου δεν υποστηρίζεται. Ενημερώστε το πρόσθετο.</string>
+  <string name="connection_error_all_retries_exhausted">Η σύνδεση απέτυχε μετά από πολλές προσπάθειες. Ελέγξτε τις ρυθμίσεις σας.</string>
+  <string name="connection_error_unknown">Σφάλμα σύνδεσης: %1$s</string>
+  <string name="connect_link_connecting_to">Σύνδεση με %1$s</string>
+  <string name="connection_error_not_allowed">Αυτή η συσκευή δεν επιτρέπεται να συνδεθεί στο MusicBee.</string>
+  <string name="connection_error_party_mode">Η εντολή δεν είναι διαθέσιμη σε λειτουργία πάρτι.</string>
+  <string name="plugin_update_available">Υπάρχει διαθέσιμη ενημέρωση του πρόσθετου. Ενημερώστε το για την καλύτερη εμπειρία.</string>
+
+  <!-- Local network permission (Android 17+) -->
+  <string name="local_network_rationale_title">Σύνδεση στο MusicBee</string>
+  <string name="local_network_rationale_message">Το MusicBee Remote ελέγχει το MusicBee στον υπολογιστή σας μέσω του τοπικού σας δικτύου. Το Android χρειάζεται την άδειά σας γι\' αυτό. Χωρίς αυτήν, η εφαρμογή δεν μπορεί να βρει ή να συνδεθεί στον υπολογιστή σας.</string>
+  <string name="local_network_rationale_continue">Συνέχεια</string>
+  <string name="local_network_rationale_not_now">Όχι τώρα</string>
+  <string name="local_network_denied_banner">Η άδεια «Συσκευές σε κοντινή απόσταση» είναι απενεργοποιημένη, οπότε το MusicBee δεν είναι προσβάσιμο.</string>
+  <string name="local_network_denied_grant">Παραχώρηση</string>
+  <string name="drawer_connection_local_network_denied">Απαιτείται άδεια</string>
+  <plurals name="connection_commands_dropped">
+    <item quantity="one">%d εντολή δεν ήταν δυνατό να σταλεί και απορρίφθηκε.</item>
+    <item quantity="other">%d εντολές δεν ήταν δυνατό να σταλούν και απορρίφθηκαν.</item>
+  </plurals>
+
+  <!-- Common -->
+  <string name="common_library">Βιβλιοθήκη</string>
+  <string name="common_settings">Ρυθμίσεις</string>
+
+  <!-- Drawer/Navigation -->
+  <string name="navigation_track_not_in_library">Το κομμάτι δεν βρέθηκε στη βιβλιοθήκη. Δοκιμάστε να συγχρονίσετε τη βιβλιοθήκη σας.</string>
+  <string name="drawer_connection_status_active">Συνδέθηκε</string>
+  <string name="drawer_connection_status_off">Εκτός σύνδεσης</string>
+  <string name="drawer_connection_status_on">Ταυτοποίηση</string>
+  <string name="drawer_connection_not_connected">Χωρίς σύνδεση</string>
+  <string name="drawer_connection_connecting">Σύνδεση…</string>
+  <string name="drawer_connection_connecting_cycle">Σύνδεση (%1$d/%2$d)…</string>
+  <string name="drawer_section_music">ΜΟΥΣΙΚΗ</string>
+  <string name="drawer_version">Έκδοση %1$s</string>
+  <string name="nav_queue">Ουρά αναπαραγωγής</string>
+  <string name="nav_help">Βοήθεια &amp; σχόλια</string>
+  <string name="nav_now_playing">Παίζει τώρα</string>
+  <string name="nav_playlists">Λίστες αναπαραγωγής</string>
+  <string name="nav_radio">Ραδιόφωνο</string>
+  <string name="nav_connections">Συνδέσεις</string>
+
+  <!-- Notification -->
+  <string name="notification__session_channel_description">Χρησιμοποιείται για την ειδοποίηση ελέγχου αναπαραγωγής.</string>
+  <string name="notification__session_channel_name">Συνεδρία MusicBee Remote</string>
+  <string name="notification__live">ΖΩΝΤΑΝΑ</string>
+
+  <!-- Main button descriptions (used in widget previews and notification) -->
+  <string name="main_button_next_description">Παίζει το επόμενο κομμάτι.</string>
+  <string name="main_button_play_pause_description">Ξεκινά την αναπαραγωγή ενός κομματιού ή την παύει αν παίζει ήδη.</string>
+  <string name="main_button_previous_description">Παίζει το προηγούμενο κομμάτι.</string>
+
+  <!-- Service -->
+  <string name="info_service_description">Αυτή η υπηρεσία είναι υπεύθυνη για την επικοινωνία της εφαρμογής με το πρόσθετο.</string>
+</resources>

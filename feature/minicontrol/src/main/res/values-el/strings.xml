@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Accessibility descriptions -->
+  <string name="description_album_cover">Εξώφυλλο άλμπουμ</string>
+  <string name="main_button_next_description">Αναπαραγωγή επόμενου κομματιού</string>
+  <string name="main_button_play_pause_description">Αναπαραγωγή ή παύση</string>
+  <string name="main_button_previous_description">Αναπαραγωγή προηγούμενου κομματιού</string>
+  <string name="main_button_stop_description">Διακοπή αναπαραγωγής</string>
+
+  <!-- Messages -->
+  <string name="mini_control_action_failed">Η ενέργεια απέτυχε</string>
+  <string name="mini_control_network_unavailable">Το δίκτυο δεν είναι διαθέσιμο</string>
+
+  <!-- Unknown values -->
+  <string name="unknown_artist">Άγνωστος καλλιτέχνης</string>
+  <string name="unknown_title">Άγνωστος τίτλος</string>
+</resources>

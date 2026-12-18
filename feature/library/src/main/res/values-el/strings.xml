@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Actions -->
+  <string name="action_refresh">Ανανέωση</string>
+  <string name="action_search_clear">Διαγραφή αναζήτησης</string>
+
+  <!-- Album cover -->
+  <string name="description_album_cover">Εμφανίζει το εξώφυλλο του άλμπουμ του τρέχοντος κομματιού.</string>
+
+  <!-- Empty states -->
+  <string name="albums_list_empty">Δεν βρέθηκαν άλμπουμ</string>
+  <string name="artists_list_empty">Δεν βρέθηκαν καλλιτέχνες</string>
+  <string name="common_empty_no_tracks">Δεν βρέθηκαν κομμάτια</string>
+  <string name="genres_list_empty">Δεν βρέθηκαν είδη</string>
+
+  <!-- Library -->
+  <string name="common_library">Βιβλιοθήκη</string>
+  <string name="library__sync_complete">Ο συγχρονισμός ολοκληρώθηκε. Διαθέσιμα: %1$s, %2$s, %3$s, %4$s και %5$s.</string>
+  <string name="library__sync_failed">Ο συγχρονισμός των μεταδεδομένων της βιβλιοθήκης δεν ολοκληρώθηκε ή απέτυχε. Η προσθήκη στην ουρά αναπαραγωγής μπορεί να μη λειτουργεί σωστά.</string>
+  <string name="library__sync_progress">Συγχρονισμός %1$d από %2$d: %3$s</string>
+  <string name="library_action__sync">Συγχρονισμός βιβλιοθήκης</string>
+  <string name="library_album_artists_only">Μόνο καλλιτέχνες άλμπουμ</string>
+  <string name="library_menu__sync_state">Κατάσταση συγχρονισμού</string>
+  <string name="library_search_hint">Αναζήτηση στη βιβλιοθήκη σας</string>
+  <string name="library_stats__description">Οι παρακάτω εγγραφές μεταδεδομένων είναι διαθέσιμες στο MusicBee Remote:</string>
+  <string name="library_stats__title">Πληροφορίες συγχρονισμού βιβλιοθήκης</string>
+
+  <!-- Media types -->
+  <string name="media__albums">Άλμπουμ</string>
+  <string name="media__artists">Καλλιτέχνες</string>
+  <string name="media__covers">Εξώφυλλα</string>
+  <string name="media__genres">Είδη</string>
+  <string name="media__playlists">Λίστες αναπαραγωγής</string>
+  <string name="media__tracks">Κομμάτια</string>
+
+  <!-- Menu -->
+  <string name="menu_overflow_description">Περισσότερες επιλογές</string>
+  <string name="menu_go_to_albums">Μετάβαση στα άλμπουμ</string>
+  <string name="menu_play">Αναπαραγωγή τώρα</string>
+  <string name="menu_play_artist">Αναπαραγωγή τώρα (καλλιτέχνης)</string>
+  <string name="menu_play_queue_all">Αναπαραγωγή τώρα (όλα στην ουρά)</string>
+  <string name="menu_queue_last">Στο τέλος της ουράς</string>
+  <string name="menu_queue_next">Αναπαραγωγή αμέσως μετά</string>
+  <string name="menu_play_all">Αναπαραγωγή όλων</string>
+  <string name="menu_shuffle_all">Τυχαία αναπαραγωγή όλων</string>
+  <string name="library__play_all_success">Αναπαραγωγή ολόκληρης της βιβλιοθήκης</string>
+  <string name="library__play_all_failed">Η αναπαραγωγή της βιβλιοθήκης απέτυχε</string>
+
+  <!-- Sync notification -->
+  <string name="notification__sync_description">Συγχρονισμός μεταδεδομένων βιβλιοθήκης σε εξέλιξη</string>
+  <string name="notification__sync_progress_albums">Άλμπουμ (%1$d/%2$d)</string>
+  <string name="notification__sync_progress_artists">Καλλιτέχνες (%1$d/%2$d)</string>
+  <string name="notification__sync_progress_covers">Εξώφυλλα (%1$d/%2$d)</string>
+  <string name="notification__sync_progress_genres">Είδη (%1$d/%2$d)</string>
+  <string name="notification__sync_progress_playlists">Λίστες αναπαραγωγής (%1$d/%2$d)</string>
+  <string name="notification__sync_progress_tracks">Κομμάτια (%1$d/%2$d)</string>
+  <string name="notification__sync_title">Συγχρονισμός βιβλιοθήκης</string>
+  <string name="sync_notification__channel_description">Δείχνει την πρόοδο του συγχρονισμού των μεταδεδομένων της βιβλιοθήκης</string>
+  <string name="sync_notification__channel_name">Συγχρονισμός μεταδεδομένων βιβλιοθήκης</string>
+
+  <!-- Errors -->
+  <string name="connection_error_network_unavailable">Το δίκτυο δεν είναι διαθέσιμο. Ελέγξτε τη σύνδεσή σας στο δίκτυο.</string>
+
+  <!-- Unknown values -->
+  <string name="non_album_tracks">Κομμάτια εκτός άλμπουμ</string>
+  <string name="empty_album">[Κενό]</string>
+  <string name="unknown_album">Άγνωστο άλμπουμ</string>
+  <string name="unknown_artist">Άγνωστος καλλιτέχνης</string>
+  <string name="unknown_title">Άγνωστος τίτλος</string>
+
+  <!-- Sorting -->
+  <string name="sort_title">Ταξινόμηση κατά</string>
+  <string name="sort_by_name">Όνομα</string>
+  <string name="sort_by_track_title">Τίτλος</string>
+  <string name="sort_by_artist">Καλλιτέχνης</string>
+  <string name="sort_by_album">Άλμπουμ</string>
+  <string name="sort_by_album_artist">Καλλιτέχνης άλμπουμ</string>
+  <string name="sort_by_year">Έτος</string>
+  <string name="sort_ascending">Αύξουσα</string>
+  <string name="sort_descending">Φθίνουσα</string>
+  <string name="sort_button_description">Επιλογές ταξινόμησης</string>
+
+  <!-- View mode -->
+  <string name="album_view_grid">Προβολή πλέγματος</string>
+  <string name="album_view_list">Προβολή λίστας</string>
+  <string name="album_view_mode_description">Εναλλαγή προβολής άλμπουμ</string>
+</resources>

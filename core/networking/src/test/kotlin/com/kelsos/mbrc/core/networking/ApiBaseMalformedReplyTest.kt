@@ -82,8 +82,9 @@ class ApiBaseMalformedReplyTest {
 
   @Test
   fun `a malformed second page fails the paged request after the first page`() = runTest {
-    val items = List(ApiBase.LIMIT) { "{}" }.joinToString(",")
-    val page = """{"total":${ApiBase.LIMIT + 1},"offset":0,"limit":${ApiBase.LIMIT},"data":[$items]}"""
+    val limit = ApiBase.LIMIT
+    val items = List(limit) { "{}" }.joinToString(",")
+    val page = """{"total":${limit + 1},"offset":0,"limit":$limit,"data":[$items]}"""
     replyWith(
       """{"context":"nowplayinglist","data":$page}""",
       """{"context":"nowplayinglist","data":""}"""

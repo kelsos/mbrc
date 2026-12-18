@@ -10,8 +10,8 @@ import com.kelsos.mbrc.core.networking.api.OutputApi
 import com.kelsos.mbrc.core.networking.dto.OutputResponse
 import java.net.SocketException
 import java.net.SocketTimeoutException
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import okio.IOException
 import timber.log.Timber
@@ -20,13 +20,10 @@ class OutputSelectionViewModel(
   private val outputApi: OutputApi,
   private val dispatchers: AppCoroutineDispatchers
 ) : ViewModel() {
-  private val backingOutputs = MutableSharedFlow<OutputResponse>()
-  private val backingEvents = MutableSharedFlow<Outcome<Unit>>()
+  private val result = MutableStateFlow<Outcome<OutputResponse>?>(null)
+  val state = result.asStateFlow()
 
-  val outputs: SharedFlow<OutputResponse> = backingOutputs
-  val events: SharedFlow<Outcome<Unit>> = backingEvents
-
-  private fun mapError(throwable: Throwable?): Outcome<Unit> =
+  private fun mapError(throwable: Throwable?): Outcome.Failure =
     when (throwable?.cause ?: throwable) {
       is NoDefaultConnectionException -> Outcome.Failure(AppError.NotConnected)
       is SocketException -> Outcome.Failure(AppError.ConnectionRefused)
@@ -35,24 +32,21 @@ class OutputSelectionViewModel(
     }
 
   fun reload() {
-    Timber.d("call reload outputs")
-    viewModelScope.launch(dispatchers.network) {
-      Timber.d("reload outputs")
-      try {
-        backingOutputs.emit(outputApi.getOutputs())
-      } catch (e: IOException) {
-        backingEvents.emit(mapError(e))
-        Timber.e(e)
-      }
-    }
+    result.value = null
+    request { outputApi.getOutputs() }
   }
 
   fun setOutput(output: String) {
-    viewModelScope.launch {
-      try {
-        backingOutputs.emit(outputApi.setOutput(output))
+    request { outputApi.setOutput(output) }
+  }
+
+  private fun request(load: suspend () -> OutputResponse) {
+    viewModelScope.launch(dispatchers.network) {
+      result.value = try {
+        Outcome.Success(load())
       } catch (e: IOException) {
-        backingEvents.emit(mapError(e))
+        Timber.e(e)
+        mapError(e)
       }
     }
   }

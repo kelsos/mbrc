@@ -17,6 +17,7 @@ import io.mockk.mockk
 import java.net.SocketException
 import java.net.SocketTimeoutException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import okio.IOException
@@ -70,11 +71,11 @@ class OutputSelectionViewModelTest : KoinTest {
     )
     coEvery { outputApi.getOutputs() } returns expectedResponse
 
-    viewModel.outputs.test {
+    viewModel.state.filterNotNull().test {
       viewModel.reload()
       advanceUntilIdle()
 
-      val response = awaitItem()
+      val response = checkNotNull(awaitItem().getOrNull())
       assertThat(response.devices).containsExactly("Speakers", "Headphones", "HDMI Output")
       assertThat(response.active).isEqualTo("Speakers")
     }
@@ -83,26 +84,26 @@ class OutputSelectionViewModelTest : KoinTest {
   }
 
   @Test
-  fun `reload should emit empty devices list when no outputs available`() =
+  fun `an empty reply replaces loading even when collected after reload`() =
     runTest(testDispatcher) {
-      val expectedResponse = OutputResponse(devices = emptyList(), active = "")
-      coEvery { outputApi.getOutputs() } returns expectedResponse
+      coEvery { outputApi.getOutputs() } returns OutputResponse()
 
-      viewModel.outputs.test {
-        viewModel.reload()
-        advanceUntilIdle()
+      assertThat(viewModel.state.value).isNull()
+      viewModel.reload()
+      advanceUntilIdle()
 
-        val response = awaitItem()
-        assertThat(response.devices).isEmpty()
-        assertThat(response.active).isEmpty()
-      }
+      assertThat(viewModel.state.value).isEqualTo(Outcome.Success(OutputResponse()))
+      viewModel.reload()
+      assertThat(viewModel.state.value).isNull()
+      advanceUntilIdle()
+      assertThat(viewModel.state.value).isEqualTo(Outcome.Success(OutputResponse()))
     }
 
   @Test
   fun `reload should emit ConnectionRefused error on SocketException`() = runTest(testDispatcher) {
     coEvery { outputApi.getOutputs() } throws IOException(SocketException("Connection refused"))
 
-    viewModel.events.test {
+    viewModel.state.filterNotNull().test {
       viewModel.reload()
       advanceUntilIdle()
 
@@ -117,7 +118,7 @@ class OutputSelectionViewModelTest : KoinTest {
     runTest(testDispatcher) {
       coEvery { outputApi.getOutputs() } throws IOException(SocketTimeoutException("Timeout"))
 
-      viewModel.events.test {
+      viewModel.state.filterNotNull().test {
         viewModel.reload()
         advanceUntilIdle()
 
@@ -132,7 +133,7 @@ class OutputSelectionViewModelTest : KoinTest {
     runTest(testDispatcher) {
       coEvery { outputApi.getOutputs() } throws NoDefaultConnectionException()
 
-      viewModel.events.test {
+      viewModel.state.filterNotNull().test {
         viewModel.reload()
         advanceUntilIdle()
 
@@ -151,7 +152,7 @@ class OutputSelectionViewModelTest : KoinTest {
       )
       coEvery { outputApi.getOutputs() } throws malformedReply
 
-      viewModel.events.test {
+      viewModel.state.filterNotNull().test {
         viewModel.reload()
         advanceUntilIdle()
 
@@ -164,7 +165,7 @@ class OutputSelectionViewModelTest : KoinTest {
     val ioException = IOException("Some IO error")
     coEvery { outputApi.getOutputs() } throws ioException
 
-    viewModel.events.test {
+    viewModel.state.filterNotNull().test {
       viewModel.reload()
       advanceUntilIdle()
 
@@ -210,11 +211,11 @@ class OutputSelectionViewModelTest : KoinTest {
     )
     coEvery { outputApi.setOutput("Headphones") } returns expectedResponse
 
-    viewModel.outputs.test {
+    viewModel.state.filterNotNull().test {
       viewModel.setOutput("Headphones")
       advanceUntilIdle()
 
-      val response = awaitItem()
+      val response = checkNotNull(awaitItem().getOrNull())
       assertThat(response.active).isEqualTo("Headphones")
     }
 
@@ -238,7 +239,7 @@ class OutputSelectionViewModelTest : KoinTest {
       coEvery { outputApi.setOutput(any()) } throws
         IOException(SocketException("Connection refused"))
 
-      viewModel.events.test {
+      viewModel.state.filterNotNull().test {
         viewModel.setOutput("Headphones")
         advanceUntilIdle()
 
@@ -253,7 +254,7 @@ class OutputSelectionViewModelTest : KoinTest {
     runTest(testDispatcher) {
       coEvery { outputApi.setOutput(any()) } throws IOException(SocketTimeoutException("Timeout"))
 
-      viewModel.events.test {
+      viewModel.state.filterNotNull().test {
         viewModel.setOutput("Headphones")
         advanceUntilIdle()
 
@@ -272,7 +273,7 @@ class OutputSelectionViewModelTest : KoinTest {
       )
       coEvery { outputApi.setOutput(any()) } throws malformedReply
 
-      viewModel.events.test {
+      viewModel.state.filterNotNull().test {
         viewModel.setOutput("Headphones")
         advanceUntilIdle()
 
@@ -285,7 +286,7 @@ class OutputSelectionViewModelTest : KoinTest {
     val ioException = IOException("Network error")
     coEvery { outputApi.setOutput(any()) } throws ioException
 
-    viewModel.events.test {
+    viewModel.state.filterNotNull().test {
       viewModel.setOutput("Headphones")
       advanceUntilIdle()
 
@@ -316,7 +317,7 @@ class OutputSelectionViewModelTest : KoinTest {
     val ioException = IOException("Wrapper", socketException)
     coEvery { outputApi.getOutputs() } throws ioException
 
-    viewModel.events.test {
+    viewModel.state.filterNotNull().test {
       viewModel.reload()
       advanceUntilIdle()
 
@@ -332,7 +333,7 @@ class OutputSelectionViewModelTest : KoinTest {
       val ioException = IOException("Wrapper", timeoutException)
       coEvery { outputApi.getOutputs() } throws ioException
 
-      viewModel.events.test {
+      viewModel.state.filterNotNull().test {
         viewModel.reload()
         advanceUntilIdle()
 
@@ -346,7 +347,7 @@ class OutputSelectionViewModelTest : KoinTest {
     val ioException = IOException("No cause")
     coEvery { outputApi.getOutputs() } throws ioException
 
-    viewModel.events.test {
+    viewModel.state.filterNotNull().test {
       viewModel.reload()
       advanceUntilIdle()
 
@@ -374,17 +375,17 @@ class OutputSelectionViewModelTest : KoinTest {
     coEvery { outputApi.getOutputs() } returns reloadResponse
     coEvery { outputApi.setOutput("Headphones") } returns setOutputResponse
 
-    viewModel.outputs.test {
+    viewModel.state.filterNotNull().test {
       viewModel.reload()
       advanceUntilIdle()
 
-      val firstResponse = awaitItem()
+      val firstResponse = checkNotNull(awaitItem().getOrNull())
       assertThat(firstResponse.active).isEqualTo("Speakers")
 
       viewModel.setOutput("Headphones")
       advanceUntilIdle()
 
-      val secondResponse = awaitItem()
+      val secondResponse = checkNotNull(awaitItem().getOrNull())
       assertThat(secondResponse.active).isEqualTo("Headphones")
     }
   }
@@ -395,18 +396,18 @@ class OutputSelectionViewModelTest : KoinTest {
     coEvery { outputApi.setOutput(any()) } returns OutputResponse(active = "Headphones")
 
     // First call fails
-    viewModel.events.test {
+    viewModel.state.filterNotNull().test {
       viewModel.reload()
       advanceUntilIdle()
       awaitItem() // Consume error event
     }
 
-    // Second call should succeed
-    viewModel.outputs.test {
+    viewModel.state.filterNotNull().test {
+      assertThat(awaitItem()).isInstanceOf(Outcome.Failure::class.java)
       viewModel.setOutput("Headphones")
       advanceUntilIdle()
 
-      val response = awaitItem()
+      val response = checkNotNull(awaitItem().getOrNull())
       assertThat(response.active).isEqualTo("Headphones")
     }
   }

@@ -6,6 +6,7 @@ Changelog
 - MusicBee Remote now supports French, German, Greek and Japanese. The French, German and Japanese translations were machine-generated and may contain errors. They still need review by native speakers. We welcome [translation corrections](TRANSLATING.md).
 
 ### Fixed
+- The output picker now shows a message when MusicBee reports no output devices. An unexpected reply shows an error instead of closing the app.
 - Fixes a sync that fails or is interrupted removing items from the app. When the connection dropped while genres, artists, albums, tracks, playlists or radio stations were loading, everything in that list that had not been loaded again yet was deleted and stayed missing until the next complete sync. The existing items are now kept, and items no longer in MusicBee are only removed once the whole list has loaded.
 - Fixes the playlist or radio list going empty when it was refreshed twice in quick succession, for example by pulling to refresh right after opening the screen.
 - Fixes a library sync that was cut short never being picked up again. The app only synced on its own when the library was completely empty, so a first sync that stopped after the genres left artists, albums and tracks missing until you synced by hand. The app now starts it again the next time it connects.

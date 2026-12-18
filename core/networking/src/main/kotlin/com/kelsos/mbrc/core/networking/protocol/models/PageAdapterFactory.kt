@@ -5,6 +5,7 @@ import com.squareup.moshi.JsonReader
 import com.squareup.moshi.JsonWriter
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.Types
+import java.io.IOException
 import java.lang.reflect.Type
 
 /**
@@ -26,12 +27,10 @@ object PageAdapterFactory : JsonAdapter.Factory {
     JsonAdapter<Any>() {
     override fun fromJson(reader: JsonReader): Any? {
       if (reader.peek() == JsonReader.Token.BEGIN_ARRAY) {
-        reader.skipValue()
-        // Synthesize a terminal empty page so ApiBase.getAllPages's
-        // `offset + limit > total` break condition fires immediately
-        // (1 > 0) instead of looping forever against a server that keeps
-        // returning bare arrays.
-        return Page<Any>().apply { limit = 1 }
+        reader.beginArray()
+        if (reader.hasNext()) throw IOException("Expected a page object or an empty array")
+        reader.endArray()
+        return Page<Any>().apply { total = 0 }
       }
       return delegate.fromJson(reader)
     }

@@ -9,6 +9,7 @@ import com.kelsos.mbrc.core.networking.protocol.base.Protocol
 import com.kelsos.mbrc.core.networking.protocol.models.Page
 import com.kelsos.mbrc.core.networking.protocol.models.PageRange
 import com.squareup.moshi.Types
+import java.io.IOException
 import kotlin.reflect.KClass
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -40,32 +41,25 @@ class ApiBase(
 
     return flow {
       val start = now()
-      val connection = apiRequestManager.openConnection()
-
-      for (currentPage in 0..Int.MAX_VALUE) {
-        val pageStart = now()
-        val limit = LIMIT
-        val offset = currentPage * limit
-        val range = getPageRange(offset, limit)
-        Timber.v("fetching $request offset $offset [$limit]")
-        val message = SocketMessage.create(request, range ?: "")
-        val response = apiRequestManager.request(connection, message)
-        val socketMessage =
-          adapter.objectify<GenericSocketMessage<Page<T>>>(
-            response,
-            type
-          )
-
-        Timber.v("duration ${now() - pageStart} ms")
-        val page = socketMessage.data
-
-        progress?.invoke(page.offset + page.data.size, page.total)
-        emit(page.data)
-        if (page.offset + page.limit > page.total) {
-          break
-        }
+      apiRequestManager.openConnection().use { connection ->
+        var nextOffset = 0
+        var expectedTotal: Int? = null
+        do {
+          val range = PageRange().apply {
+            offset = nextOffset
+            limit = LIMIT
+          }
+          val message = SocketMessage.create(request, range)
+          val response = apiRequestManager.request(connection, message)
+          val page = adapter.objectify<GenericSocketMessage<Page<T>>>(response, type).data
+          val total = expectedTotal ?: page.total
+          page.validate(nextOffset, total)
+          expectedTotal = total
+          nextOffset += page.data.size
+          progress?.invoke(nextOffset, total)
+          emit(page.data)
+        } while (nextOffset < total)
       }
-      connection.close()
       Timber.v("total duration ${System.currentTimeMillis() - start} ms")
     }
   }
@@ -101,10 +95,13 @@ class ApiBase(
     }
   }
 
-  private fun getPageRange(offset: Int, limit: Int): PageRange? = takeIf { limit > 0 }?.run {
-    PageRange().apply {
-      this.offset = offset
-      this.limit = limit
+  private fun Page<*>.validate(expectedOffset: Int, expectedTotal: Int) {
+    if (offset != expectedOffset || total != expectedTotal || total < expectedOffset) {
+      throw IOException("Expected offset $expectedOffset of $expectedTotal, got $offset of $total")
+    }
+    val expectedSize = minOf(LIMIT, total - expectedOffset)
+    if (data.size != expectedSize) {
+      throw IOException("Expected $expectedSize items at offset $offset, received ${data.size}")
     }
   }
 

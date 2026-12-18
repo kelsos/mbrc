@@ -72,7 +72,10 @@ subprojects {
   listOf("com.android.application", "com.android.library", "com.android.test").forEach { pluginId ->
     pluginManager.withPlugin(pluginId) {
       configure<com.android.build.api.dsl.CommonExtension> {
-        compileSdk = providers.gradleProperty("mbrc.sdk.compile").get().toInt()
+        compileSdk {
+          val (major, minor) = providers.gradleProperty("mbrc.sdk.compile").get().split('.')
+          version = release(major.toInt()) { minorApiLevel = minor.toInt() }
+        }
         compileOptions.sourceCompatibility = JavaVersion.VERSION_11
         compileOptions.targetCompatibility = JavaVersion.VERSION_11
       }
@@ -466,11 +469,7 @@ tasks.register("verifyAll") {
 
 tasks.withType<DependencyUpdatesTask> {
   rejectVersionIf {
-    // Don't upgrade from stable to non-stable versions
     (isNonStable(candidate.version) && !isNonStable(currentVersion)) ||
-      // Keep Kotlin version on the version specified in libs.versions.toml
-      (candidate.module == "kotlin-gradle-plugin" && candidate.version != libs.versions.kotlin.get()) ||
-      // KSP versions are compound versions, starting with the kotlin version
-      (candidate.group == "com.google.devtools.ksp" && !candidate.version.startsWith(libs.versions.kotlin.get()))
+      (candidate.module == "kotlin-gradle-plugin" && candidate.version != libs.versions.kotlin.get())
   }
 }

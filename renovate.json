@@ -17,7 +17,13 @@
     {
       "groupName": "Kotlin",
       "matchPackageNames": [
-        "/^org\\.jetbrains\\.kotlin/"
+        "/^org\\.jetbrains\\.kotlin[.:]/"
+      ]
+    },
+    {
+      "groupName": "Kotlin serialization",
+      "matchPackageNames": [
+        "/^org\\.jetbrains\\.kotlinx:kotlinx-serialization-/"
       ]
     },
     {

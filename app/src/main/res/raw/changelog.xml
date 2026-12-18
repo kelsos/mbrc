@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <changelog>
   <version
+    version="1.8.0"
+    release="Unreleased">
+    <feature>MusicBee Remote now supports French, German, Greek and Japanese. The French, German and Japanese translations were machine-generated and may contain errors. They still need review by native speakers. We welcome corrections.</feature>
+  </version>
+  <version
     version="1.7.1"
     release="Nov 27, 2026">
     <feature>The app is now available in Simplified Chinese. It follows your phone's language, and on Android 13 and later you can also pick it for this app alone in the system's app language setting.</feature>

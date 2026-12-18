@@ -7,6 +7,8 @@ import android.util.Base64
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import com.kelsos.mbrc.core.common.state.AppState
+import com.kelsos.mbrc.core.common.state.BasicTrackInfo
 import com.kelsos.mbrc.core.common.test.testDispatcher
 import com.kelsos.mbrc.core.common.test.testDispatchers
 import com.kelsos.mbrc.core.networking.api.PlaybackApi
@@ -35,12 +37,18 @@ class CoverHandlerImplTest {
     app.cacheDir.listFiles()?.forEach { it.deleteRecursively() }
   }
 
-  private fun handler() = CoverHandlerImpl(app, playbackApi, testDispatchers)
+  private val state = AppState()
 
-  private fun encodedCover(width: Int = 2, height: Int = 2): String {
+  private fun handler() = CoverHandlerImpl(app, state, playbackApi, testDispatchers)
+
+  private fun encodedCover(
+    width: Int = 2,
+    height: Int = 2,
+    format: Bitmap.CompressFormat = Bitmap.CompressFormat.JPEG
+  ): String {
     val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
     val stream = ByteArrayOutputStream()
-    bitmap.compress(Bitmap.CompressFormat.JPEG, 100, stream)
+    bitmap.compress(format, 100, stream)
     return Base64.encodeToString(stream.toByteArray(), Base64.DEFAULT)
   }
 
@@ -128,5 +136,40 @@ class CoverHandlerImplTest {
       assertThat(storedCovers().map { Uri.fromFile(it).toString() })
         .containsExactlyElementsIn(uris.takeLast(2))
       assertThat(app.filesDir.listFiles().orEmpty().filter { it.isFile }).isEmpty()
+    }
+
+  @Test
+  fun `restored PNG survives the first replacement`() = runTest(testDispatcher) {
+    val png = encodedCover(format = Bitmap.CompressFormat.PNG)
+    coEvery { playbackApi.getCover() } returns CoverPayload(CoverPayload.SUCCESS, png)
+    val uri = handler().fetchAndStoreCover()
+    assertThat(uri).endsWith(".png")
+    assertThat(storedCovers().single().readBytes()).isEqualTo(Base64.decode(png, Base64.DEFAULT))
+    state.updatePlayingTrack(BasicTrackInfo(coverUrl = uri))
+
+    coEvery { playbackApi.getCover() } returns CoverPayload(CoverPayload.SUCCESS, encodedCover())
+    val replacement = handler().fetchAndStoreCover()
+    assertThat(storedCovers().map { Uri.fromFile(it).toString() }).containsExactly(uri, replacement)
+  }
+
+  @Test
+  fun `legacy cleanup preserves unrelated files and delays removing restored artwork`() =
+    runTest(testDispatcher) {
+      val old = File(app.filesDir, "a".repeat(32) + ".jpg").apply { createNewFile() }
+      val restored = File(app.filesDir, "b".repeat(32) + ".jpg").apply { createNewFile() }
+      val other = File(app.filesDir, "photo.jpg").apply { createNewFile() }
+      val directory = File(app.filesDir, "c".repeat(32) + ".jpg").apply { mkdir() }
+      state.updatePlayingTrack(BasicTrackInfo(coverUrl = Uri.fromFile(restored).toString()))
+      val handler = handler()
+      coEvery { playbackApi.getCover() } returns CoverPayload(CoverPayload.SUCCESS, encodedCover())
+      handler.fetchAndStoreCover()
+      assertThat(old.exists()).isFalse()
+      assertThat(restored.exists()).isTrue()
+
+      coEvery { playbackApi.getCover() } returns CoverPayload(CoverPayload.SUCCESS, encodedCover(3))
+      handler.fetchAndStoreCover()
+      assertThat(restored.exists()).isFalse()
+      assertThat(other.exists()).isTrue()
+      assertThat(directory.isDirectory).isTrue()
     }
 }

@@ -33,8 +33,8 @@ class WidgetUpdaterImpl(private val context: Context) : WidgetUpdater {
 
       // Load cover if URL changed
       if (track.coverUrl != lastCoverUrl) {
-        WidgetGlanceStateDefinition.loadAndCacheCover(context, track.coverUrl)
-        lastCoverUrl = track.coverUrl
+        val bitmap = WidgetGlanceStateDefinition.loadAndCacheCover(context, track.coverUrl)
+        lastCoverUrl = track.coverUrl.takeIf { it.isBlank() || bitmap != null }
       }
 
       // Update state for all widget instances

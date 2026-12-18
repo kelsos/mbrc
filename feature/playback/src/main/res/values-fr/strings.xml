@@ -62,7 +62,7 @@
   <string name="player_volume">Volume</string>
   <!-- Rating -->
   <string name="rate_the_playing_track">Noter le titre en cours</string>
-  <string name="rating_bomb">Note « bombe »</string>
+  <string name="rating_bomb">Note minimale (bombe)</string>
   <string name="rating_clear_description">Effacer la note</string>
   <string name="rating_star_description">Note de %1$.1f étoile(s)</string>
   <!-- Track Details -->

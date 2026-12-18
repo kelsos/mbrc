@@ -4,7 +4,7 @@
   <string name="nav_connections">Connexions</string>
   <!-- Call actions -->
   <string name="action_none">Ne rien faire</string>
-  <string name="action_pause">Mettre en pause</string>
+  <string name="action_pause">Pause</string>
   <string name="action_reduce_volume">Baisser le volume</string>
   <string name="action_stop">Arrêter</string>
   <!-- Common -->
@@ -99,7 +99,7 @@
   <!-- Queue menu -->
   <string name="menu_play">Lire maintenant</string>
   <string name="menu_play_queue_all">Lire maintenant (tout ajouter)</string>
-  <string name="menu_queue_last">Ajouter à la file d’attente</string>
+  <string name="menu_queue_last">Ajouter en fin de file d’attente</string>
   <string name="menu_queue_next">Lire ensuite</string>
   <!-- License -->
   <string name="musicbee_remote_license_title">Licence de MusicBee Remote</string>

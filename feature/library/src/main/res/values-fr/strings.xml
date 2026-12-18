@@ -34,7 +34,7 @@
   <string name="menu_play">Lire maintenant</string>
   <string name="menu_play_artist">Lire maintenant (artiste)</string>
   <string name="menu_play_queue_all">Lire maintenant (tout ajouter)</string>
-  <string name="menu_queue_last">Ajouter à la file d’attente</string>
+  <string name="menu_queue_last">Ajouter en fin de file d’attente</string>
   <string name="menu_queue_next">Lire ensuite</string>
   <string name="menu_play_all">Tout lire</string>
   <string name="menu_shuffle_all">Tout lire en aléatoire</string>

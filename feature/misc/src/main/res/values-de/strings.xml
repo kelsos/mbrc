@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Navigation -->
+  <string name="nav_help">Hilfe &amp; Feedback</string>
+
+  <!-- Common -->
+  <string name="description_close">Schließen</string>
+
+  <!-- Feedback -->
+  <string name="common_feedback">Feedback</string>
+  <string name="feedback_button_text">Feedback senden</string>
+  <string name="feedback_chooser_title">Feedback senden mit…</string>
+  <string name="feedback_device_information">Geräte- und App-Informationen anhängen</string>
+  <string name="feedback_logs">Protokolle anhängen</string>
+  <string name="feedback_title">Wie gefällt dir die App?</string>
+  <string name="tab_help">Hilfe</string>
+  <string name="help_webview_unavailable">Die Hilfeseite kann hier nicht angezeigt werden, weil Android System WebView auf diesem Gerät nicht geladen werden konnte.</string>
+  <string name="help_open_in_browser">Hilfe im Browser öffnen</string>
+
+  <!-- Output selection -->
+  <string name="output_selection__connection_error">Verbindungsfehler</string>
+  <string name="output_selection__no_devices">Keine Ausgabegeräte gefunden</string>
+  <string name="output_selection__unknown_error">Unbekannter Fehler</string>
+  <string name="output_selection_title">Ausgabe wählen</string>
+
+  <!-- What's New -->
+  <string name="entry_type_bug">Fehlerbehebung</string>
+  <string name="entry_type_feature">Neue Funktion</string>
+  <string name="entry_type_removed">Entfernt</string>
+  <string name="whats_new_empty">Kein Änderungsprotokoll verfügbar</string>
+  <string name="whats_new_got_it">Verstanden</string>
+  <string name="whats_new_latest_badge">Neu</string>
+  <string name="whats_new_subtitle">Aktuelle Updates und Verbesserungen</string>
+  <string name="whats_new_title">Neuigkeiten</string>
+  <string name="whats_new_version">Version %1$s</string>
+</resources>

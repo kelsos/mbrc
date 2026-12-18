@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Accessibility descriptions -->
+  <string name="action_next">次へ</string>
+  <string name="action_pause">一時停止</string>
+  <string name="action_previous">前へ</string>
+  <string name="description_album_cover">アルバムアートワーク</string>
+
+  <!-- Unknown values -->
+  <string name="unknown_album">不明なアルバム</string>
+  <string name="unknown_artist">不明なアーティスト</string>
+  <string name="unknown_title">不明なタイトル</string>
+</resources>

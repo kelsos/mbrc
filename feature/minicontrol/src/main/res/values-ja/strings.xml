@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Accessibility descriptions -->
+  <string name="description_album_cover">アルバムアートワーク</string>
+  <string name="main_button_next_description">次の曲を再生</string>
+  <string name="main_button_play_pause_description">再生または一時停止</string>
+  <string name="main_button_previous_description">前の曲を再生</string>
+  <string name="main_button_stop_description">再生を停止</string>
+
+  <!-- Messages -->
+  <string name="mini_control_action_failed">操作に失敗しました</string>
+  <string name="mini_control_network_unavailable">ネットワークに接続できません</string>
+
+  <!-- Unknown values -->
+  <string name="unknown_artist">不明なアーティスト</string>
+  <string name="unknown_title">不明なタイトル</string>
+</resources>

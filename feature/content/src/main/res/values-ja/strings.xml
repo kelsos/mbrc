@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Navigation -->
+  <string name="nav_playlists">プレイリスト</string>
+  <string name="nav_radio">ラジオ</string>
+
+  <!-- Playlists -->
+  <string name="playlists_list_empty">プレイリストが見つかりません</string>
+  <string name="playlists_load_failed">プレイリストの読み込み中にエラーが発生しました。</string>
+  <string name="playlists_load_success">プレイリストを読み込みました</string>
+
+  <!-- Radio -->
+  <string name="radio__loading_failed">ラジオ局の読み込み中にエラーが発生しました</string>
+  <string name="radio__loading_success">ラジオ局を更新しました</string>
+  <string name="radio__no_radio_stations">ラジオ局が見つかりません</string>
+  <string name="radio__play">ラジオ局を再生</string>
+  <string name="radio__play_failed">ラジオ局の再生中にエラーが発生しました。</string>
+  <string name="radio__play_successful">ラジオ局を再生キューに追加しました。</string>
+</resources>

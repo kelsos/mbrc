@@ -40,7 +40,7 @@ class RadioRepositoryImpl(
 
   private suspend fun fetchAndPrune(progress: Progress?) {
     withContext(dispatchers.network) {
-      val added = epoch()
+      val added = withContext(dispatchers.database) { dao.nextRefreshMarker(epoch()) }
       val allPages = contentApi.getRadioStations(progress)
       allPages
         .onCompletion { cause ->

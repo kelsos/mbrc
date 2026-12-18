@@ -38,7 +38,7 @@ class PlaylistRepositoryImpl(
 
   private suspend fun fetchAndPrune(progress: Progress?) {
     withContext(dispatchers.network) {
-      val added = epoch()
+      val added = withContext(dispatchers.database) { dao.nextRefreshMarker(epoch()) }
       val allPages = contentApi.getPlaylists(progress)
       allPages
         .onCompletion { cause ->

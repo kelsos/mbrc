@@ -42,7 +42,7 @@ class TrackRepositoryImpl(
 
   override suspend fun getRemote(progress: Progress?) {
     withContext(dispatchers.network) {
-      val added = epoch()
+      val added = withContext(dispatchers.database) { dao.nextRefreshMarker(epoch()) }
       val allPages = libraryApi.getTracks(progress)
       allPages
         .onCompletion { cause ->

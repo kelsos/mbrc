@@ -32,7 +32,7 @@ class GenreRepositoryImpl(
 
   override suspend fun getRemote(progress: Progress?) {
     withContext(dispatchers.network) {
-      val added = epoch()
+      val added = withContext(dispatchers.database) { dao.nextRefreshMarker(epoch()) }
       val stored =
         withContext(dispatchers.database) {
           dao.genres().associate { it.genre to it.id }

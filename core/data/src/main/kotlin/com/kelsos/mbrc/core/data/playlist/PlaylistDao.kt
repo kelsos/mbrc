@@ -50,6 +50,9 @@ interface PlaylistDao {
   @Query("select count(*) from playlists")
   fun count(): Long
 
+  @Query("SELECT MAX(:now, COALESCE(MAX(date_added), 0) + 1) FROM playlists")
+  fun nextRefreshMarker(now: Long): Long
+
   @Query("delete from playlists where date_added != :added")
   fun removePreviousEntries(added: Long)
 

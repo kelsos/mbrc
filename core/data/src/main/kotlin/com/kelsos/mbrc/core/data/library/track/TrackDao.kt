@@ -92,6 +92,9 @@ interface TrackDao {
   @Query("delete from track where src in (:paths)")
   fun deletePaths(paths: List<String>)
 
+  @Query("SELECT MAX(:now, COALESCE(MAX(date_added), 0) + 1) FROM track")
+  fun nextRefreshMarker(now: Long): Long
+
   @Query("delete from track where date_added != :added")
   fun removePreviousEntries(added: Long)
 

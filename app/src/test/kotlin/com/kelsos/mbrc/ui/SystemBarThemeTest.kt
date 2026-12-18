@@ -22,7 +22,7 @@ class SystemBarThemeTest {
   private val context = ContextThemeWrapper(app, R.style.Theme_App)
 
   @Test
-  @Config(sdk = [25, 26])
+  @Config(sdk = [24, 25, 26])
   fun `navigation buttons have a scrim until dark icons are supported`() {
     context.obtainStyledAttributes(intArrayOf(android.R.attr.navigationBarColor)).use {
       val color = it.getColor(0, Color.WHITE)

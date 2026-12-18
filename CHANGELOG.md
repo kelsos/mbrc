@@ -6,6 +6,7 @@ Changelog
 - MusicBee Remote now supports French, German, Greek and Japanese. The French, German and Japanese translations were machine-generated and may contain errors. They still need review by native speakers. We welcome [translation corrections](TRANSLATING.md).
 
 ### Changed
+- MusicBee Remote now requires Android 7.0 or later. Devices running Android 6.0 can continue using version 1.7.1.
 - Album artwork uses less memory during playback and in notifications. The app also releases cached images when you leave it.
 
 ### Fixed

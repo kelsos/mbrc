@@ -46,7 +46,7 @@ import org.junit.runner.RunWith
  * **What these tests establish is a negative result:** a navigation landing mid-gesture does *not*
  * by itself reproduce
  * `Attempted to pop route=now_playing_list, which is not the top of the back stack (route=home)`.
- * Ruled out so far, on navigation-compose 2.9.7 (what 1.6.1 shipped) and 2.9.8 (current), both:
+ * Ruled out so far, on navigation-compose 2.9.7 (what 1.6.1 shipped) and 2.9.8, both:
  *
  *  - a plain `navigate()` pushing a destination on top mid-gesture, and
  *  - the drawer's own `popUpTo(start) { saveState } / launchSingleTop / restoreState` call.

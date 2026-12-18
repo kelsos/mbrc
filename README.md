@@ -86,7 +86,7 @@ In order to get started with the project as a developer there are a few steps yo
 ### Prerequisites
 
 **Android Requirements:**
-- Minimum: Android 6.0 (API 23 - Marshmallow)
+- Minimum: Android 7.0 (API 24 - Nougat)
 - Target: Android 16 (API 36)
 
 **Development Environment:**

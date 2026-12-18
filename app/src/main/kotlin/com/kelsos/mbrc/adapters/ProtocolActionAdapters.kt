@@ -1,9 +1,9 @@
 package com.kelsos.mbrc.adapters
 
 import android.app.Application
-import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Base64
+import android.webkit.MimeTypeMap
 import androidx.core.net.toUri
 import com.kelsos.mbrc.core.common.state.AppStatePublisher
 import com.kelsos.mbrc.core.common.state.PlayerStatusModel
@@ -24,13 +24,11 @@ import com.kelsos.mbrc.feature.playback.nowplaying.NowPlayingRepository
 import com.kelsos.mbrc.feature.settings.domain.PluginUpdateCheckUseCase
 import com.kelsos.mbrc.state.PlayingTrackCache
 import java.io.File
-import java.io.FileOutputStream
+import java.security.MessageDigest
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.withContext
-import okio.HashingSink
-import okio.blackholeSink
-import okio.buffer
-import okio.source
+import okio.ByteString.Companion.toByteString
 import timber.log.Timber
 
 /**
@@ -130,111 +128,65 @@ class PluginVersionHandlerImpl(private val pluginUpdateCheck: PluginUpdateCheckU
  * Implementation of [CoverHandler] that fetches and stores cover art.
  */
 class CoverHandlerImpl(
-  private val app: Application,
+  app: Application,
   private val playbackApi: PlaybackApi,
   private val dispatchers: AppCoroutineDispatchers
 ) : CoverHandler {
-  private val coverDir: File = File(app.filesDir, COVER_DIR)
+  private val coverDir = File(app.filesDir, COVER_DIR)
+  private var lastCover: File? = null
 
   override suspend fun fetchAndStoreCover(): String = withContext(dispatchers.network) {
-    val result = runCatching {
-      val response = playbackApi.getCover()
-      val cover = checkNotNull(response.cover) { "Cover payload had no cover data" }
-      val bitmap = getBitmap(cover)
-      val file = storeCover(bitmap)
-      file.toUri().toString()
-    }
-
-    if (result.isFailure) {
-      Timber.v(result.exceptionOrNull(), "Failed to store cover")
-      clearPreviousCovers(0)
+    runCatching {
+      val cover = checkNotNull(playbackApi.getCover().cover) { "Cover payload had no cover data" }
+      storeCover(Base64.decode(cover, Base64.DEFAULT)).toUri().toString()
+    }.getOrElse { error ->
+      if (error is CancellationException) throw error
+      Timber.v(error, "Failed to store cover")
+      pruneCovers()
       ""
-    } else {
-      result.getOrDefault("")
     }
   }
 
   override suspend fun clearCovers() {
-    withContext(dispatchers.network) {
-      clearPreviousCovers(0)
-    }
+    withContext(dispatchers.io) { pruneCovers() }
   }
 
-  private fun getBitmap(base64: String): Bitmap {
-    val decodedImage = Base64.decode(base64, Base64.DEFAULT)
-    val bitmap = BitmapFactory.decodeByteArray(decodedImage, 0, decodedImage.size)
-    return checkNotNull(bitmap) { "Base64 was not an image" }
-  }
+  @Synchronized
+  private fun storeCover(bytes: ByteArray): File {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+    require(bounds.outWidth > 0 && bounds.outHeight > 0) { "Invalid cover image" }
 
-  private fun storeCover(bitmap: Bitmap): File {
-    checkIfExists()
-    clearPreviousCovers()
-
-    val file = temporaryCover()
-    val fileStream = FileOutputStream(file)
-    val success = bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, fileStream)
-    fileStream.close()
-
-    val md5 =
-      HashingSink.md5(blackholeSink()).use { hashingSink ->
-        file.source().buffer().use { source ->
-          source.readAll(hashingSink)
-          hashingSink.hash.md5().hex()
-        }
-      }
-
-    val extension = file.extension
-    val newFile = File(app.filesDir, "$md5.$extension")
-    if (newFile.exists()) {
-      val isDeleted = file.delete()
-      if (!isDeleted) {
-        Timber.v("unable to delete temporary cover ${file.absolutePath}")
-      }
-      return newFile
-    }
-
-    check(success) { "unable to store cover" }
-    val isRenamed = file.renameTo(newFile)
-    Timber.v("file was renamed $isRenamed to ${newFile.absolutePath}")
-    return newFile
-  }
-
-  private fun checkIfExists() {
-    if (!coverDir.exists()) {
-      val isSuccessful = coverDir.mkdir()
-      Timber.v("cover directory ${coverDir.absolutePath} creation is successful $isSuccessful")
-    }
-  }
-
-  private fun clearPreviousCovers(keep: Int = 1) {
-    if (!coverDir.exists()) {
-      return
-    }
-    val storedCovers = coverDir.listFiles() ?: return
-    storedCovers.sortByDescending(File::lastModified)
-    val elementsToKeep = if (storedCovers.size - keep < 0) 0 else storedCovers.size - keep
-    storedCovers.takeLast(elementsToKeep).forEach {
-      val isSuccessful = it.delete()
-      if (!isSuccessful) {
-        Timber.v("unable to cover delete ${it.absolutePath}")
+    val extension = MimeTypeMap.getSingleton().getExtensionFromMimeType(bounds.outMimeType) ?: "img"
+    val hash = MessageDigest.getInstance("SHA-256").digest(bytes).toByteString().hex()
+    val cover = File(coverDir, "$hash.$extension")
+    if (!cover.exists()) {
+      check(coverDir.isDirectory || coverDir.mkdirs()) { "Cannot create cover directory" }
+      val temp = File.createTempFile("cover", ".tmp", coverDir)
+      try {
+        temp.writeBytes(bytes)
+        check(temp.renameTo(cover)) { "Cannot save cover" }
+      } finally {
+        if (temp.exists() && !temp.delete()) Timber.w("Cannot delete temporary cover")
       }
     }
+    pruneCovers(cover)
+    return cover
   }
 
-  private fun temporaryCover(): File {
-    val file = File(app.cacheDir, TEMP_COVER)
-    if (file.exists()) {
-      val isSuccessful = file.delete()
-      if (!isSuccessful) {
-        Timber.v("unable to delete temporary cover ${file.absolutePath}")
-      }
+  @Synchronized
+  private fun pruneCovers(current: File? = null) {
+    if (current != null && current == lastCover) return
+    // The previous artwork can still be in use during the player's crossfade.
+    val previous = lastCover
+    lastCover = current
+    coverDir.listFiles()?.forEach { file ->
+      if (current != null && (file == current || file == previous)) return@forEach
+      if (!file.delete()) Timber.w("Cannot remove cover %s", file.name)
     }
-    return file
   }
 
   companion object {
     const val COVER_DIR = "cover"
-    const val TEMP_COVER = "temp_cover.jpg"
-    const val JPEG_QUALITY = 100
   }
 }

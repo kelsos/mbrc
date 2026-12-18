@@ -4,6 +4,7 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Bitmap.Config
 import android.graphics.BitmapFactory
 import android.graphics.BitmapFactory.decodeFile
@@ -104,12 +105,7 @@ class AppNotificationManagerImpl(
         } else {
           val uri = coverUrl.toUri()
           runCatching {
-            decodeFile(
-              checkNotNull(uri.path),
-              BitmapFactory.Options().apply {
-                inPreferredConfig = Config.RGB_565
-              }
-            )
+            decodeNotificationCover(checkNotNull(uri.path))
           }.getOrNull()
         }
       update { it.copy(track = playingTrack.toPlayingTrack(), cover = cover) }
@@ -163,4 +159,21 @@ class AppNotificationManagerImpl(
       setSound(null, null)
     }
   }
+}
+
+private const val MAX_NOTIFICATION_COVER_EDGE_PX = 512
+
+internal fun decodeNotificationCover(path: String): Bitmap? {
+  val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+  decodeFile(path, options)
+  val longestEdge = maxOf(options.outWidth, options.outHeight)
+  if (longestEdge <= 0) return null
+
+  options.inJustDecodeBounds = false
+  options.inPreferredConfig = Config.RGB_565
+  options.inSampleSize = 1
+  while (longestEdge > MAX_NOTIFICATION_COVER_EDGE_PX.toLong() * options.inSampleSize) {
+    options.inSampleSize *= 2
+  }
+  return decodeFile(path, options)
 }

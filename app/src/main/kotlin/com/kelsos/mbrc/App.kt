@@ -1,10 +1,12 @@
 package com.kelsos.mbrc
 
 import android.app.Application
+import android.content.Context
 import android.os.StrictMode
 import androidx.annotation.CallSuper
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
+import coil3.memoryCacheMaxSizePercentWhileInBackground
 import coil3.request.crossfade
 import com.kelsos.mbrc.adapters.WidgetStateObserver
 import com.kelsos.mbrc.core.common.utilities.coroutines.AppCoroutineDispatchers
@@ -33,12 +35,7 @@ open class App : Application() {
   override fun onCreate() {
     enableStrictMode()
     super.onCreate()
-    SingletonImageLoader.setSafe { context ->
-      ImageLoader
-        .Builder(context)
-        .crossfade(true)
-        .build()
-    }
+    SingletonImageLoader.setSafe { createImageLoader(it) }
     initialize()
   }
 
@@ -104,3 +101,8 @@ open class App : Application() {
     )
   }
 }
+
+internal fun createImageLoader(context: Context): ImageLoader = ImageLoader.Builder(context)
+  .memoryCacheMaxSizePercentWhileInBackground(0.0)
+  .crossfade(true)
+  .build()

@@ -2,8 +2,10 @@ package com.kelsos.mbrc.service.mediasession
 
 import android.app.Application
 import android.app.NotificationManager
+import android.graphics.Bitmap
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
@@ -19,12 +21,14 @@ import com.kelsos.mbrc.core.platform.mediasession.NotificationData
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import java.io.File
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * Track updates are posted from [MediaSessionManager.scope], which runs on a real background
@@ -182,19 +186,39 @@ class AppNotificationManagerImplTest {
     assertThat(awaitBuilt().cover).isNull()
   }
 
-  /**
-   * Robolectric's `BitmapFactory` hands back a bitmap for any path, so this pins the decode
-   * happening at all, not the on-device failure path where a missing file decodes to null.
-   */
-  @Test
-  fun `a cover url is decoded into the notification`() {
-    manager.initialize()
+  private fun coverFile(width: Int, height: Int): File {
+    val file = File.createTempFile("art", ".png", context.cacheDir)
+    val image = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    file.outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    return file
+  }
 
-    manager.updatePlayingTrack(track(title = "Tarkus", coverUrl = "file:///covers/tarkus.jpg"))
+  @Test
+  @GraphicsMode(GraphicsMode.Mode.NATIVE)
+  fun `large artwork is sampled before being posted to the notification`() {
+    manager.initialize()
+    val cover = coverFile(1024, 2048)
+    manager.updatePlayingTrack(track(title = "Tarkus", coverUrl = cover.toUri().toString()))
 
     val data = awaitBuilt()
-    assertThat(data.cover).isNotNull()
+    val bitmap = checkNotNull(data.cover)
+    assertThat(bitmap.width).isEqualTo(256)
+    assertThat(bitmap.height).isEqualTo(512)
     assertThat(data.track.title).isEqualTo("Tarkus")
+  }
+
+  @Test
+  @GraphicsMode(GraphicsMode.Mode.NATIVE)
+  fun `notification artwork is sampled only above the size limit`() {
+    for (width in listOf(511, 512, 513)) {
+      val cover = checkNotNull(decodeNotificationCover(coverFile(width, 10).path))
+      if (width <= 512) {
+        assertThat(cover.width).isEqualTo(width)
+      } else {
+        assertThat(cover.width).isAtMost(512)
+      }
+    }
+    assertThat(decodeNotificationCover(File(context.cacheDir, "missing").path)).isNull()
   }
 
   @Test

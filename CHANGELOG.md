@@ -5,6 +5,9 @@ Changelog
 ### Added
 - MusicBee Remote now supports French, German, Greek and Japanese. The French, German and Japanese translations were machine-generated and may contain errors. They still need review by native speakers. We welcome [translation corrections](TRANSLATING.md).
 
+### Changed
+- Album artwork uses less memory during playback and in notifications. The app also releases cached images when you leave it.
+
 ### Fixed
 - The output picker now shows a message when MusicBee reports no output devices. An unexpected reply shows an error instead of closing the app.
 - Fixes a sync that fails or is interrupted removing items from the app. When the connection dropped while genres, artists, albums, tracks, playlists or radio stations were loading, everything in that list that had not been loaded again yet was deleted and stayed missing until the next complete sync. The existing items are now kept, and items no longer in MusicBee are only removed once the whole list has loaded.

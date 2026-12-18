@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <plurals name="track">
+    <item quantity="one">%d titre</item>
+    <item quantity="many">%d de titres</item>
+    <item quantity="other">%d titres</item>
+  </plurals>
+  <plurals name="genre">
+    <item quantity="one">%d genre</item>
+    <item quantity="many">%d de genres</item>
+    <item quantity="other">%d genres</item>
+  </plurals>
+  <plurals name="album">
+    <item quantity="one">%d album</item>
+    <item quantity="many">%d d’albums</item>
+    <item quantity="other">%d albums</item>
+  </plurals>
+  <plurals name="artist">
+    <item quantity="one">%d artiste</item>
+    <item quantity="many">%d d’artistes</item>
+    <item quantity="other">%d artistes</item>
+  </plurals>
+  <plurals name="playlist">
+    <item quantity="one">%d playlist</item>
+    <item quantity="many">%d de playlists</item>
+    <item quantity="other">%d playlists</item>
+  </plurals>
+</resources>

@@ -95,9 +95,6 @@ fun RemoteTheme(
     SideEffect {
       val window = (view.context as Activity).window
       val insetsController = WindowCompat.getInsetsController(window, view)
-      // Match the system-bar icon tint to the theme. The bars stay transparent via
-      // enableEdgeToEdge() in MainActivity; setting statusBar/navigationBar colors is
-      // deprecated on Android 15 (SDK 35) and would repaint over the edge-to-edge bars.
       insetsController.isAppearanceLightStatusBars = !darkTheme
       insetsController.isAppearanceLightNavigationBars = !darkTheme
     }

@@ -127,6 +127,11 @@ android {
     unitTests.isIncludeAndroidResources = true
   }
 
+  tasks.withType<Test>().matching { it.name.endsWith("UnitTest") }.configureEach {
+    // Robolectric retains framework resources for each SDK used by the system bar tests.
+    maxHeapSize = "1g"
+  }
+
   tasks.withType<Test>().matching { it.name.contains("ScreenshotTest") }.configureEach {
     maxHeapSize = "4g"
     maxParallelForks = 1

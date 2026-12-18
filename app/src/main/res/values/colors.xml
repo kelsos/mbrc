@@ -6,4 +6,6 @@
   <color name="widget_background">#FAFAFA</color> <!-- Grey 50 -->
   <color name="widget_text_primary">#212121</color>
   <color name="widget_text_secondary">#757575</color>
+  <!-- Before API 26 navigation buttons are always light. -->
+  <color name="navigation_bar">#80000000</color>
 </resources>

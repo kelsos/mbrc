@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-  <!-- Minimal base theme for Compose app -->
-  <style name="Theme.App" parent="Theme.Material3.DayNight.NoActionBar">
+  <style name="Theme.App.Base" parent="Theme.Material3.DayNight.NoActionBar">
     <item name="android:windowBackground">@color/md_color_surface</item>
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:navigationBarColor">@color/navigation_bar</item>
   </style>
 
-  <!-- Splash screen theme (pre-API 31 fallback) -->
+  <style name="Theme.App" parent="Theme.App.Base" />
+
   <style name="Theme.App.Starting" parent="Theme.App" />
 
 </resources>

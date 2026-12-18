@@ -2,15 +2,12 @@ package com.kelsos.mbrc.ui
 
 import android.content.Intent
 import android.content.SharedPreferences
-import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
-import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -95,20 +92,6 @@ class MainActivity : ComponentActivity() {
 
     rationaleDeclined = savedInstanceState?.getBoolean(STATE_RATIONALE_DECLINED) == true
 
-    // Enable edge-to-edge display with transparent system bars
-    // Using auto() with transparent scrims for both light and dark themes
-    enableEdgeToEdge(
-      statusBarStyle = SystemBarStyle.auto(
-        lightScrim = Color.TRANSPARENT,
-        darkScrim = Color.TRANSPARENT
-      ),
-      navigationBarStyle = SystemBarStyle.auto(
-        lightScrim = Color.TRANSPARENT,
-        darkScrim = Color.TRANSPARENT
-      )
-    )
-
-    // Allow content to draw behind system bars
     WindowCompat.setDecorFitsSystemWindows(window, false)
 
     // Start the remote service if not already running (same as BaseActivity)

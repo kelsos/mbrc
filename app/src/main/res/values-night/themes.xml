@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-
-  <!-- Dark theme variant - inherits from base, colors come from night color resources -->
-  <style name="Theme.App" parent="Theme.Material3.DayNight.NoActionBar">
-    <item name="android:windowBackground">@color/md_color_surface</item>
-  </style>
-
-</resources>

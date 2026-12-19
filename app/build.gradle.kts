@@ -510,9 +510,9 @@ configurations.all {
     force("com.google.code.findbugs:jsr305:3.0.2")
     force("org.jetbrains.kotlin:kotlin-stdlib-jdk8:${project.libs.versions.kotlin.get()}")
     force("org.jetbrains.kotlin:kotlin-reflect:${project.libs.versions.kotlin.get()}")
-    // Room 2.8.x requires kotlinx-serialization 1.8.x for migration testing
-    force("org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.1")
-    force("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
+    val serializationVersion = project.libs.versions.kotlinxSerialization.get()
+    force("org.jetbrains.kotlinx:kotlinx-serialization-core:$serializationVersion")
+    force("org.jetbrains.kotlinx:kotlinx-serialization-json:$serializationVersion")
   }
 }
 

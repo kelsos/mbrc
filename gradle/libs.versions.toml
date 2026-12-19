@@ -37,7 +37,7 @@ coil-compose = "3.7.0"
 desugar = "2.1.5"
 firebaseBom = "35.3.0"
 google-material = "1.14.0"
-gradlePlugin-agp = "9.4.1"
+gradlePlugin-agp = "9.5.3"
 gradlePlugin-baselineprofile = "1.5.0"
 gradlePlugin-crashlytics = "3.0.8"
 gradlePlugin-detekt = "1.23.8"
@@ -48,11 +48,11 @@ gradlePlugin-ksp = "2.3.15"
 gradlePlugin-screenshot = "0.0.1-alpha16"
 gradlePlugin-protobuf = "0.10.1"
 gradlePlugin-versionCatalog = "1.1.2"
-gradlePlugin-versionsBenManes = "0.66.0"
+gradlePlugin-versionsBenManes = "0.67.0"
 koin = "4.2.2"
 kotlin = "2.5.0"
 kotlinCoroutines = "1.11.0"
-kotlinxSerializationJson = "1.11.0"
+kotlinxSerialization = "1.13.0"
 mockk = "1.14.13"
 protobuf = "4.37.0"
 robolectric = "4.18.1"
@@ -140,7 +140,7 @@ kotlin-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines
 kotlin-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinCoroutines" }
 kotlin-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinCoroutines" }
 kotlin-stdlib = { module = "org.jetbrains.kotlin:kotlin-stdlib", version.ref = "kotlin" }
-kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerialization" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 mockk-android = { module = "io.mockk:mockk-android", version.ref = "mockk" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
@@ -230,4 +230,4 @@ ksp = { id = "com.google.devtools.ksp", version.ref = "gradlePlugin-ksp" }
 protobuf = { id = "com.google.protobuf", version.ref = "gradlePlugin-protobuf" }
 screenshot = { id = "com.android.compose.screenshot", version.ref = "gradlePlugin-screenshot" }
 versionCatalogUpdate = { id = "nl.littlerobots.version-catalog-update", version.ref = "gradlePlugin-versionCatalog" }
-versionsBenManes = { id = "com.github.ben-manes.versions", version.ref = "gradlePlugin-versionsBenManes" }
+versionsBenManes = { id = "io.github.ben-manes.versions", version.ref = "gradlePlugin-versionsBenManes" }

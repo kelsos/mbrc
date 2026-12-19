@@ -1,7 +1,9 @@
 package com.kelsos.mbrc.feature.misc.help.compose
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.view.View
 import android.webkit.WebResourceRequest
@@ -523,22 +525,8 @@ private fun openFeedbackChooser(
     )
   }
 
-  val emailIntent = Intent(Intent.ACTION_SEND).apply {
-    putExtra(Intent.EXTRA_EMAIL, arrayOf("kelsos@kelsos.net"))
-    type = "message/rfc822"
-    putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.feedback_subject))
-    putExtra(Intent.EXTRA_TEXT, fullFeedbackText)
-
-    if (logs != null) {
-      val logsUri = FileProvider.getUriForFile(
-        context,
-        "$applicationId.fileprovider",
-        logs
-      )
-      putExtra(Intent.EXTRA_STREAM, logsUri)
-    }
-  }
-
+  val logsUri = logs?.let { FileProvider.getUriForFile(context, "$applicationId.fileprovider", it) }
+  val emailIntent = feedbackEmailIntent(context, fullFeedbackText, logsUri)
   context.startActivity(
     Intent.createChooser(
       emailIntent,
@@ -546,3 +534,16 @@ private fun openFeedbackChooser(
     )
   )
 }
+
+internal fun feedbackEmailIntent(context: Context, text: String, logsUri: Uri?): Intent =
+  Intent(Intent.ACTION_SEND).apply {
+    putExtra(Intent.EXTRA_EMAIL, arrayOf("kelsos@kelsos.net"))
+    type = "message/rfc822"
+    putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.feedback_subject))
+    putExtra(Intent.EXTRA_TEXT, text)
+    if (logsUri != null) {
+      putExtra(Intent.EXTRA_STREAM, logsUri)
+      clipData = ClipData.newRawUri("logs", logsUri)
+      addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+  }

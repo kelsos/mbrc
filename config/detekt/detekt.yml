@@ -1,26 +1,15 @@
 build:
   maxIssues: 0
   excludeCorrectable: false
-  weights:
-  # complexity: 2
-  # LongParameterList: 1
-  # style: 1
-  # comments: 1
 
 config:
   validation: true
-  # when writing own rules with new properties, exclude the property path e.g.: 'my_rule_set,.*>.*>[my_property]'
-  excludes: ''
+  warningsAsErrors: true
 
 processors:
   active: true
   exclude:
     - 'DetektProgressListener'
-  # - 'FunctionCountProcessor'
-  # - 'PropertyCountProcessor'
-  # - 'ClassCountProcessor'
-  # - 'PackageCountProcessor'
-  # - 'KtFileCountProcessor'
 
 console-reports:
   active: true
@@ -28,11 +17,10 @@ console-reports:
     - 'ProjectStatisticsReport'
     - 'ComplexityReport'
     - 'NotificationReport'
-    #  - 'FindingsReport'
     - 'FileBasedFindingsReport'
 
 comments:
-    active: false
+  active: false
 
 complexity:
   active: true
@@ -45,6 +33,8 @@ complexity:
 
 coroutines:
   active: true
+  InjectDispatcher:
+    active: true
   GlobalCoroutineUsage:
     active: true
   RedundantSuspendModifier:
@@ -157,8 +147,8 @@ style:
   UnusedImports:
     active: true
   UnusedPrivateMember:
-    # We need to disable this otherwise we'd need to @Suppress all Composable previews...
-    active: false
+    active: true
+    ignoreAnnotated: ['Preview']
   UseArrayLiteralsInAnnotations:
     active: true
   UseCheckNotNull:

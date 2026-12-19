@@ -18,11 +18,11 @@ import kotlinx.coroutines.launch
 /**
  * Types of dialogs that can be shown in the Settings Screen.
  */
-sealed class SettingsDialogType {
-  data object Theme : SettingsDialogType()
-  data object IncomingCallAction : SettingsDialogType()
-  data object TrackDefaultAction : SettingsDialogType()
-  data object KeepScreenOn : SettingsDialogType()
+sealed interface SettingsDialogType {
+  data object Theme : SettingsDialogType
+  data object IncomingCallAction : SettingsDialogType
+  data object TrackDefaultAction : SettingsDialogType
+  data object KeepScreenOn : SettingsDialogType
 }
 
 /**

@@ -19,20 +19,20 @@ sealed class Outcome<out T> {
 /**
  * Common application errors.
  */
-sealed class AppError {
+sealed interface AppError {
   // Network errors
-  data object NotConnected : AppError()
-  data object NetworkTimeout : AppError()
-  data object ConnectionRefused : AppError()
-  data object NetworkUnavailable : AppError()
+  data object NotConnected : AppError
+  data object NetworkTimeout : AppError
+  data object ConnectionRefused : AppError
+  data object NetworkUnavailable : AppError
 
   // Operation errors
-  data object OperationFailed : AppError()
-  data object NoOp : AppError()
+  data object OperationFailed : AppError
+  data object NoOp : AppError
 
   // Generic
-  data class Message(val message: String) : AppError()
-  data class Unknown(val cause: Throwable? = null) : AppError()
+  data class Message(val message: String) : AppError
+  data class Unknown(val cause: Throwable? = null) : AppError
 }
 
 inline fun <T, R> Outcome<T>.map(transform: (T) -> R): Outcome<R> = when (this) {

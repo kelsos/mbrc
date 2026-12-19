@@ -58,6 +58,7 @@ class ConnectionRepositoryImpl(
   private val dispatchers: AppCoroutineDispatchers,
   private val discovery: RemoteServiceDiscovery
 ) : ConnectionRepository {
+  @Suppress("TooGenericExceptionCaught") // A failed insert must not discard the remaining hosts.
   override suspend fun discover(): DiscoveryStop {
     val discover = discovery.discover()
     if (discover is DiscoveryStop.Complete) {

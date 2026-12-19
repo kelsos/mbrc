@@ -20,14 +20,14 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
-sealed class PlaylistUiMessages : UiMessageBase {
-  data object RefreshFailed : PlaylistUiMessages()
+sealed interface PlaylistUiMessages : UiMessageBase {
+  data object RefreshFailed : PlaylistUiMessages
 
-  data object RefreshSuccess : PlaylistUiMessages()
+  data object RefreshSuccess : PlaylistUiMessages
 
-  data object NetworkUnavailable : PlaylistUiMessages()
+  data object NetworkUnavailable : PlaylistUiMessages
 
-  data object PlayFailed : PlaylistUiMessages()
+  data object PlayFailed : PlaylistUiMessages
 }
 
 interface IPlaylistActions {

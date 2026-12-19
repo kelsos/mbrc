@@ -24,10 +24,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
-sealed class MiniControlUiMessages : UiMessageBase {
-  data object NetworkUnavailable : MiniControlUiMessages()
+sealed interface MiniControlUiMessages : UiMessageBase {
+  data object NetworkUnavailable : MiniControlUiMessages
 
-  data object ActionFailed : MiniControlUiMessages()
+  data object ActionFailed : MiniControlUiMessages
 }
 
 class MiniControlViewModel(

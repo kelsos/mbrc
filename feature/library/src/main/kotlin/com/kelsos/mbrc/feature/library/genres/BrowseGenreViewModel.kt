@@ -19,9 +19,9 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BrowseGenreViewModel(
-  private val repository: GenreRepository,
+  repository: GenreRepository,
   queueHandler: QueueHandler,
-  private val searchModel: LibrarySearchModel,
+  searchModel: LibrarySearchModel,
   private val librarySettings: LibrarySettings,
   connectionStateFlow: ConnectionStateFlow
 ) : BaseGenreViewModel(queueHandler, connectionStateFlow) {

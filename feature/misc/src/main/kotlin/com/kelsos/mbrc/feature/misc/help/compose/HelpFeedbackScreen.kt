@@ -153,7 +153,7 @@ private fun HelpFeedbackContent(viewModel: FeedbackViewModel, modifier: Modifier
  * Shows the online help in a [WebView]. Creating one throws when the device's Android System
  * WebView fails to load, so the screen then offers to open the same page in the browser instead.
  */
-@Suppress("COMPOSE_UICOMPOSABLE_INVOCATION")
+@Suppress("COMPOSE_UICOMPOSABLE_INVOCATION", "TooGenericExceptionCaught")
 @Composable
 internal fun HelpContent(
   versionName: String,

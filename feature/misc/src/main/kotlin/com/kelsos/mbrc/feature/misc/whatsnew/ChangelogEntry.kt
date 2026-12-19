@@ -1,9 +1,9 @@
 package com.kelsos.mbrc.feature.misc.whatsnew
 
-sealed class ChangelogEntry {
-  data class Version(val release: String, val version: String) : ChangelogEntry()
+sealed interface ChangelogEntry {
+  data class Version(val release: String, val version: String) : ChangelogEntry
 
-  data class Entry(val text: String, val type: EntryType) : ChangelogEntry()
+  data class Entry(val text: String, val type: EntryType) : ChangelogEntry
 }
 
 enum class EntryType {

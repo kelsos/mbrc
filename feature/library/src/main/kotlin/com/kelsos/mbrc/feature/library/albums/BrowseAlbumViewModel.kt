@@ -25,11 +25,11 @@ private data class AlbumSearchParams(
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BrowseAlbumViewModel(
-  private val repository: AlbumRepository,
+  repository: AlbumRepository,
   queueHandler: QueueHandler,
   librarySettings: LibrarySettings,
   connectionStateFlow: ConnectionStateFlow,
-  private val searchModel: LibrarySearchModel
+  searchModel: LibrarySearchModel
 ) : BaseAlbumViewModel(queueHandler, librarySettings, connectionStateFlow) {
   override val albums: Flow<PagingData<Album>> =
     combine(searchModel.term, sortPreference) { keyword, sort ->

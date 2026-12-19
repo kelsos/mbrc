@@ -148,6 +148,7 @@ class ConnectLinkViewModel(
     return ConnectLinkState.Confirm(link, saved, problem = null)
   }
 
+  @Suppress("TooGenericExceptionCaught") // Both persistence and reconnect can fail.
   private suspend fun switchTo(confirm: ConnectLinkState.Confirm, address: String) {
     val link = confirm.link
     val name = confirm.saved?.name ?: link.name ?: address

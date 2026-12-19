@@ -17,9 +17,9 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BrowseTrackViewModel(
-  private val repository: TrackRepository,
+  repository: TrackRepository,
   queueHandler: QueueHandler,
-  private val searchModel: LibrarySearchModel,
+  searchModel: LibrarySearchModel,
   private val librarySettings: LibrarySettings,
   connectionStateFlow: ConnectionStateFlow
 ) : BaseTrackViewModel(queueHandler, librarySettings, connectionStateFlow) {

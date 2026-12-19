@@ -1,6 +1,7 @@
 package com.kelsos.mbrc.core.common.state
 
 import androidx.compose.runtime.Stable
+import java.util.Locale
 
 @Stable
 data class PlayingPosition(val current: Duration = 0, val total: Duration = 0) {
@@ -22,7 +23,7 @@ fun Duration.toMinutes(): String {
   val inSeconds = this / MILLIS_IN_SECONDS
   val minutes = inSeconds / SECONDS_IN_MINUTE
   val seconds = inSeconds % SECONDS_IN_MINUTE
-  return "%02d:%02d".format(minutes, seconds)
+  return "%02d:%02d".format(Locale.getDefault(), minutes, seconds)
 }
 
 fun PlayingPosition?.orEmpty(): PlayingPosition = this ?: PlayingPosition()

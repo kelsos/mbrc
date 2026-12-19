@@ -6,6 +6,16 @@ val catalog = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
 val isBenchmarkModule = pluginManager.hasPlugin("com.android.test")
 
+configure<dev.detekt.gradle.extensions.DetektExtension> {
+  config.setFrom(layout.settingsDirectory.file("config/detekt/detekt.yml"))
+  buildUponDefaultConfig.set(true)
+}
+
+tasks.withType<dev.detekt.gradle.Detekt>().configureEach {
+  jvmTarget.set("11")
+  reports.sarif.required.set(true)
+}
+
 val productionAnalysis = when {
   isBenchmarkModule -> "detekt"
   pluginManager.hasPlugin("com.android.application") -> "detektGithubDebug"

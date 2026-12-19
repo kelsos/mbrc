@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AlbumTracksViewModel(
-  private val repository: TrackRepository,
+  repository: TrackRepository,
   private val queueHandler: QueueHandler,
   librarySettings: LibrarySettings,
   connectionStateFlow: ConnectionStateFlow

@@ -32,7 +32,7 @@ interface IRadioActions {
 
 class RadioActions(
   private val radioRepository: RadioRepository,
-  private val queueUseCase: PathQueueUseCase,
+  queueUseCase: PathQueueUseCase,
   private val connectionStateFlow: ConnectionStateFlow,
   private val viewModelScope: CoroutineScope,
   private val dispatchers: AppCoroutineDispatchers,
@@ -89,16 +89,16 @@ class RadioActions(
   }
 }
 
-sealed class RadioUiMessages {
-  object QueueFailed : RadioUiMessages()
+sealed interface RadioUiMessages {
+  object QueueFailed : RadioUiMessages
 
-  object QueueSuccess : RadioUiMessages()
+  object QueueSuccess : RadioUiMessages
 
-  object RefreshSuccess : RadioUiMessages()
+  object RefreshSuccess : RadioUiMessages
 
-  object RefreshFailed : RadioUiMessages()
+  object RefreshFailed : RadioUiMessages
 
-  object NetworkUnavailable : RadioUiMessages()
+  object NetworkUnavailable : RadioUiMessages
 }
 
 @Stable

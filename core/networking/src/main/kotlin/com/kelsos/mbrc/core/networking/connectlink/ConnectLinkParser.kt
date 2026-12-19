@@ -86,10 +86,7 @@ object ConnectLinkParser {
     val serverId = keys["id"]
     val pairingCode = keys["c"]
     val name = keys["n"]?.takeIf { it.isNotBlank() }
-    val optionalsWellFormed = (serverId == null || SERVER_ID.matches(serverId)) &&
-      (pairingCode == null || PAIRING_CODE.matches(pairingCode)) &&
-      (name == null || name.length <= MAX_NAME_LENGTH)
-    if (!optionalsWellFormed) {
+    if (!validOptionalFields(serverId, pairingCode, name)) {
       return Invalid(ConnectLinkError.Malformed)
     }
 
@@ -111,6 +108,11 @@ object ConnectLinkParser {
       )
     )
   }
+
+  private fun validOptionalFields(serverId: String?, pairingCode: String?, name: String?): Boolean =
+    (serverId == null || SERVER_ID.matches(serverId)) &&
+      (pairingCode == null || PAIRING_CODE.matches(pairingCode)) &&
+      (name == null || name.length <= MAX_NAME_LENGTH)
 
   /** The `key=value` pairs of [payload], percent-decoded, or null when any of them is broken. */
   private fun decodePairs(payload: String): Map<String, String>? {

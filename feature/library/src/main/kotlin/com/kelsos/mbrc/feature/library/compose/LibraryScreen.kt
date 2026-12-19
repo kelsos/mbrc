@@ -98,7 +98,6 @@ fun LibraryScreen(
   val searchPlaceholder = stringResource(R.string.library_search_hint)
   val albumArtistsOnlyLabel = stringResource(R.string.library_album_artists_only)
   val syncStateLabel = stringResource(R.string.library_menu__sync_state)
-  val syncProgressTemplate = stringResource(R.string.library__sync_progress)
   val libraryTitle = stringResource(R.string.common_library)
   val categoryName = if (syncProgress.running && syncProgress.category.titleRes != 0) {
     stringResource(syncProgress.category.titleRes)
@@ -134,7 +133,8 @@ fun LibraryScreen(
       TopBarState.WithProgress(
         title = libraryTitle,
         progress = progress,
-        progressText = syncProgressTemplate.format(
+        progressText = stringResource(
+          R.string.library__sync_progress,
           syncProgress.current,
           syncProgress.total,
           categoryName

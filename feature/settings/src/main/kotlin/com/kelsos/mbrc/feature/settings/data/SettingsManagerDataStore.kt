@@ -36,7 +36,7 @@ import timber.log.Timber
 
 class SettingsManagerDataStore(
   private val context: Application,
-  private val appDispatchers: AppCoroutineDispatchers,
+  appDispatchers: AppCoroutineDispatchers,
   private val appInfo: AppInfo
 ) : SettingsManager {
 

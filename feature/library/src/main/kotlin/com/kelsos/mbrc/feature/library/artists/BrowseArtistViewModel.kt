@@ -26,8 +26,8 @@ private data class ArtistSearchParams(
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BrowseArtistViewModel(
-  private val repository: ArtistRepository,
-  private val searchModel: LibrarySearchModel,
+  repository: ArtistRepository,
+  searchModel: LibrarySearchModel,
   private val librarySettings: LibrarySettings,
   queueHandler: QueueHandler,
   connectionStateFlow: ConnectionStateFlow

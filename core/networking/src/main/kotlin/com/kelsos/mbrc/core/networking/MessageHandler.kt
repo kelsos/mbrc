@@ -154,6 +154,7 @@ class MessageHandlerImpl(
     private const val MAX_DATA_LENGTH = 10_000
   }
 
+  @Suppress("TooGenericExceptionCaught") // A failed handler must not stop the receive loop.
   private suspend fun execute(event: MessageEvent) {
     val action: ProtocolAction = get(event.type)
       .onFailure { Timber.e(it, "Failed to resolve command for $event") }

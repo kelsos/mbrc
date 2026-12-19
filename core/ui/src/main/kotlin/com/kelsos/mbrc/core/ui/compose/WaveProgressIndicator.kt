@@ -61,8 +61,7 @@ fun WaveProgressIndicator(
       .height(height)
   ) {
     val width = size.width
-    val height = size.height
-    val centerY = height / 2
+    val centerY = size.height / 2
     val amplitude = waveAmplitude.toPx()
     val strokePx = strokeWidth.toPx()
 

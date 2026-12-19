@@ -31,8 +31,6 @@ import com.kelsos.mbrc.core.common.settings.SortOrder
 import com.kelsos.mbrc.core.ui.theme.RemoteTheme
 import com.kelsos.mbrc.feature.library.R
 
-data class SortOption<T>(val field: T, val labelResId: Int)
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun <T> SortBottomSheet(

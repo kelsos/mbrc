@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kelsos.mbrc.core.common.utilities.coroutines.AppCoroutineDispatchers
+import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -48,7 +49,7 @@ class AppLicenseViewModel(
           application.assets.open(LICENSE_FILE).bufferedReader().use { it.readText() }
         }
         _uiState.value = AppLicenseUiState.Success(licenseText)
-      } catch (e: Exception) {
+      } catch (e: IOException) {
         _uiState.value = AppLicenseUiState.Error(
           e.message ?: "Failed to load license"
         )

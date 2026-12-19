@@ -14,34 +14,34 @@ class UiMessageQueueImpl : UiMessageQueue {
   }
 }
 
-sealed class UiMessage {
-  object NotAllowed : UiMessage()
+sealed interface UiMessage {
+  object NotAllowed : UiMessage
 
-  object PartyModeCommandUnavailable : UiMessage()
+  object PartyModeCommandUnavailable : UiMessage
 
-  class PluginUpdateRequired(val pluginVersion: String, val minimumVersion: String) : UiMessage()
+  class PluginUpdateRequired(val pluginVersion: String, val minimumVersion: String) : UiMessage
 
-  object PluginUpdateAvailable : UiMessage()
+  object PluginUpdateAvailable : UiMessage
 
   /** A host from a connect link was saved as the default and the app is connecting to it. */
-  class ConnectingTo(val name: String) : UiMessage()
+  class ConnectingTo(val name: String) : UiMessage
 
   // Connection Error Messages
-  sealed class ConnectionError : UiMessage() {
-    object ServerNotFound : ConnectionError()
+  sealed interface ConnectionError : UiMessage {
+    object ServerNotFound : ConnectionError
 
-    object ConnectionTimeout : ConnectionError()
+    object ConnectionTimeout : ConnectionError
 
-    object ConnectionRefused : ConnectionError()
+    object ConnectionRefused : ConnectionError
 
-    object NetworkUnavailable : ConnectionError()
+    object NetworkUnavailable : ConnectionError
 
-    object AuthenticationFailed : ConnectionError()
+    object AuthenticationFailed : ConnectionError
 
-    object UnsupportedProtocolVersion : ConnectionError()
+    object UnsupportedProtocolVersion : ConnectionError
 
-    data class UnknownConnectionError(val message: String) : ConnectionError()
+    data class UnknownConnectionError(val message: String) : ConnectionError
 
-    object AllRetriesExhausted : ConnectionError()
+    object AllRetriesExhausted : ConnectionError
   }
 }

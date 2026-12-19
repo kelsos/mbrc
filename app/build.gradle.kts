@@ -1,4 +1,3 @@
-import dev.detekt.gradle.Detekt
 import java.io.FileInputStream
 import java.text.SimpleDateFormat
 import java.util.*
@@ -13,7 +12,6 @@ plugins {
   alias(libs.plugins.googleServices) apply false
   alias(libs.plugins.crashlytics) apply false
   alias(libs.plugins.kover)
-  alias(libs.plugins.detekt)
   alias(libs.plugins.aboutlibraries)
   alias(libs.plugins.baselineprofile)
 }
@@ -268,12 +266,6 @@ baselineProfile {
   mergeIntoMain = true
 }
 
-detekt {
-  source.setFrom(files("src/main/java", "src/main/kotlin"))
-  config.setFrom(files(rootProject.file("config/detekt/detekt.yml")))
-  buildUponDefaultConfig.set(true)
-}
-
 val dummyGoogleServicesJson: Configuration = configurations.create("dummyGoogleServicesJson") {
   isCanBeResolved = true
   isCanBeConsumed = false
@@ -437,15 +429,6 @@ abstract class GenerateGoogleServicesJson : DefaultTask() {
 }
 
 tasks {
-  withType<Detekt> {
-    jvmTarget.set("11")
-    reports {
-      sarif {
-        required.set(true)
-      }
-    }
-  }
-
   val copyDummyGoogleServicesJson = register<GenerateGoogleServicesJson>("copyDummyGoogleServicesJson") {
     val googleServicesFile = file("google-services.json")
     onlyIf {

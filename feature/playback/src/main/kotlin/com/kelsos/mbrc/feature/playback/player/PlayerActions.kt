@@ -32,10 +32,10 @@ interface IPlayerActions {
 }
 
 class PlayerActions(
-  private val userActionUseCase: UserActionUseCase,
-  private val scope: CoroutineScope,
-  private val progressRelay: MutableSharedFlow<Int>,
-  private val volumeRelay: MutableSharedFlow<Int>
+  userActionUseCase: UserActionUseCase,
+  scope: CoroutineScope,
+  progressRelay: MutableSharedFlow<Int>,
+  volumeRelay: MutableSharedFlow<Int>
 ) : IPlayerActions {
 
   override val playPause: () -> Unit = {

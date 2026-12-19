@@ -6,9 +6,9 @@ import com.kelsos.mbrc.core.networking.client.SocketMessage
 import com.kelsos.mbrc.core.networking.data.DeserializationAdapter
 import com.kelsos.mbrc.core.networking.data.SerializationAdapter
 import com.kelsos.mbrc.core.networking.protocol.base.Protocol
+import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.Socket
-import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
@@ -51,9 +51,13 @@ class SocketPluginProbe(
       val closer = closeWhenCancelled(socket)
       try {
         verify(socket, InetSocketAddress(address, port))
-      } catch (e: CancellationException) {
-        throw e
-      } catch (e: Exception) {
+      } catch (e: SecurityException) {
+        Timber.v(e, "Network access denied for %s:%d", address, port)
+        false
+      } catch (e: IllegalArgumentException) {
+        Timber.v(e, "Invalid probe endpoint %s:%d", address, port)
+        false
+      } catch (e: IOException) {
         Timber.v(e, "No plugin answered at %s:%d", address, port)
         false
       } finally {

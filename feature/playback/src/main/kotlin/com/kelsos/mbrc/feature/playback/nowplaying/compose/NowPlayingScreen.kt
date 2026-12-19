@@ -65,6 +65,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.res.pluralStringResource
@@ -242,7 +243,7 @@ private fun NowPlayingEventsEffect(
   val refreshFailedMessage = stringResource(R.string.refresh_failed)
   val networkUnavailableMessage = stringResource(R.string.connection_error_network_unavailable)
   val playFailedMessage = stringResource(R.string.radio__play_failed)
-  val searchSuccessTemplate = stringResource(R.string.now_playing__search_success)
+  val resources = LocalResources.current
   val searchNotFoundMessage = stringResource(R.string.now_playing__search_not_found)
 
   LaunchedEffect(Unit) {
@@ -280,7 +281,9 @@ private fun NowPlayingEventsEffect(
 
         is NowPlayingUiMessages.SearchSuccess -> {
           onSearchComplete()
-          snackbarHostState.showSnackbar(searchSuccessTemplate.format(message.trackTitle))
+          snackbarHostState.showSnackbar(
+            resources.getString(R.string.now_playing__search_success, message.trackTitle)
+          )
         }
 
         NowPlayingUiMessages.SearchNotFound -> {

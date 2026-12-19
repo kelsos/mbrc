@@ -353,7 +353,7 @@ class ClientConnectionManagerImpl(
     connectionScope = scope
 
     val connection =
-      Connection(socket, moshi, dispatchers, connectionConfig).also {
+      Connection(socket, moshi, connectionConfig).also {
         this.connection = it
       }
 
@@ -555,14 +555,11 @@ class ClientConnectionManagerImpl(
 class Connection(
   private val socket: Socket,
   moshi: Moshi,
-  dispatchers: AppCoroutineDispatchers,
   private val config: ConnectionConfig = ConnectionConfig()
 ) {
   private val sink = socket.sink().buffer()
   private val source = socket.source().buffer()
   private val adapter = moshi.adapter(SocketMessage::class.java)
-  private val job = SupervisorJob()
-  private val scope = CoroutineScope(job + dispatchers.io)
   private val _messages = MutableSharedFlow<SocketMessage>(
     extraBufferCapacity = MESSAGE_BUFFER_CAPACITY,
     onBufferOverflow = BufferOverflow.DROP_OLDEST
@@ -592,8 +589,6 @@ class Connection(
   fun cleanup() {
     if (isCleanedUp) return
     isCleanedUp = true
-
-    job.cancel()
 
     runCatching {
       if (sink.isOpen) {

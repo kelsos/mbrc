@@ -2,8 +2,6 @@ package com.kelsos.mbrc.core.networking.client
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
-import com.kelsos.mbrc.core.common.test.testDispatcherModule
-import com.kelsos.mbrc.core.common.utilities.coroutines.AppCoroutineDispatchers
 import com.kelsos.mbrc.core.networking.Connection
 import com.kelsos.mbrc.core.networking.ConnectionConfig
 import com.kelsos.mbrc.core.networking.SocketNotConnectedException
@@ -31,14 +29,13 @@ class ConnectionTest : KoinTest {
   }
 
   private val moshi: Moshi by inject()
-  private val dispatchers by inject<AppCoroutineDispatchers>()
 
   private lateinit var server: ServerSocket
   private lateinit var executor: ExecutorService
 
   @Before
   fun setUp() {
-    startKoin { modules(listOf(testModule, testDispatcherModule)) }
+    startKoin { modules(testModule) }
     executor = Executors.newCachedThreadPool()
   }
 
@@ -60,7 +57,7 @@ class ConnectionTest : KoinTest {
   private fun createConnection(
     socket: Socket,
     config: ConnectionConfig = ConnectionConfig()
-  ): Connection = Connection(socket, moshi, dispatchers, config)
+  ): Connection = Connection(socket, moshi, config)
 
   @Test
   fun connectionShouldDetectHealthySocketState() {

@@ -41,7 +41,7 @@ class CoverCache(
     val covers = albumRepository.getCovers()
     val albumCovers = mutableListOf<AlbumCover>()
     withContext(dispatchers.io) {
-      val files = cache.listFiles()?.mapTo(HashSet()) { it.nameWithoutExtension } ?: emptySet()
+      val files = cache.listFiles().orEmpty().mapTo(HashSet()) { it.nameWithoutExtension }
 
       for (cover in covers) {
         if (cover.hash.isNullOrEmpty() || cover.key() in files) {

@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class GenreArtistsViewModel(
-  private val repository: ArtistRepository,
+  repository: ArtistRepository,
   queueHandler: QueueHandler,
   private val librarySettings: LibrarySettings,
   connectionStateFlow: ConnectionStateFlow

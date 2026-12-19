@@ -7,6 +7,7 @@ import com.kelsos.mbrc.core.common.utilities.coroutines.AppCoroutineDispatchers
 import com.mikepenz.aboutlibraries.Libs
 import com.mikepenz.aboutlibraries.entity.Library
 import com.mikepenz.aboutlibraries.util.withContext
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -82,6 +83,7 @@ class LicensesViewModel(
   /**
    * Loads library data asynchronously.
    */
+  @Suppress("TooGenericExceptionCaught") // AboutLibraries handles both resources and parsing.
   private fun loadLibraries() {
     viewModelScope.launch {
       loadingState.value = LicensesUiState.Loading
@@ -95,6 +97,8 @@ class LicensesViewModel(
         }
         allLibraries.value = libraries
         loadingState.value = LicensesUiState.Success(libraries)
+      } catch (e: CancellationException) {
+        throw e
       } catch (e: Exception) {
         loadingState.value = LicensesUiState.Error(
           e.message ?: "Failed to load libraries"

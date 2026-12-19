@@ -83,8 +83,8 @@ add or update a language.
 ### Prerequisites
 
 - Android Studio (latest stable version)
-- JDK 17 or higher
-- Android SDK with API 36
+- Use the JDK in [.java-version](.java-version) for both Android Studio’s Gradle JDK and `JAVA_HOME` to match CI.
+- Install the Android SDK platform specified by `mbrc.sdk.compile` in [gradle.properties](gradle.properties).
 
 ### Building the Project
 

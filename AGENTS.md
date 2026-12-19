@@ -24,7 +24,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for module boundaries and [CONTRIBUTING.m
 
 ## Build and verification
 
-Run the Gradle wrapper from the repository root. CI uses JDK 21. Check `mbrc.sdk.compile` in [gradle.properties](gradle.properties) for the Android SDK platform.
+Run the Gradle wrapper from the repository root. Use the JDK version in [.java-version](.java-version) to match CI. Check `mbrc.sdk.compile` in [gradle.properties](gradle.properties) for the Android SDK platform.
 
 Use `githubDebug` for local development. The Play flavor includes Firebase and Crashlytics. Local app builds check for `app/google-services.json`. If it is missing, [the CI fixture](config/dummy-google-services.json) covers the GitHub debug and release package names. Preserve any existing local configuration.
 

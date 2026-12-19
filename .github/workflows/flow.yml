@@ -43,7 +43,7 @@ jobs:
       - name: Set up JDK
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          java-version: '21'
+          java-version-file: .java-version
           distribution: 'temurin'
 
       - name: Setup Gradle
@@ -82,7 +82,7 @@ jobs:
       - name: Set up JDK
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          java-version: '21'
+          java-version-file: .java-version
           distribution: 'temurin'
 
       - name: Setup Gradle
@@ -144,7 +144,7 @@ jobs:
       - name: Set up JDK
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
-          java-version: '21'
+          java-version-file: .java-version
           distribution: 'temurin'
 
       - name: Setup Gradle

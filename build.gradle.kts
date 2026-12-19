@@ -32,10 +32,9 @@ plugins {
   alias(libs.plugins.android.test) apply false
   alias(libs.plugins.baselineprofile) apply false
   alias(libs.plugins.kotlinter) apply false
-  // Not applied here; on the classpath so the root can configure it for every module that does.
   alias(libs.plugins.kotlinCompose) apply false
   alias(libs.plugins.kotlinParcelize) apply false
-  alias(libs.plugins.detekt)
+  alias(libs.plugins.detekt) apply false
 }
 
 fun isNonStable(version: String): Boolean {
@@ -43,143 +42,6 @@ fun isNonStable(version: String): Boolean {
   val regex = "^[0-9,.v-]+(-r)?$".toRegex()
   val isStable = stableKeyword || regex.matches(version)
   return isStable.not()
-}
-
-
-allprojects {
-  apply {
-    plugin("io.gitlab.arturbosch.detekt")
-  }
-}
-
-subprojects {
-  // One compile SDK, Java level and Kotlin JVM target for every Android module, and one minSdk and
-  // desugaring setup for the app and libraries. :app adds its targetSdk; :baselineprofile keeps its
-  // own minSdk, since macrobenchmarks need API 28.
-  listOf("com.android.application", "com.android.library", "com.android.test").forEach { pluginId ->
-    pluginManager.withPlugin(pluginId) {
-      configure<com.android.build.api.dsl.CommonExtension> {
-        compileSdk {
-          val (major, minor) = providers.gradleProperty("mbrc.sdk.compile").get().split('.')
-          version = release(major.toInt()) { minorApiLevel = minor.toInt() }
-        }
-        compileOptions.sourceCompatibility = JavaVersion.VERSION_11
-        compileOptions.targetCompatibility = JavaVersion.VERSION_11
-      }
-    }
-  }
-  listOf("com.android.application", "com.android.library").forEach { pluginId ->
-    pluginManager.withPlugin(pluginId) {
-      configure<com.android.build.api.dsl.CommonExtension> {
-        defaultConfig.minSdk = providers.gradleProperty("mbrc.sdk.min").get().toInt()
-        compileOptions.isCoreLibraryDesugaringEnabled = true
-      }
-      dependencies {
-        add("coreLibraryDesugaring", libs.com.android.tools.desugar)
-      }
-    }
-  }
-  tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile>().configureEach {
-    compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
-  }
-
-  pluginManager.withPlugin("org.jetbrains.kotlin.plugin.compose") {
-    configure<org.jetbrains.kotlin.compose.compiler.gradle.ComposeCompilerGradlePluginExtension> {
-      stabilityConfigurationFiles.add(
-        rootProject.layout.projectDirectory.file("config/compose-stability.conf")
-      )
-    }
-  }
-
-  // With AGP 9 built-in Kotlin there is no kotlin.android plugin to hook; every Android
-  // module is a Kotlin module, so key kotlinter/kover off the Android plugins instead.
-  listOf("com.android.application", "com.android.library", "com.android.test").forEach { pluginId ->
-    pluginManager.withPlugin(pluginId) {
-      apply(plugin = "org.jmailen.kotlinter")
-      apply(plugin = "org.jetbrains.kotlinx.kover")
-    }
-  }
-
-  listOf("com.android.application", "com.android.library").forEach { pluginId ->
-    pluginManager.withPlugin(pluginId) {
-      dependencies {
-        constraints {
-          add("testImplementation", libs.androidx.test.espresso.core) {
-            because(
-              "Compose UI testing still pulls espresso-core 3.5.0, which calls " +
-                "InputManager.getInstance() and fails every Compose test on API 37",
-            )
-          }
-        }
-      }
-    }
-  }
-
-  // The root "unit" report only merges custom variants of the same name, not the debug
-  // variant AGP provides, so each library declares one. :app maps its own to githubDebug.
-  pluginManager.withPlugin("com.android.library") {
-    configure<kotlinx.kover.gradle.plugin.dsl.KoverProjectExtension> {
-      currentProject {
-        createVariant("unit") {
-          add("debug")
-        }
-      }
-    }
-  }
-
-  pluginManager.withPlugin("com.android.library") {
-    configure<com.android.build.api.dsl.LibraryExtension> {
-      lint {
-        lintConfig = rootProject.file("config/lint.xml")
-        ignoreTestSources = true
-      }
-    }
-  }
-
-  // Compose lint checks are only registered where Compose is on the classpath, so naming them in
-  // config/lint.xml would make every non-Compose module report UnknownIssueId. Promote them here
-  // instead, rather than silencing UnknownIssueId globally and losing the typo check on the ids
-  // we do configure.
-  pluginManager.withPlugin("org.jetbrains.kotlin.plugin.compose") {
-    val composeChecks = listOf(
-      // State read and remember correctness: silently stale UI or a state object that is
-      // recreated on every recomposition.
-      "StateFlowValueCalledInComposition",
-      "FlowOperatorInvokedInComposition",
-      "UnrememberedMutableState",
-      "ProduceStateDoesNotAssignValue",
-      "MutableCollectionMutableState",
-      "FrequentlyChangedStateReadInComposition",
-      "CoroutineCreationDuringComposition",
-      // LocalContext.current.resources survives a configuration change and goes stale; this is
-      // the check that should have caught the plural read fixed in 9ff372ef.
-      "LocalContextResourcesRead",
-      "AutoboxingStateCreation",
-      "UnusedBoxWithConstraintsScope",
-      "OpaqueUnitKey",
-      // API shape.
-      "ModifierParameter",
-      "ComposableNaming",
-      "RememberReturnType",
-      "ComposableLambdaParameterNaming",
-      "ComposableLambdaParameterPosition"
-    )
-    pluginManager.withPlugin("com.android.library") {
-      configure<com.android.build.api.dsl.LibraryExtension> {
-        lint.error.addAll(composeChecks)
-      }
-    }
-    pluginManager.withPlugin("com.android.application") {
-      configure<com.android.build.api.dsl.ApplicationExtension> {
-        lint.error.addAll(composeChecks)
-      }
-    }
-  }
-
-  tasks.withType<Test>().configureEach {
-    // Robolectric reaches into FileDescriptor through jdk.internal.access on JDK 17+
-    jvmArgs("--add-opens=java.base/jdk.internal.access=ALL-UNNAMED")
-  }
 }
 
 
@@ -263,7 +125,7 @@ tasks.register("staticAnalysisAll") {
 // future naming change can never drop a module from analysis unnoticed.
 gradle.projectsEvaluated {
   tasks.named("staticAnalysisAll").configure {
-    for (sub in subprojects) {
+    for (sub in subprojects.filter { it.pluginManager.hasPlugin("mbrc.android") }) {
       val detektTask = sub.tasks.findByName("detektDebug")
         ?: sub.tasks.findByName("detektGithubDebug")
         ?: sub.tasks.findByName("detekt")

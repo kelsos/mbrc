@@ -1,5 +1,6 @@
 plugins {
   alias(libs.plugins.android.test)
+  id("mbrc.android")
   alias(libs.plugins.baselineprofile)
 }
 

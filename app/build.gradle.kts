@@ -5,13 +5,13 @@ import java.util.*
 
 plugins {
   alias(libs.plugins.android.application)
+  id("mbrc.android")
   alias(libs.plugins.kotlinParcelize)
   alias(libs.plugins.kotlinCompose)
   id("com.google.devtools.ksp")
   alias(libs.plugins.protobuf)
   alias(libs.plugins.googleServices) apply false
   alias(libs.plugins.crashlytics) apply false
-  alias(libs.plugins.kotlinter)
   alias(libs.plugins.kover)
   alias(libs.plugins.detekt)
   alias(libs.plugins.aboutlibraries)

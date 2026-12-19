@@ -1,5 +1,6 @@
 plugins {
   alias(libs.plugins.android.library)
+  id("mbrc.android")
   alias(libs.plugins.kotlinCompose)
 }
 

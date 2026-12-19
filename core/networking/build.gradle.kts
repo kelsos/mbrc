@@ -8,9 +8,6 @@ android {
 
   kotlin {
     compilerOptions {
-      freeCompilerArgs.set(listOf(
-        "-Xannotation-default-target=param-property"
-      ))
       optIn.set(listOf(
         "kotlinx.coroutines.ExperimentalCoroutinesApi"
       ))

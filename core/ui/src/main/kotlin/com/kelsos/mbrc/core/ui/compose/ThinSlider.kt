@@ -10,13 +10,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -26,7 +27,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.kelsos.mbrc.core.ui.theme.RemoteTheme
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ThinSlider(
   value: Float,
@@ -45,8 +45,10 @@ fun ThinSlider(
     inactiveTrackColor = inactiveTrackColor
   )
   val height = maxOf(thumbSize, trackHeight) * 2 + 16.dp
+  val state = remember { SliderState(value) }
+  state.value = value
   Slider(
-    value = value,
+    state = state,
     onValueChange = onValueChange,
     onValueChangeFinished = onValueChangeFinished,
     modifier = modifier.height(height),
@@ -65,9 +67,7 @@ fun ThinSlider(
       }
     },
     track = { sliderState ->
-      val fraction = sliderState.valueRange.let {
-        (sliderState.value - it.start) / (it.endInclusive - it.start)
-      }
+      val fraction = sliderState.coercedValueAsFraction
       Box(
         modifier = Modifier.fillMaxWidth(),
         contentAlignment = Alignment.Center

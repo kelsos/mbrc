@@ -3,11 +3,27 @@
   "extends": [
     "config:best-practices"
   ],
-  "dependencyDashboard": {
-    "enabled": true,
-    "autoclose": false
-  },
+  "dependencyDashboard": true,
+  "dependencyDashboardAutoclose": false,
   "prCreation": "approval",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.java-version$/"],
+      "matchStrings": ["^(?<currentValue>\\d+)\\s*$"],
+      "depNameTemplate": "Temurin JDK",
+      "datasourceTemplate": "custom.java-lts",
+      "versioningTemplate": "loose"
+    }
+  ],
+  "customDatasources": {
+    "java-lts": {
+      "defaultRegistryUrlTemplate": "https://api.adoptium.net/v3/info/available_releases",
+      "transformTemplates": [
+        "{\"releases\": [available_lts_releases.{\"version\": $string($)}]}"
+      ]
+    }
+  },
   "packageRules": [
     {
       "description": "Supply-chain cooldown: only offer a version once it has been public for a week. Limited to datasources whose registries report release timestamps, since Renovate 42 holds back any update it cannot date.",

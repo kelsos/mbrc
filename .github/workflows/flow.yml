@@ -83,18 +83,21 @@ jobs:
           cache-cleanup: never
 
       # Robolectric downloads Android framework jars outside the Gradle cache.
-      - name: Read Robolectric version
+      - name: Read Robolectric cache inputs
         id: robolectric
         run: |
           version=$(python3 -c 'import tomllib; print(tomllib.load(open("gradle/libs.versions.toml", "rb"))["versions"]["robolectric"])')
+          target=$(sed -n 's/^mbrc\.sdk\.target=\([0-9]\+\)$/\1/p' gradle.properties)
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "target=${target:?Missing Android target SDK}" >> "$GITHUB_OUTPUT"
 
       - name: Restore Robolectric SDKs
         id: android-jars
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.m2/repository/org/robolectric/android-all-instrumented
-          key: robolectric-${{ steps.robolectric.outputs.version }}
+          key: robolectric-${{ steps.robolectric.outputs.version }}-sdk-${{ steps.robolectric.outputs.target }}
+          restore-keys: robolectric-${{ steps.robolectric.outputs.version }}
 
       - name: Run Tests
         run: |

@@ -123,6 +123,10 @@ The project uses ktlint for code formatting:
 ./gradlew lintKotlin
 ```
 
+### Static analysis
+
+Run `./gradlew staticAnalysisAll` to check formatting, Android lint and Detekt. Detekt resolves types for the app’s GitHub debug variant and the libraries’ debug variants. The root `:detekt` task checks unit-test sources without type resolution.
+
 ### Architecture
 
 - **MVVM** with Repository pattern
@@ -173,13 +177,13 @@ class MyViewModel : ViewModel() {
 
 ```bash
 # Run unit tests
-./gradlew test
+./gradlew testAll
 
 # Run specific test class
-./gradlew test --tests "*ViewModelTest"
+./gradlew :feature:playback:testDebugUnitTest --tests "*ViewModelTest"
 
 # Run all local checks
-./gradlew verifyLocal
+./gradlew verifyLocalAll
 
 # Generate coverage report (debug unit tests, the same scope as CI)
 ./gradlew koverHtmlReportUnit

@@ -128,13 +128,13 @@ Pass `-Pmbrc.composeReports=true` to an app build to generate Compose compiler r
 ./gradlew build
 
 # Run unit tests
-./gradlew test
+./gradlew testAll
 
 # Run static analysis (detekt + lint)
-./gradlew staticAnalysis
+./gradlew staticAnalysisAll
 
 # Run all local checks (format, lint, detekt, unit tests, screenshot tests)
-./gradlew verifyLocal
+./gradlew verifyLocalAll
 
 # Run all checks including instrumentation tests
 ./gradlew verifyAll

@@ -14,17 +14,6 @@ concurrency:
   group: build-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
-env:
-  # JVM settings optimized for CI builds
-  # - 6GB heap for multi-module Android projects
-  # - ParallelGC is faster than G1GC for Android builds (9-20% improvement)
-  # - MaxMetaspaceSize prevents unbounded metaspace growth
-  GRADLE_OPTS: >-
-    -Dorg.gradle.jvmargs=-Xmx6g\ -XX:+UseParallelGC\ -XX:MaxMetaspaceSize=1g\ -XX:+HeapDumpOnOutOfMemoryError\ -Dfile.encoding=UTF-8
-    -Dorg.gradle.parallel=true
-    -Dorg.gradle.caching=true
-    -Dorg.gradle.configuration-cache=true
-
 permissions: {}
 
 jobs:
@@ -52,7 +41,7 @@ jobs:
           cache-read-only: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/development' }}
 
       - name: Static analysis
-        run: ./gradlew staticAnalysisAll collectSarifReports --continue --no-daemon
+        run: ./gradlew :staticAnalysisAll :collectSarifReports --continue --no-daemon
 
       - name: Upload Detekt SARIF
         uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
@@ -108,7 +97,7 @@ jobs:
           key: robolectric-${{ steps.robolectric.outputs.version }}
 
       - name: Run Tests
-        run: ./gradlew koverXmlReportUnit --continue --no-daemon
+        run: ./gradlew :koverXmlReportUnit --continue --no-daemon
 
       - name: Save Robolectric SDKs
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.android-jars.outputs.cache-hit != 'true'
@@ -154,7 +143,7 @@ jobs:
           cache-cleanup: never
 
       - name: Validate Screenshots
-        run: ./gradlew testGithubDebugScreenshotTestDefaultTestSuite --no-daemon
+        run: ./gradlew :app:testGithubDebugScreenshotTestDefaultTestSuite --no-daemon
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()

@@ -37,6 +37,31 @@ class FastScrollbarTest {
   private val loadsInFlight = AtomicInteger()
 
   @Test
+  fun `releasing immediately after a grid drag reaches the final cell`() {
+    composeRule.setContent {
+      PagingGridScreen(
+        items = jumpableRows(LARGE_LIBRARY),
+        listId = "grid",
+        modifier = Modifier.testTag(LIST),
+        key = { it },
+        placeholder = { RowText(-1) }
+      ) { RowText(it) }
+    }
+    composeRule.waitUntil(timeoutMillis = 10_000) {
+      composeRule.onAllNodesWithText("row 0").fetchSemanticsNodes().isNotEmpty()
+    }
+    composeRule.onNodeWithTag(LIST).performTouchInput { swipeUp() }
+    composeRule.onNodeWithTag(FAST_SCROLLBAR_THUMB_TAG).performTouchInput {
+      down(center)
+      moveBy(Offset(0f, DRAG_STEP_PX * DRAG_STEPS))
+      up()
+    }
+    composeRule.waitUntil(timeoutMillis = 10_000) {
+      composeRule.onAllNodesWithText("row ${LARGE_LIBRARY - 1}").fetchSemanticsNodes().isNotEmpty()
+    }
+  }
+
+  @Test
   fun `a list shorter than three screens never shows the thumb`() {
     showList(totalRows = 20)
 

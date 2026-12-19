@@ -27,7 +27,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -37,19 +36,10 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.distinctUntilChanged
 
-/** Test tag on the draggable thumb of a [FastScrollbar]. */
 const val FAST_SCROLLBAR_THUMB_TAG = "fast_scrollbar_thumb"
 
-/**
- * Whether the user is dragging a [FastScrollbar] thumb.
- *
- * Paged rows read this to pick `LazyPagingItems.peek` over `get` for the length of a drag: `get`
- * hints Paging to load around the row, so every row the drag sweeps past would query the database.
- * `peek` reads what is already loaded and leaves the rest as placeholders until the thumb is
- * released, when the rows on screen switch back to `get` and Paging loads once where they landed.
- */
+/** While dragging, paged items must use peek to avoid loading intermediate pages. */
 @Stable
 class FastScrollbarState {
   var isDragging: Boolean by mutableStateOf(false)
@@ -59,12 +49,6 @@ class FastScrollbarState {
 @Composable
 fun rememberFastScrollbarState(): FastScrollbarState = remember { FastScrollbarState() }
 
-/**
- * A draggable thumb along the end edge of a [LazyListState] list, for [itemCount] rows.
- *
- * Shown only on lists longer than [MIN_SCREENS_FOR_THUMB] screens, and only while the list moves
- * plus [HIDE_DELAY_MS] after.
- */
 @Composable
 fun FastScrollbar(
   listState: LazyListState,
@@ -76,10 +60,6 @@ fun FastScrollbar(
   FastScrollbar(target, itemCount, state, modifier)
 }
 
-/**
- * A draggable thumb along the end edge of a [LazyGridState] grid, for [itemCount] cells. The thumb
- * maps to grid rows, so a drag lands on the first cell of a row.
- */
 @Composable
 fun FastScrollbar(
   gridState: LazyGridState,
@@ -91,21 +71,6 @@ fun FastScrollbar(
   FastScrollbar(target, itemCount, state, modifier)
 }
 
-/**
- * The thumb itself, over any [ScrollTarget].
- *
- * Only the thumb takes touches, never the strip it travels along, so taps on a row's trailing
- * overflow button reach the row. The thumb also opts out of the system back gesture, which would
- * otherwise claim a drag that starts at the screen's end edge.
- *
- * While dragging, the thumb follows the finger rather than the list, and the list is moved to the
- * matching row at most once per frame and only when that row changes. The row under the thumb
- * when it is grabbed is not scrolled to, so touching the thumb never snaps a half-scrolled row
- * flush. A drag that ends any way at
- * all, including the thumb leaving composition mid-gesture, clears [FastScrollbarState.isDragging]:
- * left set, the rows would never load again. Scroll position is read during layout only, so a
- * scrolling list does not recompose the thumb every frame.
- */
 @Composable
 private fun FastScrollbar(
   target: ScrollTarget,
@@ -115,7 +80,6 @@ private fun FastScrollbar(
 ) {
   val currentItemCount by rememberUpdatedState(itemCount)
   var dragProgress by remember { mutableFloatStateOf(0f) }
-  var grabbedRow by remember { mutableStateOf<Int?>(null) }
   var visible by remember { mutableStateOf(false) }
   val isLong by remember(target) {
     derivedStateOf {
@@ -132,19 +96,6 @@ private fun FastScrollbar(
       delay(HIDE_DELAY_MS)
       visible = false
     }
-  }
-
-  LaunchedEffect(target, state) {
-    snapshotFlow {
-      if (state.isDragging) target.rowAt(dragProgress, currentItemCount) else null
-    }
-      .distinctUntilChanged()
-      .collect { row ->
-        if (row != null && row != grabbedRow) {
-          grabbedRow = null
-          target.scrollToRow(row)
-        }
-      }
   }
 
   BoxWithConstraints(
@@ -177,11 +128,12 @@ private fun FastScrollbar(
           .testTag(FAST_SCROLLBAR_THUMB_TAG)
           .systemGestureExclusion()
           .pointerInput(target, state) {
+            var requestedRow: Int? = null
             try {
               detectVerticalDragGestures(
                 onDragStart = {
                   dragProgress = target.progress(currentItemCount)
-                  grabbedRow = target.rowAt(dragProgress, currentItemCount)
+                  requestedRow = target.rowAt(dragProgress, currentItemCount)
                   state.isDragging = true
                 },
                 onDragEnd = { state.isDragging = false },
@@ -190,6 +142,11 @@ private fun FastScrollbar(
                   change.consume()
                   if (travelPx > 0f) {
                     dragProgress = (dragProgress + dragAmount / travelPx).coerceIn(0f, 1f)
+                    val row = target.rowAt(dragProgress, currentItemCount)
+                    if (row != requestedRow) {
+                      requestedRow = row
+                      target.requestRow(row)
+                    }
                   }
                 }
               )
@@ -211,10 +168,6 @@ private fun FastScrollbar(
   }
 }
 
-/**
- * What a [FastScrollbar] needs from a lazy layout, in rows: a list row is one item, a grid row is
- * one line of cells.
- */
 private interface ScrollTarget {
   val isScrollInProgress: Boolean
 
@@ -222,19 +175,18 @@ private interface ScrollTarget {
 
   fun visibleRows(itemCount: Int): Int
 
-  /** The first visible row plus how far it has scrolled out of view, as a fraction of its size. */
   fun firstVisibleRow(): Float
 
-  suspend fun scrollToRow(row: Int)
+  fun requestRow(row: Int)
 
-  /** Where the list sits between its first and last scroll positions, from 0 to 1. */
   fun progress(itemCount: Int): Float {
     val scrollableRows = totalRows(itemCount) - visibleRows(itemCount)
     return if (scrollableRows <= 0) 0f else (firstVisibleRow() / scrollableRows).coerceIn(0f, 1f)
   }
 
-  /** The first row to show for a thumb at [progress], the inverse of [progress]. */
   fun rowAt(progress: Float, itemCount: Int): Int {
+    // A partially visible final row still counts as visible. Let layout clamp the end position.
+    if (progress >= 1f) return (totalRows(itemCount) - 1).coerceAtLeast(0)
     val scrollableRows = (totalRows(itemCount) - visibleRows(itemCount)).coerceAtLeast(0)
     return (progress * scrollableRows).roundToInt()
   }
@@ -253,7 +205,7 @@ private class ListScrollTarget(private val state: LazyListState) : ScrollTarget 
     return first.index + scrolledOut.coerceIn(0f, 1f)
   }
 
-  override suspend fun scrollToRow(row: Int) = state.scrollToItem(row)
+  override fun requestRow(row: Int) = state.requestScrollToItem(row)
 }
 
 private class GridScrollTarget(private val state: LazyGridState) : ScrollTarget {
@@ -276,10 +228,9 @@ private class GridScrollTarget(private val state: LazyGridState) : ScrollTarget 
     return first.row + scrolledOut.coerceIn(0f, 1f)
   }
 
-  override suspend fun scrollToRow(row: Int) = state.scrollToItem(row * columns)
+  override fun requestRow(row: Int) = state.requestScrollToItem(row * columns)
 }
 
-/** Screens of rows a list must hold before it gets a thumb; shorter lists scroll fine by hand. */
 private const val MIN_SCREENS_FOR_THUMB = 3
 
 private const val HIDE_DELAY_MS = 1_500L

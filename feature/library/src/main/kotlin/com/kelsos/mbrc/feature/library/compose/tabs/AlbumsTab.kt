@@ -16,6 +16,7 @@ import com.kelsos.mbrc.core.common.settings.SortOrder
 import com.kelsos.mbrc.core.common.settings.SortPreference
 import com.kelsos.mbrc.core.data.library.album.Album
 import com.kelsos.mbrc.core.queue.Queue
+import com.kelsos.mbrc.core.ui.compose.ListRowPlaceholder
 import com.kelsos.mbrc.feature.library.R
 import com.kelsos.mbrc.feature.library.albums.AlbumUiMessage
 import com.kelsos.mbrc.feature.library.albums.BrowseAlbumViewModel
@@ -73,6 +74,7 @@ fun AlbumsTab(
     listId = "library-albums",
     modifier = modifier,
     isGridMode = isGridMode,
+    listPlaceholder = { ListRowPlaceholder(lines = 2) },
     gridItemContent = { album ->
       AlbumGridItem(
         album = album,

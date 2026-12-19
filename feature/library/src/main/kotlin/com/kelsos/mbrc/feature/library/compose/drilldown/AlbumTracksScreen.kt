@@ -36,6 +36,7 @@ import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.kelsos.mbrc.core.queue.Queue
 import com.kelsos.mbrc.core.ui.compose.EmptyScreen
+import com.kelsos.mbrc.core.ui.compose.ListRowPlaceholder
 import com.kelsos.mbrc.core.ui.compose.LoadingScreen
 import com.kelsos.mbrc.core.ui.compose.NavigationIconType
 import com.kelsos.mbrc.core.ui.compose.QueueResultEffect
@@ -122,7 +123,7 @@ fun AlbumTracksScreen(
                   showCover = false,
                   showAlbum = false
                 )
-              }
+              } ?: ListRowPlaceholder(lines = 2)
             }
           }
         }

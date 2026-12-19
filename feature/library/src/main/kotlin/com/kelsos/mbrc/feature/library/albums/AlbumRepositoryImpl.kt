@@ -6,6 +6,7 @@ import com.kelsos.mbrc.core.common.settings.AlbumSortField
 import com.kelsos.mbrc.core.common.settings.SortOrder
 import com.kelsos.mbrc.core.common.utilities.coroutines.AppCoroutineDispatchers
 import com.kelsos.mbrc.core.common.utilities.epoch
+import com.kelsos.mbrc.core.data.PagedLoading
 import com.kelsos.mbrc.core.data.library.album.Album
 import com.kelsos.mbrc.core.data.library.album.AlbumCover
 import com.kelsos.mbrc.core.data.library.album.AlbumDao
@@ -36,7 +37,7 @@ class AlbumRepositoryImpl(
         SortOrder.DESC -> dao.getAlbumsByArtistByNameDesc(artist)
       }
     }
-  }, key = { it.id }) {
+  }, key = { it.id }, loading = PagedLoading.JUMPABLE) {
     it.toAlbum()
   }
 
@@ -56,12 +57,12 @@ class AlbumRepositoryImpl(
         SortOrder.DESC -> dao.getAlbumsByGenreByArtistDesc(genreId)
       }
     }
-  }, key = { it.id }) {
+  }, key = { it.id }, loading = PagedLoading.JUMPABLE) {
     it.toAlbum()
   }
 
   override fun getAll(): Flow<PagingData<Album>> =
-    paged({ dao.getAll() }, key = { it.id }) { it.toAlbum() }
+    paged({ dao.getAll() }, key = { it.id }, loading = PagedLoading.JUMPABLE) { it.toAlbum() }
 
   override fun getAll(field: AlbumSortField, order: SortOrder): Flow<PagingData<Album>> = paged({
     when (field) {
@@ -75,7 +76,7 @@ class AlbumRepositoryImpl(
         SortOrder.DESC -> dao.getAllByArtistDesc()
       }
     }
-  }, key = { it.id }) { it.toAlbum() }
+  }, key = { it.id }, loading = PagedLoading.JUMPABLE) { it.toAlbum() }
 
   override suspend fun getRemote(progress: Progress?) {
     withContext(dispatchers.network) {
@@ -136,7 +137,7 @@ class AlbumRepositoryImpl(
         SortOrder.DESC -> dao.searchByArtistDesc(term)
       }
     }
-  }, key = { it.id }) { it.toAlbum() }
+  }, key = { it.id }, loading = PagedLoading.JUMPABLE) { it.toAlbum() }
 
   override suspend fun updateCovers(updated: List<AlbumCover>) {
     dao.updateCovers(updated)

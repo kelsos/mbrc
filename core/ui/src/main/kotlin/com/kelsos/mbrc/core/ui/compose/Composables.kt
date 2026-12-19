@@ -1,6 +1,7 @@
 package com.kelsos.mbrc.core.ui.compose
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -9,8 +10,10 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -18,7 +21,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -311,6 +317,7 @@ fun <T : Any> SwipeRefreshScreen(
   emptyMessage: String = stringResource(R.string.no_data),
   emptyIcon: ImageVector? = null,
   key: ((T) -> Any)? = null,
+  placeholder: @Composable () -> Unit = { ListRowPlaceholder() },
   itemContent: @Composable (T) -> Unit
 ) {
   PagedScreen(
@@ -321,7 +328,7 @@ fun <T : Any> SwipeRefreshScreen(
     onRefresh = onRefresh,
     modifier = modifier
   ) { contentModifier ->
-    PagedColumn(items, listId, key, contentModifier, itemContent)
+    PagedColumn(items, listId, key, placeholder, contentModifier, itemContent)
   }
 }
 
@@ -337,6 +344,7 @@ fun <T : Any> PagingListScreen(
   emptyMessage: String = stringResource(R.string.no_data),
   emptyIcon: ImageVector? = null,
   key: ((T) -> Any)? = null,
+  placeholder: @Composable () -> Unit = { ListRowPlaceholder() },
   itemContent: @Composable (T) -> Unit
 ) {
   PagedScreen(
@@ -347,7 +355,7 @@ fun <T : Any> PagingListScreen(
     onRefresh = null,
     modifier = modifier
   ) { contentModifier ->
-    PagedColumn(items, listId, key, contentModifier, itemContent)
+    PagedColumn(items, listId, key, placeholder, contentModifier, itemContent)
   }
 }
 
@@ -361,6 +369,7 @@ fun <T : Any> SwipeRefreshGridScreen(
   emptyMessage: String = stringResource(R.string.no_data),
   emptyIcon: ImageVector? = null,
   key: ((T) -> Any)? = null,
+  placeholder: @Composable () -> Unit = { GridCellPlaceholder() },
   itemContent: @Composable (T) -> Unit
 ) {
   PagedScreen(
@@ -371,7 +380,7 @@ fun <T : Any> SwipeRefreshGridScreen(
     onRefresh = onRefresh,
     modifier = modifier
   ) { contentModifier ->
-    PagedGrid(items, listId, key, contentModifier, itemContent)
+    PagedGrid(items, listId, key, placeholder, contentModifier, itemContent)
   }
 }
 
@@ -383,6 +392,7 @@ fun <T : Any> PagingGridScreen(
   emptyMessage: String = stringResource(R.string.no_data),
   emptyIcon: ImageVector? = null,
   key: ((T) -> Any)? = null,
+  placeholder: @Composable () -> Unit = { GridCellPlaceholder() },
   itemContent: @Composable (T) -> Unit
 ) {
   PagedScreen(
@@ -393,7 +403,7 @@ fun <T : Any> PagingGridScreen(
     onRefresh = null,
     modifier = modifier
   ) { contentModifier ->
-    PagedGrid(items, listId, key, contentModifier, itemContent)
+    PagedGrid(items, listId, key, placeholder, contentModifier, itemContent)
   }
 }
 
@@ -487,71 +497,167 @@ private fun PagedPlaceholder(
   }
 }
 
+/**
+ * The rows of a paged list with a [FastScrollbar] along its end edge.
+ *
+ * A slot whose row has not loaded draws [placeholder], which must be about as tall as a real row:
+ * the list composes slots until the screen is full, so a zero-height slot would compose every
+ * placeholder in the list.
+ */
 @Composable
 private fun <T : Any> PagedColumn(
   items: LazyPagingItems<T>,
   listId: String,
   key: ((T) -> Any)?,
+  placeholder: @Composable () -> Unit,
   modifier: Modifier = Modifier,
   itemContent: @Composable (T) -> Unit
 ) {
   val itemKey = rememberPagedItemKey(listId, items, key)
-  LazyColumn(
-    modifier = modifier.fillMaxSize()
-  ) {
-    items(
-      count = items.itemCount,
-      key = itemKey,
-      contentType = { "list_item" }
-    ) { index ->
-      items[index]?.let { item ->
-        itemContent(item)
+  val listState = rememberLazyListState()
+  val scrollbarState = rememberFastScrollbarState()
+  Box(modifier = modifier.fillMaxSize()) {
+    LazyColumn(
+      state = listState,
+      modifier = Modifier.fillMaxSize()
+    ) {
+      items(
+        count = items.itemCount,
+        key = itemKey,
+        contentType = { index -> pagedContentType(items, index, "list_item") }
+      ) { index ->
+        pagedItem(items, index, scrollbarState)?.let { item -> itemContent(item) }
+          ?: UnloadedSlot(items, placeholder)
       }
-    }
 
-    val append = items.loadState.append
-    if (append !is LoadState.NotLoading) {
-      item(contentType = "footer") {
-        PagingAppendFooter(append = append, onRetry = items::retry)
+      val append = items.loadState.append
+      if (append !is LoadState.NotLoading) {
+        item(contentType = "footer") {
+          PagingAppendFooter(append = append, onRetry = items::retry)
+        }
       }
     }
+    FastScrollbar(
+      listState = listState,
+      itemCount = items.itemCount,
+      state = scrollbarState,
+      modifier = Modifier.align(Alignment.TopEnd)
+    )
   }
 }
 
+/** The grid counterpart of [PagedColumn], with the same [placeholder] contract. */
 @Composable
 private fun <T : Any> PagedGrid(
   items: LazyPagingItems<T>,
   listId: String,
   key: ((T) -> Any)?,
+  placeholder: @Composable () -> Unit,
   modifier: Modifier = Modifier,
   itemContent: @Composable (T) -> Unit
 ) {
   val itemKey = rememberPagedItemKey(listId, items, key)
-  LazyVerticalGrid(
-    columns = GridCells.Adaptive(minSize = albumGridMinCellSize()),
-    modifier = modifier.fillMaxSize(),
-    contentPadding = PaddingValues(8.dp),
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-    verticalArrangement = Arrangement.spacedBy(8.dp)
-  ) {
-    items(
-      count = items.itemCount,
-      key = itemKey,
-      contentType = { "grid_item" }
-    ) { index ->
-      items[index]?.let { item ->
-        itemContent(item)
+  val gridState = rememberLazyGridState()
+  val scrollbarState = rememberFastScrollbarState()
+  Box(modifier = modifier.fillMaxSize()) {
+    LazyVerticalGrid(
+      columns = GridCells.Adaptive(minSize = albumGridMinCellSize()),
+      state = gridState,
+      modifier = Modifier.fillMaxSize(),
+      contentPadding = PaddingValues(8.dp),
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+      items(
+        count = items.itemCount,
+        key = itemKey,
+        contentType = { index -> pagedContentType(items, index, "grid_item") }
+      ) { index ->
+        pagedItem(items, index, scrollbarState)?.let { item -> itemContent(item) }
+          ?: UnloadedSlot(items, placeholder)
+      }
+
+      val append = items.loadState.append
+      if (append !is LoadState.NotLoading) {
+        item(span = { GridItemSpan(maxLineSpan) }, contentType = "footer") {
+          PagingAppendFooter(append = append, onRetry = items::retry)
+        }
       }
     }
+    FastScrollbar(
+      gridState = gridState,
+      itemCount = items.itemCount,
+      state = scrollbarState,
+      modifier = Modifier.align(Alignment.TopEnd)
+    )
+  }
+}
 
-    val append = items.loadState.append
-    if (append !is LoadState.NotLoading) {
-      item(span = { GridItemSpan(maxLineSpan) }, contentType = "footer") {
-        PagingAppendFooter(append = append, onRetry = items::retry)
+/**
+ * A slot whose row has not loaded: [placeholder], with a retry over it once a page load has
+ * failed. In a list with placeholders the append footer sits after the full count, thousands of
+ * rows away from the slots that failed, and a prepend after a jump has no footer at all.
+ */
+@Composable
+private fun <T : Any> UnloadedSlot(items: LazyPagingItems<T>, placeholder: @Composable () -> Unit) {
+  Box(contentAlignment = Alignment.Center) {
+    placeholder()
+    if (items.loadState.append is LoadState.Error || items.loadState.prepend is LoadState.Error) {
+      TextButton(onClick = items::retry) {
+        Text(stringResource(R.string.action_retry))
       }
     }
   }
 }
+
+/**
+ * The row at [index], read with `peek` while [scrollbarState] is dragging so the drag never asks
+ * Paging for a load. See [FastScrollbarState].
+ */
+private fun <T : Any> pagedItem(
+  items: LazyPagingItems<T>,
+  index: Int,
+  scrollbarState: FastScrollbarState
+): T? = if (scrollbarState.isDragging) items.peek(index) else items[index]
+
+private fun <T : Any> pagedContentType(items: LazyPagingItems<T>, index: Int, loaded: String) =
+  if (items.peek(index) == null) PLACEHOLDER_CONTENT_TYPE else loaded
+
+private const val PLACEHOLDER_CONTENT_TYPE = "placeholder"
+
+/**
+ * An unloaded slot in a paged list, as tall as a Material list item of [lines] lines (one or two)
+ * so the list keeps its length and the thumb its position while rows load.
+ */
+@Composable
+fun ListRowPlaceholder(modifier: Modifier = Modifier, lines: Int = 1) {
+  Box(
+    modifier = modifier
+      .fillMaxWidth()
+      .height(if (lines > 1) TWO_LINE_ROW_HEIGHT else ONE_LINE_ROW_HEIGHT)
+  )
+}
+
+/** An unloaded cell in a paged album grid: a square cover above two lines of small text. */
+@Composable
+fun GridCellPlaceholder(modifier: Modifier = Modifier) {
+  Column(modifier = modifier.fillMaxWidth()) {
+    Box(
+      modifier = Modifier
+        .fillMaxWidth()
+        .aspectRatio(1f)
+        .background(
+          color = MaterialTheme.colorScheme.surfaceVariant,
+          shape = RoundedCornerShape(4.dp)
+        )
+    )
+    Spacer(modifier = Modifier.height(GRID_CELL_CAPTION_HEIGHT))
+  }
+}
+
+private val ONE_LINE_ROW_HEIGHT = 56.dp
+private val TWO_LINE_ROW_HEIGHT = 72.dp
+private val GRID_CELL_CAPTION_HEIGHT = 44.dp
 
 @Composable
 private fun <T : Any> rememberPagedItemKey(

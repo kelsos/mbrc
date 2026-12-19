@@ -6,6 +6,7 @@ import com.kelsos.mbrc.core.common.settings.SortOrder
 import com.kelsos.mbrc.core.common.settings.TrackSortField
 import com.kelsos.mbrc.core.common.utilities.coroutines.AppCoroutineDispatchers
 import com.kelsos.mbrc.core.common.utilities.epoch
+import com.kelsos.mbrc.core.data.PagedLoading
 import com.kelsos.mbrc.core.data.library.track.PagingTrackQuery
 import com.kelsos.mbrc.core.data.library.track.Track
 import com.kelsos.mbrc.core.data.library.track.TrackDao
@@ -25,18 +26,19 @@ class TrackRepositoryImpl(
   override suspend fun count(): Long = withContext(dispatchers.database) { dao.count() }
 
   override fun getAll(): Flow<PagingData<Track>> =
-    paged({ dao.getAll() }, key = { it.id }) { it.toTrack() }
+    paged({ dao.getAll() }, key = { it.id }, loading = PagedLoading.JUMPABLE) { it.toTrack() }
 
   override fun getTracks(query: PagingTrackQuery): Flow<PagingData<Track>> = when (query) {
     is PagingTrackQuery.Album ->
       paged({
         dao.getAlbumTracks(query.album, query.artist)
-      }, key = { it.id }) { it.toTrack() }
+      }, key = { it.id }, loading = PagedLoading.JUMPABLE) { it.toTrack() }
 
     is PagingTrackQuery.NonAlbum ->
       paged(
         { dao.getNonAlbumTracks(query.artist) },
-        key = { it.id }
+        key = { it.id },
+        loading = PagedLoading.JUMPABLE
       ) { it.toTrack() }
   }
 
@@ -78,7 +80,7 @@ class TrackRepositoryImpl(
 
   override fun search(term: String): Flow<PagingData<Track>> = paged({
     dao.search(term)
-  }, key = { it.id }) { it.toTrack() }
+  }, key = { it.id }, loading = PagedLoading.JUMPABLE) { it.toTrack() }
 
   override fun getAll(field: TrackSortField, order: SortOrder): Flow<PagingData<Track>> = paged({
     when (field) {
@@ -102,7 +104,7 @@ class TrackRepositoryImpl(
         SortOrder.DESC -> dao.getAllByAlbumArtistDesc()
       }
     }
-  }, key = { it.id }) { it.toTrack() }
+  }, key = { it.id }, loading = PagedLoading.JUMPABLE) { it.toTrack() }
 
   override fun search(
     term: String,
@@ -130,7 +132,7 @@ class TrackRepositoryImpl(
         SortOrder.DESC -> dao.searchByAlbumArtistDesc(term)
       }
     }
-  }, key = { it.id }) { it.toTrack() }
+  }, key = { it.id }, loading = PagedLoading.JUMPABLE) { it.toTrack() }
 
   override fun getTrackPaths(query: TrackQuery): List<String> = when (query) {
     is TrackQuery.All -> dao.getAllTrackPaths()

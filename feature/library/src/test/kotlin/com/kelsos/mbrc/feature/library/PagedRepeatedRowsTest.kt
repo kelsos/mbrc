@@ -6,6 +6,7 @@ import androidx.paging.testing.asSnapshot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertWithMessage
 import com.kelsos.mbrc.core.data.PAGED_INITIAL_LOAD_SIZE
+import com.kelsos.mbrc.core.data.PagedLoading
 import com.kelsos.mbrc.core.data.paged
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
@@ -15,19 +16,24 @@ import org.junit.runner.RunWith
 class PagedRepeatedRowsTest {
   @Test
   fun `a row repeated across pages is dropped with placeholders off`() = runTest {
-    assertRepeatDropped(enablePlaceholders = false)
+    assertRepeatDropped(PagedLoading.LOADED_ONLY)
   }
 
   @Test
   fun `a row repeated across pages is dropped with placeholders on`() = runTest {
-    assertRepeatDropped(enablePlaceholders = true)
+    assertRepeatDropped(PagedLoading.PLACEHOLDERS)
   }
 
-  private suspend fun assertRepeatDropped(enablePlaceholders: Boolean) {
+  @Test
+  fun `a row repeated across pages is dropped in a jumpable list`() = runTest {
+    assertRepeatDropped(PagedLoading.JUMPABLE)
+  }
+
+  private suspend fun assertRepeatDropped(loading: PagedLoading) {
     val rows = paged(
       pagingSourceFactory = { ShiftedSecondPageSource() },
       key = { it },
-      enablePlaceholders = enablePlaceholders
+      loading = loading
     ) { it }.asSnapshot { scrollTo(index = SCROLL_INTO_SECOND_PAGE) }
 
     assertWithMessage("each row once, in order, across the shifted page boundary")
@@ -38,6 +44,8 @@ class PagedRepeatedRowsTest {
 
   /** Serves a second page starting one row early, as a read at a shifted offset would. */
   private class ShiftedSecondPageSource : PagingSource<Int, Long>() {
+    override val jumpingSupported: Boolean = true
+
     override fun getRefreshKey(state: PagingState<Int, Long>): Int? = null
 
     override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Long> = when (params) {

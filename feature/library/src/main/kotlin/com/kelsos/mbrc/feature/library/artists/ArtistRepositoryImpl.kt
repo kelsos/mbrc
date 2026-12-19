@@ -5,6 +5,7 @@ import com.kelsos.mbrc.core.common.data.Progress
 import com.kelsos.mbrc.core.common.settings.SortOrder
 import com.kelsos.mbrc.core.common.utilities.coroutines.AppCoroutineDispatchers
 import com.kelsos.mbrc.core.common.utilities.epoch
+import com.kelsos.mbrc.core.data.PagedLoading
 import com.kelsos.mbrc.core.data.library.artist.Artist
 import com.kelsos.mbrc.core.data.library.artist.ArtistDao
 import com.kelsos.mbrc.core.data.library.artist.ArtistRepository
@@ -29,7 +30,7 @@ class ArtistRepositoryImpl(
         SortOrder.ASC -> dao.getArtistByGenreAsc(genreId)
         SortOrder.DESC -> dao.getArtistByGenreDesc(genreId)
       }
-    }, key = { it.id }) {
+    }, key = { it.id }, loading = PagedLoading.JUMPABLE) {
       it.toArtist()
     }
 
@@ -40,7 +41,7 @@ class ArtistRepositoryImpl(
       SortOrder.ASC -> dao.getAllAsc()
       SortOrder.DESC -> dao.getAllDesc()
     }
-  }, key = { it.id }) { it.toArtist() }
+  }, key = { it.id }, loading = PagedLoading.JUMPABLE) { it.toArtist() }
 
   override suspend fun getRemote(progress: Progress?) {
     withContext(dispatchers.network) {
@@ -70,14 +71,14 @@ class ArtistRepositoryImpl(
       SortOrder.ASC -> dao.searchAsc(term)
       SortOrder.DESC -> dao.searchDesc(term)
     }
-  }, key = { it.id }) { it.toArtist() }
+  }, key = { it.id }, loading = PagedLoading.JUMPABLE) { it.toArtist() }
 
   override fun getAlbumArtistsOnly(sortOrder: SortOrder): Flow<PagingData<Artist>> = paged({
     when (sortOrder) {
       SortOrder.ASC -> dao.getAlbumArtistsAsc()
       SortOrder.DESC -> dao.getAlbumArtistsDesc()
     }
-  }, key = { it.id }) { it.toArtist() }
+  }, key = { it.id }, loading = PagedLoading.JUMPABLE) { it.toArtist() }
 
   override suspend fun getById(id: Long): Artist? {
     return withContext(dispatchers.database) {

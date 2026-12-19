@@ -189,13 +189,7 @@ subprojects {
     }
   }
 
-  // Run unit tests only on debug build type - release tests are redundant for JVM tests
   tasks.withType<Test>().configureEach {
-    onlyIf {
-      val isRelease = name.contains("Release", ignoreCase = true)
-      val isPlay = name.contains("Play", ignoreCase = true)
-      !isRelease && !isPlay
-    }
     // Robolectric reaches into FileDescriptor through jdk.internal.access on JDK 17+
     jvmArgs("--add-opens=java.base/jdk.internal.access=ALL-UNNAMED")
   }
@@ -450,7 +444,8 @@ tasks.register<CollectSarifReportsTask>("collectSarifReports") {
 
 tasks.register("testAll") {
   description = "Runs unit tests on all modules"
-  dependsOn(subprojects.flatMap { it.tasks.matching { t -> t.name == "test" } })
+  dependsOn(":app:testGithubDebugUnitTest")
+  dependsOn(subprojects.map { it.tasks.named { name -> name == "testDebugUnitTest" } })
 }
 
 tasks.register("verifyLocalAll") {
@@ -464,7 +459,8 @@ tasks.register("verifyLocalAll") {
 tasks.register("verifyAll") {
   description = "Runs all verification checks including instrumentation tests"
   dependsOn("verifyLocalAll")
-  dependsOn(subprojects.flatMap { it.tasks.matching { t -> t.name == "connectedDebugAndroidTest" } })
+  dependsOn(":app:connectedGithubDebugAndroidTest")
+  dependsOn(subprojects.map { it.tasks.named { name -> name == "connectedDebugAndroidTest" } })
 }
 
 tasks.withType<DependencyUpdatesTask> {

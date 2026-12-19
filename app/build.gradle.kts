@@ -153,10 +153,11 @@ android {
     }
   }
 
-  // Enable Compose compiler reports for debugging performance
-  composeCompiler {
-    reportsDestination = layout.buildDirectory.dir("compose_reports")
-    metricsDestination = layout.buildDirectory.dir("compose_metrics")
+  if (providers.gradleProperty("mbrc.composeReports").orNull.toBoolean()) {
+    composeCompiler {
+      reportsDestination = layout.buildDirectory.dir("compose_reports")
+      metricsDestination = layout.buildDirectory.dir("compose_metrics")
+    }
   }
 
   signingConfigs {
@@ -356,7 +357,6 @@ dependencies {
   // Drives a real predictive back gesture in PredictiveBackNavigationRaceTest.
   testImplementation(libs.androidx.navigationevent)
   testImplementation(libs.androidx.navigationevent.compose)
-  debugImplementation(libs.androidx.compose.ui.test.manifest)
 
   androidTestImplementation(libs.androidx.room.testing)
   androidTestImplementation(libs.androidx.test.runner)

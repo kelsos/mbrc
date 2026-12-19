@@ -87,7 +87,7 @@ In order to get started with the project as a developer there are a few steps yo
 
 **Android Requirements:**
 - Minimum: Android 7.0 (API 24 - Nougat)
-- Target: Android 16 (API 36)
+- Target: Android 17 (API 37)
 
 **Development Environment:**
 - Android Studio (stable version preferred) should be installed and up to date
@@ -120,6 +120,8 @@ The project has two product flavors:
 - **play** - Play Store build with Firebase/Crashlytics for crash reporting and analytics
 
 ### Common Commands
+
+Pass `-Pmbrc.composeReports=true` to an app build to generate Compose compiler reports and metrics under `app/build/`.
 
 ```bash
 # Build the project

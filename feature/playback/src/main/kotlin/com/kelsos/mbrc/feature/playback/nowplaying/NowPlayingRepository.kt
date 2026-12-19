@@ -4,6 +4,7 @@ import androidx.paging.PagingData
 import com.kelsos.mbrc.core.common.data.Progress
 import com.kelsos.mbrc.core.common.utilities.coroutines.AppCoroutineDispatchers
 import com.kelsos.mbrc.core.common.utilities.epoch
+import com.kelsos.mbrc.core.data.PagedLoading
 import com.kelsos.mbrc.core.data.Repository
 import com.kelsos.mbrc.core.data.nowplaying.NowPlaying
 import com.kelsos.mbrc.core.data.nowplaying.NowPlayingDao
@@ -72,7 +73,7 @@ class NowPlayingRepositoryImpl(
   override fun getAll(): Flow<PagingData<NowPlaying>> = paged(
     pagingSourceFactory = { dao.getAll() },
     key = { it.id },
-    enablePlaceholders = true
+    loading = PagedLoading.PLACEHOLDERS
   ) { it.toNowPlaying() }
 
   /**

@@ -26,6 +26,7 @@ import com.kelsos.mbrc.core.common.settings.SortOrder
 import com.kelsos.mbrc.core.data.library.album.Album
 import com.kelsos.mbrc.core.queue.Queue
 import com.kelsos.mbrc.core.ui.compose.ActionItem
+import com.kelsos.mbrc.core.ui.compose.ListRowPlaceholder
 import com.kelsos.mbrc.core.ui.compose.NavigationIconType
 import com.kelsos.mbrc.core.ui.compose.PagingGridScreen
 import com.kelsos.mbrc.core.ui.compose.PagingListScreen
@@ -129,7 +130,8 @@ internal fun <K : Any> AlbumDrilldownScreen(
           modifier = Modifier.weight(1f),
           emptyMessage = stringResource(R.string.albums_list_empty),
           emptyIcon = Icons.Default.Album,
-          key = { it.id }
+          key = { it.id },
+          placeholder = { ListRowPlaceholder(lines = 2) }
         ) { album ->
           AlbumListItem(
             album = album,

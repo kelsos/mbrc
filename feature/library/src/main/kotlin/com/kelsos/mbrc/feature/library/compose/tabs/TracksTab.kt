@@ -14,6 +14,7 @@ import com.kelsos.mbrc.core.common.settings.SortPreference
 import com.kelsos.mbrc.core.common.settings.TrackSortField
 import com.kelsos.mbrc.core.common.settings.TrackSortPreference
 import com.kelsos.mbrc.core.queue.Queue
+import com.kelsos.mbrc.core.ui.compose.ListRowPlaceholder
 import com.kelsos.mbrc.feature.library.R
 import com.kelsos.mbrc.feature.library.compose.SortBottomSheet
 import com.kelsos.mbrc.feature.library.compose.SortOption
@@ -59,7 +60,8 @@ fun TracksTab(
     ),
     itemKey = { it.id },
     listId = "library-tracks",
-    modifier = modifier
+    modifier = modifier,
+    listPlaceholder = { ListRowPlaceholder(lines = 2) }
   ) { track ->
     TrackListItem(
       track = track,

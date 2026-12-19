@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.paging.compose.LazyPagingItems
 import com.kelsos.mbrc.core.common.utilities.Outcome
+import com.kelsos.mbrc.core.ui.compose.ListRowPlaceholder
 import com.kelsos.mbrc.core.ui.compose.QueueResultEffect
 import com.kelsos.mbrc.core.ui.compose.SwipeRefreshGridScreen
 import com.kelsos.mbrc.core.ui.compose.SwipeRefreshScreen
@@ -31,6 +32,7 @@ fun <T : Any> LibraryBrowseTab(
   modifier: Modifier = Modifier,
   isGridMode: Boolean = false,
   gridItemContent: @Composable ((T) -> Unit)? = null,
+  listPlaceholder: @Composable () -> Unit = { ListRowPlaceholder() },
   itemContent: @Composable (T) -> Unit
 ) {
   QueueResultEffect(
@@ -68,6 +70,7 @@ fun <T : Any> LibraryBrowseTab(
       emptyMessage = emptyState.message,
       emptyIcon = emptyState.icon,
       key = itemKey,
+      placeholder = listPlaceholder,
       itemContent = itemContent
     )
   }

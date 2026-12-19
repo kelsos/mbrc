@@ -45,7 +45,7 @@ gradlePlugin-gms = "4.6.0"
 gradlePlugin-kotlinter = "5.7.1"
 gradlePlugin-kover = "0.9.11"
 gradlePlugin-ksp = "2.3.15"
-gradlePlugin-screenshot = "0.0.1-alpha16"
+screenshotEngine = "0.0.1-alpha16"
 gradlePlugin-protobuf = "0.10.1"
 gradlePlugin-versionCatalog = "1.1.2"
 gradlePlugin-versionsBenManes = "0.67.0"
@@ -154,7 +154,7 @@ truth = { module = "com.google.truth:truth", version.ref = "truth" }
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 androidx-benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "androidx-benchmark" }
 androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "androidx-profileinstaller" }
-screenshot-validation-api = { group = "com.android.tools.screenshot", name = "screenshot-validation-api", version.ref = "gradlePlugin-screenshot" }
+screenshot-validation-api = { group = "com.android.tools.screenshot", name = "screenshot-validation-api", version.ref = "screenshotEngine" }
 
 [bundles]
 androidx-compose = [
@@ -228,6 +228,5 @@ kotlinter = { id = "org.jmailen.kotlinter", version.ref = "gradlePlugin-kotlinte
 kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "gradlePlugin-kover" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "gradlePlugin-ksp" }
 protobuf = { id = "com.google.protobuf", version.ref = "gradlePlugin-protobuf" }
-screenshot = { id = "com.android.compose.screenshot", version.ref = "gradlePlugin-screenshot" }
 versionCatalogUpdate = { id = "nl.littlerobots.version-catalog-update", version.ref = "gradlePlugin-versionCatalog" }
 versionsBenManes = { id = "io.github.ben-manes.versions", version.ref = "gradlePlugin-versionsBenManes" }

@@ -15,7 +15,6 @@ plugins {
   alias(libs.plugins.kotlinter)
   alias(libs.plugins.kover)
   alias(libs.plugins.detekt)
-  alias(libs.plugins.screenshot)
   alias(libs.plugins.aboutlibraries)
   alias(libs.plugins.baselineprofile)
 }
@@ -97,8 +96,6 @@ android {
   namespace = "com.kelsos.mbrc"
   testNamespace = "com.kelsos.mbrc.test"
 
-  experimentalProperties["android.experimental.enableScreenshotTest"] = true
-
   buildFeatures {
     buildConfig = true
     compose = true
@@ -125,6 +122,15 @@ android {
   testOptions {
     unitTests.isReturnDefaultValues = true
     unitTests.isIncludeAndroidResources = true
+
+    screenshotTests.create("screenshotTest") {
+      engineVersion = libs.versions.screenshotEngine.get()
+      targetVariants.add("githubDebug")
+      dependencies {
+        implementation(libs.androidx.compose.ui.tooling)
+        implementation(libs.screenshot.validation.api)
+      }
+    }
   }
 
   tasks.withType<Test>().matching { it.name.endsWith("UnitTest") }.configureEach {
@@ -366,9 +372,6 @@ dependencies {
   debugImplementation(libs.androidx.fragment.testing)
   debugImplementation(libs.androidx.compose.ui.tooling)
   debugImplementation(libs.androidx.compose.ui.test.manifest)
-
-  screenshotTestImplementation(libs.screenshot.validation.api)
-  screenshotTestImplementation(libs.androidx.compose.ui.tooling)
 
   "playImplementation"(platform(libs.google.firebase.bom))
   "playImplementation"(libs.bundles.google.firebase) {

@@ -156,13 +156,13 @@ The project uses Google Compose Preview Screenshot Testing for visual regression
 
 ```bash
 # Record reference screenshots (run after UI changes)
-./gradlew updateGithubDebugScreenshotTest
+./gradlew updateGithubDebugScreenshotTestDefaultTestSuite
 
 # Validate screenshots against reference images
-./gradlew validateGithubDebugScreenshotTest
+./gradlew testGithubDebugScreenshotTestDefaultTestSuite
 ```
 
-Screenshot tests are located in `app/src/screenshotTest/kotlin/` and use `@PreviewTest` annotations on Composable preview functions. Reference images are stored in `app/src/screenshotTestGithubDebug/reference/`.
+Screenshot tests are located in `app/src/screenshotTest/kotlin/` and use `@PreviewTest` annotations on Composable preview functions. Reference images are stored in `app/src/screenshotTestDefaultGithubDebug/reference/`.
 
 ## Usage
 

@@ -37,11 +37,11 @@ Start with the affected module. Choose broader checks based on what changed.
 | Run all module unit tests | `./gradlew testAll` |
 | Check formatting, detekt and Android lint | `./gradlew staticAnalysisAll` |
 | Format Kotlin in one module | `./gradlew :app:formatKotlin` |
-| Check Compose screenshots | `./gradlew :app:validateGithubDebugScreenshotTest` |
+| Check Compose screenshots | `./gradlew :app:testGithubDebugScreenshotTestDefaultTestSuite` |
 | Run static analysis, tests and screenshots | `./gradlew verifyLocalAll` |
 | Generate debug unit test coverage | `./gradlew koverHtmlReportUnit` |
 
-Screenshot tests live in `app/src/screenshotTest/kotlin/`. For intentional UI changes, review the differences before updating references with `./gradlew :app:updateGithubDebugScreenshotTest`.
+Screenshot tests live in `app/src/screenshotTest/kotlin/`. For intentional UI changes, review the differences before updating references with `./gradlew :app:updateGithubDebugScreenshotTestDefaultTestSuite`.
 
 For R8 or resource shrinking changes, exercise a minified release build. Verify widget callbacks, which Glance constructs through reflection.
 

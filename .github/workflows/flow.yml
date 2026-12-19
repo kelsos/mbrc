@@ -154,10 +154,10 @@ jobs:
           cache-cleanup: never
 
       - name: Validate Screenshots
-        run: ./gradlew validateGithubDebugScreenshotTest --no-daemon
+        run: ./gradlew testGithubDebugScreenshotTestDefaultTestSuite --no-daemon
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: screenshot-diff
-          path: app/build/reports/screenshotTest
+          path: app/build/reports/tests/testGithubDebugScreenshotTestDefaultTestSuite

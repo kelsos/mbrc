@@ -189,10 +189,10 @@ class MyViewModel : ViewModel() {
 
 ```bash
 # Record reference screenshots
-./gradlew updateGithubDebugScreenshotTest
+./gradlew updateGithubDebugScreenshotTestDefaultTestSuite
 
 # Validate screenshots
-./gradlew validateGithubDebugScreenshotTest
+./gradlew testGithubDebugScreenshotTestDefaultTestSuite
 ```
 
 ### Testing Guidelines

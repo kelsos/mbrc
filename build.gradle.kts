@@ -458,7 +458,7 @@ tasks.register("verifyLocalAll") {
   dependsOn("staticAnalysisAll")
   dependsOn("testAll")
   // App-specific tasks
-  dependsOn(":app:validateGithubDebugScreenshotTest")
+  dependsOn(":app:testGithubDebugScreenshotTestDefaultTestSuite")
 }
 
 tasks.register("verifyAll") {

@@ -50,19 +50,6 @@ allprojects {
   apply {
     plugin("io.gitlab.arturbosch.detekt")
   }
-
-  buildscript {
-    repositories {
-      google()
-      gradlePluginPortal()
-      mavenCentral()
-    }
-  }
-
-  repositories {
-    google()
-    mavenCentral()
-  }
 }
 
 subprojects {

@@ -1,4 +1,3 @@
-import com.android.build.gradle.internal.tasks.factory.dependsOn
 import io.gitlab.arturbosch.detekt.Detekt
 import java.io.FileInputStream
 import java.text.SimpleDateFormat
@@ -491,20 +490,8 @@ tasks {
     }
   }
 
-  afterEvaluate {
-    // Set up Google Services task dependencies for all variants
-    listOf(
-      "processGithubDebugGoogleServices",
-      "processGithubReleaseGoogleServices",
-      "processGithubBenchmarkReleaseGoogleServices",
-      "processGithubNonMinifiedReleaseGoogleServices",
-      "processPlayDebugGoogleServices",
-      "processPlayReleaseGoogleServices",
-      "processPlayBenchmarkReleaseGoogleServices",
-      "processPlayNonMinifiedReleaseGoogleServices",
-    ).forEach { taskName ->
-      tasks.findByName(taskName)?.dependsOn(copyDummyGoogleServicesJson, checkGoogleServicesJson)
-    }
+  named { it.startsWith("process") && it.endsWith("GoogleServices") }.configureEach {
+    dependsOn(copyDummyGoogleServicesJson, checkGoogleServicesJson)
   }
 }
 

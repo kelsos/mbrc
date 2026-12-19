@@ -40,7 +40,7 @@ google-material = "1.14.0"
 gradlePlugin-agp = "9.5.3"
 gradlePlugin-baselineprofile = "1.5.0"
 gradlePlugin-crashlytics = "3.0.8"
-gradlePlugin-detekt = "1.23.8"
+gradlePlugin-detekt = "2.0.0-alpha.8"
 gradlePlugin-gms = "4.6.0"
 gradlePlugin-kotlinter = "5.7.1"
 gradlePlugin-kover = "0.9.11"
@@ -219,7 +219,7 @@ android-library = { id = "com.android.library", version.ref = "gradlePlugin-agp"
 android-test = { id = "com.android.test", version.ref = "gradlePlugin-agp" }
 baselineprofile = { id = "androidx.baselineprofile", version.ref = "gradlePlugin-baselineprofile" }
 crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "gradlePlugin-crashlytics" }
-detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "gradlePlugin-detekt" }
+detekt = { id = "dev.detekt", version.ref = "gradlePlugin-detekt" }
 googleServices = { id = "com.google.gms.google-services", version.ref = "gradlePlugin-gms" }
 kotlinAndroid = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlinParcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }

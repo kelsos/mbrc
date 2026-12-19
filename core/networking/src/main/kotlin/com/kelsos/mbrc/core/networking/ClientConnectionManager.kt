@@ -505,7 +505,9 @@ class ClientConnectionManagerImpl(
     }
   }
 
-  override fun stop() = tearDown(publishOffline = true)
+  override fun stop() {
+    tearDown(publishOffline = true)
+  }
 
   /**
    * @param publishOffline false when an attempt is about to start. Offline is what drives the

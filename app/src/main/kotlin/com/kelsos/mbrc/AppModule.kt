@@ -107,6 +107,7 @@ val appModule = module {
     @Suppress("InjectDispatcher")
     object : AppCoroutineDispatchers {
       override val main: CoroutineDispatcher = Dispatchers.Main
+      override val default: CoroutineDispatcher = Dispatchers.Default
       override val io: CoroutineDispatcher = Dispatchers.IO
       override val database: CoroutineDispatcher = databaseDispatcher
       override val network: CoroutineDispatcher = networkDispatcher

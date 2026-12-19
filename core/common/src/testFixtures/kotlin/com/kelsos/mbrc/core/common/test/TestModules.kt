@@ -11,6 +11,7 @@ val testDispatcher = StandardTestDispatcher()
 val testDispatchers =
   object : AppCoroutineDispatchers {
     override val main: CoroutineDispatcher = testDispatcher
+    override val default: CoroutineDispatcher get() = io
     override val io: CoroutineDispatcher = testDispatcher
     override val database: CoroutineDispatcher = testDispatcher
     override val network: CoroutineDispatcher = testDispatcher

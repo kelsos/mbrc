@@ -1,4 +1,4 @@
-import io.gitlab.arturbosch.detekt.Detekt
+import dev.detekt.gradle.Detekt
 import java.io.FileInputStream
 import java.text.SimpleDateFormat
 import java.util.*
@@ -271,7 +271,7 @@ baselineProfile {
 detekt {
   source.setFrom(files("src/main/java", "src/main/kotlin"))
   config.setFrom(files(rootProject.file("config/detekt/detekt.yml")))
-  buildUponDefaultConfig = true
+  buildUponDefaultConfig.set(true)
 }
 
 val dummyGoogleServicesJson: Configuration = configurations.create("dummyGoogleServicesJson") {
@@ -438,7 +438,7 @@ abstract class GenerateGoogleServicesJson : DefaultTask() {
 
 tasks {
   withType<Detekt> {
-    jvmTarget = "11"
+    jvmTarget.set("11")
     reports {
       sarif {
         required.set(true)

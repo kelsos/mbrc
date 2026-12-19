@@ -30,6 +30,7 @@ class WidgetStateObserverTest {
 
   private val immediateDispatchers = object : AppCoroutineDispatchers {
     override val main: CoroutineDispatcher = Dispatchers.Unconfined
+    override val default: CoroutineDispatcher get() = io
     override val io: CoroutineDispatcher = Dispatchers.Unconfined
     override val database: CoroutineDispatcher = Dispatchers.Unconfined
     override val network: CoroutineDispatcher = Dispatchers.Unconfined

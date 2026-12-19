@@ -26,6 +26,7 @@ class RequestManagerHandshakeTest {
 
   private val ioDispatchers = object : AppCoroutineDispatchers {
     override val main: CoroutineDispatcher = Dispatchers.IO
+    override val default: CoroutineDispatcher get() = io
     override val io: CoroutineDispatcher = Dispatchers.IO
     override val database: CoroutineDispatcher = Dispatchers.IO
     override val network: CoroutineDispatcher = Dispatchers.IO

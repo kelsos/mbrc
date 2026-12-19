@@ -34,7 +34,7 @@ plugins {
   alias(libs.plugins.kotlinter) apply false
   alias(libs.plugins.kotlinCompose) apply false
   alias(libs.plugins.kotlinParcelize) apply false
-  alias(libs.plugins.detekt) apply false
+  alias(libs.plugins.detekt)
 }
 
 fun isNonStable(version: String): Boolean {
@@ -106,42 +106,28 @@ dependencies {
   kover(project(":feature:widgets"))
 }
 
-tasks.register("staticAnalysisAll") {
-  description = "Runs detekt (with type resolution), lint, and kotlinter on all modules"
-  dependsOn(subprojects.flatMap { it.tasks.matching { t -> t.name == "lintKotlin" } })
-  dependsOn(subprojects.flatMap { it.tasks.matching { t -> t.name == "lint" } })
+detekt {
+  source.setFrom(subprojects.map { it.layout.projectDirectory.dir("src/test") })
+  config.setFrom(layout.projectDirectory.file("config/detekt/detekt.yml"))
 }
 
-// Attach one detekt task per subproject once every project is configured.
-//
-// detektDebug runs with type resolution, which is required for rules like
-// RedundantSuspendModifier that inspect call sites; the bare `detekt` task skips
-// type resolution and silently misses these. Unflavored library modules expose
-// `detektDebug`, but the flavored `:app` module only has per-flavor tasks
-// (`detektGithubDebug`, `detektPlayDebug`) and the baseline-profile test module
-// has neither. Matching on the literal name `detektDebug` therefore silently
-// skipped `:app` entirely (#333). Resolve one task per subproject with a
-// fallback chain and fail loudly if a module exposes no detekt task at all, so a
-// future naming change can never drop a module from analysis unnoticed.
-gradle.projectsEvaluated {
-  tasks.named("staticAnalysisAll").configure {
-    for (sub in subprojects.filter { it.pluginManager.hasPlugin("mbrc.android") }) {
-      val detektTask = sub.tasks.findByName("detektDebug")
-        ?: sub.tasks.findByName("detektGithubDebug")
-        ?: sub.tasks.findByName("detekt")
-        ?: throw GradleException(
-          "staticAnalysisAll found no detekt task for ${sub.path}; refusing to " +
-            "silently skip it. Expected detektDebug, detektGithubDebug or detekt.",
-        )
-      dependsOn(detektTask)
-    }
-  }
+tasks.register("staticAnalysisAll") {
+  dependsOn(tasks.named("detekt"))
+  description = "Runs detekt (with type resolution), lint, and kotlinter on all modules"
+  dependsOn(subprojects.map { it.tasks.named { name ->
+    name == "lintKotlin" || name == "lint" || name == "detektProduction"
+  } })
 }
 
 abstract class CollectSarifReportsTask : DefaultTask() {
 
-  @get:Input
-  abstract val subprojectBuildDirs: ListProperty<File>
+  @get:InputFiles
+  @get:PathSensitive(PathSensitivity.RELATIVE)
+  abstract val detektReports: ConfigurableFileCollection
+
+  @get:InputFiles
+  @get:PathSensitive(PathSensitivity.RELATIVE)
+  abstract val lintReports: ConfigurableFileCollection
 
   @get:OutputDirectory
   abstract val reportsDir: DirectoryProperty
@@ -151,35 +137,16 @@ abstract class CollectSarifReportsTask : DefaultTask() {
     val outputDir = reportsDir.get().asFile
     outputDir.mkdirs()
 
-    val buildDirs = subprojectBuildDirs.get()
-
-    // Collect and merge detekt SARIF reports. staticAnalysisAll runs the debug,
-    // type-resolution task per module: library modules emit debug.sarif, the
-    // flavored :app emits githubDebug.sarif; fall back to detekt.sarif for any
-    // module that ran the bare task (e.g. the baseline-profile module).
-    val detektFiles = buildDirs.mapNotNull { buildDir ->
-      val debugSarif = File(buildDir, "reports/detekt/debug.sarif")
-      val githubDebugSarif = File(buildDir, "reports/detekt/githubDebug.sarif")
-      val baseSarif = File(buildDir, "reports/detekt/detekt.sarif")
-      when {
-        debugSarif.exists() -> debugSarif
-        githubDebugSarif.exists() -> githubDebugSarif
-        baseSarif.exists() -> baseSarif
-        else -> null
-      }
-    }
-    if (detektFiles.isNotEmpty()) {
-      mergeSarifFiles(detektFiles, File(outputDir, "detekt.sarif"))
-      logger.lifecycle("Merged ${detektFiles.size} detekt reports into detekt.sarif")
+    val allDetektFiles = detektReports.files.filter { it.isFile }
+    if (allDetektFiles.isNotEmpty()) {
+      mergeSarifFiles(allDetektFiles, File(outputDir, "detekt.sarif"))
+      logger.lifecycle("Merged ${allDetektFiles.size} detekt reports into detekt.sarif")
     }
 
     // Collect and merge Android lint SARIF reports (by variant)
     val allLintFiles = mutableListOf<File>()
     listOf("debug", "release", "githubDebug", "githubRelease").forEach { variant ->
-      val lintFiles = buildDirs.mapNotNull { buildDir ->
-        val sarifFile = File(buildDir, "reports/lint-results-$variant.sarif")
-        if (sarifFile.exists()) sarifFile else null
-      }
+      val lintFiles = lintReports.files.filter { it.name == "lint-results-$variant.sarif" }
       if (lintFiles.isNotEmpty()) {
         mergeSarifFiles(lintFiles, File(outputDir, "lint-$variant.sarif"))
         logger.lifecycle("Merged ${lintFiles.size} lint reports into lint-$variant.sarif")
@@ -287,7 +254,17 @@ abstract class CollectSarifReportsTask : DefaultTask() {
 tasks.register<CollectSarifReportsTask>("collectSarifReports") {
   description = "Merges all SARIF reports from all modules into single files per tool"
   mustRunAfter("staticAnalysisAll")
-  subprojectBuildDirs.set(subprojects.map { it.layout.buildDirectory.asFile.get() })
+  detektReports.from(layout.buildDirectory.file("reports/detekt/detekt.sarif"))
+  for (module in subprojects) {
+    val reports = module.layout.buildDirectory.dir("reports")
+    val variant = when (module.path) {
+      ":app" -> "githubDebug"
+      ":baselineprofile" -> "detekt"
+      else -> "debug"
+    }
+    detektReports.from(reports.map { it.file("detekt/$variant.sarif") })
+    lintReports.from(reports.map { it.asFileTree.matching { include("lint-results-*.sarif") } })
+  }
   reportsDir.set(layout.buildDirectory.dir("reports/sarif"))
 }
 

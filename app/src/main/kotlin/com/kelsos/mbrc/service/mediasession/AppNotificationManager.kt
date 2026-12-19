@@ -112,7 +112,7 @@ class AppNotificationManagerImpl(
     }
   }
 
-  override fun connectionStateChanged(connected: Boolean) = synchronized(lock) {
+  override fun connectionStateChanged(connected: Boolean): Unit = synchronized(lock) {
     if (connected) {
       val mediaSession = mediaSessionManager.mediaSession ?: return@synchronized
       post(notificationBuilder.createBuilder(notificationData, mediaSession).build())
@@ -127,8 +127,9 @@ class AppNotificationManagerImpl(
     }
   }
 
-  override fun updateState(state: PlayerState, position: PlayingPosition) =
+  override fun updateState(state: PlayerState, position: PlayingPosition) {
     update { it.copy(playerState = state, isStream = position.isStream) }
+  }
 
   override fun createPlaceholder(): Notification {
     ensureChannelExists()

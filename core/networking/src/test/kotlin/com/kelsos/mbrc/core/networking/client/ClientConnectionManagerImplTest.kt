@@ -282,6 +282,7 @@ class ClientConnectionManagerImplTest : KoinTest {
     try {
       val dispatchers = object : AppCoroutineDispatchers {
         override val main: CoroutineDispatcher = testDispatcher
+        override val default: CoroutineDispatcher get() = io
         override val io: CoroutineDispatcher = ioThreads.asCoroutineDispatcher()
         override val database: CoroutineDispatcher = testDispatcher
         override val network: CoroutineDispatcher = testDispatcher
@@ -418,6 +419,7 @@ class ClientConnectionManagerImplTest : KoinTest {
   private fun realIoDispatchers(io: CoroutineDispatcher): AppCoroutineDispatchers =
     object : AppCoroutineDispatchers {
       override val main: CoroutineDispatcher = testDispatcher
+      override val default: CoroutineDispatcher get() = io
       override val io: CoroutineDispatcher = io
       override val database: CoroutineDispatcher = testDispatcher
       override val network: CoroutineDispatcher = testDispatcher

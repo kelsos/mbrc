@@ -1,29 +1,11 @@
-build:
-  maxIssues: 0
-  excludeCorrectable: false
-
 config:
   validation: true
   warningsAsErrors: true
-
-processors:
-  active: true
-  exclude:
-    - 'DetektProgressListener'
-
-console-reports:
-  active: true
-  exclude:
-    - 'ProjectStatisticsReport'
-    - 'ComplexityReport'
-    - 'NotificationReport'
-    - 'FileBasedFindingsReport'
 
 comments:
   active: false
 
 complexity:
-  active: true
   LongParameterList:
     active: false
   TooManyFunctions:
@@ -32,7 +14,6 @@ complexity:
     active: false
 
 coroutines:
-  active: true
   InjectDispatcher:
     active: true
   GlobalCoroutineUsage:
@@ -45,22 +26,38 @@ coroutines:
     active: true
 
 exceptions:
-  active: true
   NotImplementedDeclaration:
     active: true
   ObjectExtendsThrowable:
     active: true
 
 performance:
-  active: true
   SpreadOperator:
     active: false
-    excludes: [ '**/test/**', '**/androidTest/**', '**/*.Test.kt', '**/*.Spec.kt', '**/*.Spek.kt' ]
 
-potential-bugs:
-  active: true
+standard-library:
   DontDowncastCollectionTypes:
     active: true
+  MapGetWithNotNullAssertionOperator:
+    active: true
+  UnnecessaryLet:
+    active: true
+  UseCheckNotNull:
+    active: true
+  UseCheckOrError:
+    active: true
+  UseEmptyCounterpart:
+    active: true
+  UseIfEmptyOrIfBlank:
+    active: true
+  UseIsNullOrEmpty:
+    active: true
+  UseRequire:
+    active: true
+  UseRequireNotNull:
+    active: true
+
+potential-bugs:
   ExitOutsideMain:
     active: true
   HasPlatformType:
@@ -70,8 +67,6 @@ potential-bugs:
   ImplicitUnitReturnType:
     active: true
     allowExplicitReturnType: true
-  MapGetWithNotNullAssertionOperator:
-    active: true
   UnconditionalJumpStatementInLoop:
     active: true
   UnreachableCatchBlock:
@@ -80,7 +75,6 @@ potential-bugs:
     active: true
 
 style:
-  active: true
   CollapsibleIfStatements:
     active: true
   DataClassShouldBeImmutable:
@@ -92,15 +86,30 @@ style:
     includeLineWrapping: false
   ForbiddenComment:
     active: true
-    comments: [ 'STOPSHIP' ]
+    comments:
+      - value: STOPSHIP
+        reason: Resolve this before release.
     allowedPatterns: ''
   LoopWithTooManyJumpStatements:
     active: true
     maxJumpCount: 3
   MagicNumber:
     active: true
-    excludes: [ '**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmTest/**', '**/jsTest/**', '**/iosTest/**', '**/*.Test.kt', '**/*.Spec.kt', '**/*.Spek.kt' ]
-    ignoreNumbers: [ '-1', '0', '1', '2' ]
+    excludes:
+      - '**/test/**'
+      - '**/androidTest/**'
+      - '**/commonTest/**'
+      - '**/jvmTest/**'
+      - '**/jsTest/**'
+      - '**/iosTest/**'
+      - '**/*.Test.kt'
+      - '**/*.Spec.kt'
+      - '**/*.Spek.kt'
+    ignoreNumbers:
+      - '-1'
+      - '0'
+      - '1'
+      - '2'
     ignoreHashCodeFunction: true
     ignorePropertyDeclaration: true
     ignoreLocalVariableDeclaration: true
@@ -122,48 +131,28 @@ style:
     active: true
   OptionalUnit:
     active: true
-  PreferToOverPairSyntax:
-    active: true
   RedundantExplicitType:
     active: true
   ReturnCount:
     active: false
-  SpacingBetweenPackageAndImports:
+  SpacingAfterPackageAndImports:
     active: true
   ThrowsCount:
     active: true
     max: 5
   TrailingWhitespace:
     active: true
-  UnnecessaryLet:
-    active: true
   UnnecessaryParentheses:
     active: true
-  UnnecessaryAbstractClass:
+  RangeUntilInsteadOfRangeTo:
+    active: true
+  UnusedImport:
+    active: true
+  UnusedPrivateFunction:
+    active: true
     ignoreAnnotated:
-      - Module
-  UntilInsteadOfRangeTo:
-    active: true
-  UnusedImports:
-    active: true
-  UnusedPrivateMember:
-    active: true
-    ignoreAnnotated: ['Preview']
+      - Preview
   UseArrayLiteralsInAnnotations:
-    active: true
-  UseCheckNotNull:
-    active: true
-  UseCheckOrError:
-    active: true
-  UseEmptyCounterpart:
-    active: true
-  UseIfEmptyOrIfBlank:
-    active: true
-  UseIsNullOrEmpty:
-    active: true
-  UseRequire:
-    active: true
-  UseRequireNotNull:
     active: true
   VarCouldBeVal:
     active: true

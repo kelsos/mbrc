@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class DrawerViewModel(
-  private val connectionStateFlow: ConnectionStateFlow,
+  connectionStateFlow: ConnectionStateFlow,
   private val clientConnectionUseCase: ClientConnectionUseCase,
   private val connectionRepository: ConnectionRepository,
   private val dispatchers: AppCoroutineDispatchers,

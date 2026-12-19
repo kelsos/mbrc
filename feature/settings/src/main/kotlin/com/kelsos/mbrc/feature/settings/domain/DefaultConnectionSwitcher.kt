@@ -38,10 +38,11 @@ class DefaultConnectionSwitcherImpl(
   private val userConnectPreparer: UserConnectPreparer,
   private val dispatchers: AppCoroutineDispatchers
 ) : DefaultConnectionSwitcher {
-  override suspend fun switchTo(connection: ConnectionSettings) = withContext(NonCancellable) {
-    withContext(dispatchers.database) { repository.setDefault(connection) }
-    reconnect()
-  }
+  override suspend fun switchTo(connection: ConnectionSettings): Unit =
+    withContext(NonCancellable) {
+      withContext(dispatchers.database) { repository.setDefault(connection) }
+      reconnect()
+    }
 
   override suspend fun switchTo(
     address: String,
@@ -49,7 +50,7 @@ class DefaultConnectionSwitcherImpl(
     name: String,
     sameHostId: Long?,
     onSaved: suspend (ConnectionSettings) -> Unit
-  ) = withContext(NonCancellable) {
+  ): Unit = withContext(NonCancellable) {
     onSaved(repository.saveAsDefault(address, port, name, sameHostId))
     reconnect()
   }

@@ -4,10 +4,11 @@ import android.content.Context
 import android.content.Intent
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.updateAll
+import com.kelsos.mbrc.core.common.utilities.coroutines.AppCoroutineDispatchers
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import org.koin.core.component.KoinComponent
 import timber.log.Timber
 
 /**
@@ -22,7 +23,9 @@ import timber.log.Timber
  * for `ACTION_MY_PACKAGE_REPLACED`, so we handle it here and force [updateAll] to
  * regenerate the RemoteViews (and their PendingIntents) for every widget instance.
  */
-abstract class MusicWidgetReceiver : GlanceAppWidgetReceiver() {
+abstract class MusicWidgetReceiver :
+  GlanceAppWidgetReceiver(),
+  KoinComponent {
   override fun onReceive(context: Context, intent: Intent) {
     super.onReceive(context, intent)
     if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
@@ -32,8 +35,9 @@ abstract class MusicWidgetReceiver : GlanceAppWidgetReceiver() {
 
   @Suppress("TooGenericExceptionCaught") // A widget refresh must never crash the receiver.
   private fun refreshAfterPackageReplaced(context: Context) {
+    val dispatcher = getKoin().get<AppCoroutineDispatchers>().default
     val pendingResult = goAsync()
-    CoroutineScope(SupervisorJob() + Dispatchers.Default).launch {
+    CoroutineScope(SupervisorJob() + dispatcher).launch {
       try {
         glanceAppWidget.updateAll(context)
       } catch (e: Exception) {

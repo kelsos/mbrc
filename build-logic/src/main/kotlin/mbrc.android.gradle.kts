@@ -1,10 +1,20 @@
 pluginManager.apply("org.jmailen.kotlinter")
 pluginManager.apply("org.jetbrains.kotlinx.kover")
-pluginManager.apply("io.gitlab.arturbosch.detekt")
+pluginManager.apply("dev.detekt")
 
 val catalog = extensions.getByType<VersionCatalogsExtension>().named("libs")
 
 val isBenchmarkModule = pluginManager.hasPlugin("com.android.test")
+
+val productionAnalysis = when {
+  isBenchmarkModule -> "detekt"
+  pluginManager.hasPlugin("com.android.application") -> "detektGithubDebug"
+  else -> "detektDebug"
+}
+
+tasks.register("detektProduction") {
+  dependsOn(productionAnalysis)
+}
 
 configure<com.android.build.api.dsl.CommonExtension> {
   compileSdk {

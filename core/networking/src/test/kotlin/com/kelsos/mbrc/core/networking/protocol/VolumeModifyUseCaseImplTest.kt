@@ -313,6 +313,7 @@ class VolumeModifyUseCaseImplTest {
     // tryIncrease returns, so if it were awaiting the send this test would never finish.
     val dispatchers = object : AppCoroutineDispatchers {
       override val main: CoroutineDispatcher = UnconfinedTestDispatcher()
+      override val default: CoroutineDispatcher get() = io
       override val io: CoroutineDispatcher = UnconfinedTestDispatcher()
       override val database: CoroutineDispatcher = UnconfinedTestDispatcher()
       override val network: CoroutineDispatcher = UnconfinedTestDispatcher()

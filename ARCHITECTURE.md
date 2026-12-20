@@ -145,8 +145,9 @@ outside the active window. A sync can shift offsets before Room delivers an inva
 `LibraryPagingSource` checks for duplicate row keys near each load. It forgets keys at reloaded
 offsets so scrolling back can restore evicted rows.
 
-During a thumb drag, rows use `LazyPagingItems.peek` to avoid requesting intermediate pages.
-Releasing the thumb restores normal paging. Browse tabs derive section labels from Room counts
+Long lists keep the thumb visible. During a drag, placeholders cover the loaded rows without
+disposing their content. The list moves only on release. Unloaded destination rows keep their
+placeholders until Paging delivers the data. Browse tabs derive section labels from Room counts
 in the active sort order. Keep the grouping, filtering and primary sort expression in each
 section query aligned with its paging query. Search and drilldown screens omit labels.
 

@@ -49,6 +49,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalInspectionMode
@@ -530,19 +531,18 @@ private fun <T : Any> PagedColumn(
 ) {
   val itemKey = rememberPagedItemKey(listId, items, key)
   val listState = rememberLazyListState()
-  val scrollbarState = rememberFastScrollbarState(items)
+  val scrollbarState = remember(items) { FastScrollbarState() }
   Box(modifier = modifier.fillMaxSize()) {
     LazyColumn(
       state = listState,
-      modifier = Modifier.fillMaxSize()
+      modifier = Modifier.fillMaxSize().hideDuringPreview(scrollbarState)
     ) {
       items(
         count = items.itemCount,
         key = itemKey,
         contentType = { index -> pagedContentType(items, index, "list_item") }
       ) { index ->
-        pagedItem(items, index, scrollbarState)?.let { item -> itemContent(item) }
-          ?: UnloadedSlot(items, placeholder)
+        items[index]?.let { itemContent(it) } ?: UnloadedSlot(items, placeholder)
       }
 
       val append = items.loadState.append
@@ -553,6 +553,11 @@ private fun <T : Any> PagedColumn(
       }
     }
     if (fastScrollEnabled) {
+      ScrollPreview(
+        state = scrollbarState,
+        visibleItems = { listState.layoutInfo.visibleItemsInfo.size },
+        content = placeholder
+      )
       FastScrollbar(
         listState = listState,
         itemCount = items.itemCount,
@@ -577,12 +582,12 @@ private fun <T : Any> PagedGrid(
 ) {
   val itemKey = rememberPagedItemKey(listId, items, key)
   val gridState = rememberLazyGridState()
-  val scrollbarState = rememberFastScrollbarState(items)
+  val scrollbarState = remember(items) { FastScrollbarState() }
   Box(modifier = modifier.fillMaxSize()) {
     LazyVerticalGrid(
       columns = GridCells.Adaptive(minSize = albumGridMinCellSize()),
       state = gridState,
-      modifier = Modifier.fillMaxSize(),
+      modifier = Modifier.fillMaxSize().hideDuringPreview(scrollbarState),
       contentPadding = PaddingValues(8.dp),
       horizontalArrangement = Arrangement.spacedBy(8.dp),
       verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -592,8 +597,7 @@ private fun <T : Any> PagedGrid(
         key = itemKey,
         contentType = { index -> pagedContentType(items, index, "grid_item") }
       ) { index ->
-        pagedItem(items, index, scrollbarState)?.let { item -> itemContent(item) }
-          ?: UnloadedSlot(items, placeholder)
+        items[index]?.let { itemContent(it) } ?: UnloadedSlot(items, placeholder)
       }
 
       val append = items.loadState.append
@@ -603,6 +607,12 @@ private fun <T : Any> PagedGrid(
         }
       }
     }
+    ScrollPreview(
+      state = scrollbarState,
+      visibleItems = { gridState.layoutInfo.visibleItemsInfo.size },
+      gridColumns = { gridState.layoutInfo.maxSpan },
+      content = placeholder
+    )
     FastScrollbar(
       gridState = gridState,
       itemCount = items.itemCount,
@@ -630,18 +640,35 @@ private fun <T : Any> UnloadedSlot(items: LazyPagingItems<T>, content: @Composab
   }
 }
 
-/**
- * The row at [index], read with `peek` while [scrollbarState] is dragging so the drag never asks
- * Paging for a load. See [FastScrollbarState].
- */
-private fun <T : Any> pagedItem(
-  items: LazyPagingItems<T>,
-  index: Int,
-  scrollbarState: FastScrollbarState
-): T? = when {
-  scrollbarState.previewOnly -> null
-  scrollbarState.isDragging -> items.peek(index)
-  else -> items[index]
+private fun Modifier.hideDuringPreview(state: FastScrollbarState) = drawWithContent {
+  if (!state.isDragging) drawContent()
+}
+
+@Composable
+private fun ScrollPreview(
+  state: FastScrollbarState,
+  visibleItems: () -> Int,
+  gridColumns: (() -> Int)? = null,
+  content: @Composable () -> Unit
+) {
+  if (!state.isDragging) return
+  val columns = gridColumns?.invoke()?.coerceAtLeast(1) ?: 1
+  val spacing = if (gridColumns == null) 0.dp else 8.dp
+  val rows = (visibleItems() + columns - 1) / columns
+  Column(
+    modifier = Modifier.fillMaxSize().padding(spacing),
+    verticalArrangement = Arrangement.spacedBy(spacing)
+  ) {
+    repeat(rows) {
+      if (columns == 1) {
+        content()
+      } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(spacing)) {
+          repeat(columns) { Box(Modifier.weight(1f)) { content() } }
+        }
+      }
+    }
+  }
 }
 
 private fun <T : Any> pagedContentType(items: LazyPagingItems<T>, index: Int, loaded: String) =

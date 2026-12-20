@@ -219,12 +219,24 @@ class FastScrollbarTest {
   }
 
   @Test
-  fun `scrolling a long list shows the thumb`() {
+  fun `long lists show the thumb immediately and hide cached rows during drag`() {
     showList(totalRows = LARGE_LIBRARY)
-
-    composeRule.onNodeWithTag(LIST).performTouchInput { swipeUp() }
-
-    composeRule.onNodeWithTag(FAST_SCROLLBAR_THUMB_TAG).assertExists()
+    composeRule.mainClock.advanceTimeBy(3_000)
+    val thumb = composeRule.onNodeWithTag(FAST_SCROLLBAR_THUMB_TAG)
+    thumb.assertExists()
+    val firstRow = composeRule.onNodeWithText("row 0")
+    val originalId = firstRow.fetchSemanticsNode().id
+    thumb.performTouchInput {
+      down(center)
+      moveBy(Offset(0f, -DRAG_STEP_PX))
+    }
+    composeRule.onAllNodesWithText("preview").onFirst().assertExists()
+    assertWithMessage("retained during drag").that(firstRow.fetchSemanticsNode().id)
+      .isEqualTo(originalId)
+    thumb.performTouchInput { up() }
+    composeRule.onNodeWithText("preview").assertDoesNotExist()
+    assertWithMessage("retained after release").that(firstRow.fetchSemanticsNode().id)
+      .isEqualTo(originalId)
   }
 
   @Test
@@ -276,6 +288,7 @@ class FastScrollbarTest {
         items = jumpableRows(totalRows),
         listId = "test",
         modifier = Modifier.testTag(LIST),
+        placeholder = { Text("preview", Modifier.height(ROW_HEIGHT)) },
         key = { it }
       ) { RowText(it) }
     }

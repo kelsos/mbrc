@@ -20,7 +20,6 @@ import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -44,31 +43,16 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.paging.compose.LazyPagingItems
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import kotlinx.coroutines.delay
 
 const val FAST_SCROLLBAR_THUMB_TAG = "fast_scrollbar_thumb"
 
-/** While dragging, paged items must use peek to avoid loading intermediate pages. */
 @Stable
-class FastScrollbarState(private val items: LazyPagingItems<*>) {
+class FastScrollbarState {
   var isDragging: Boolean by mutableStateOf(false)
     internal set
-
-  internal var previewOnly by mutableStateOf(false)
-
-  internal fun hasLoadedRows(start: Int, endExclusive: Int): Boolean {
-    val snapshot = items.itemSnapshotList
-    val first = snapshot.placeholdersBefore
-    return endExclusive > first && start < first + snapshot.items.size
-  }
 }
-
-@Composable
-fun rememberFastScrollbarState(items: LazyPagingItems<*>): FastScrollbarState =
-  remember(items) { FastScrollbarState(items) }
 
 @Composable
 fun FastScrollbar(
@@ -104,21 +88,10 @@ private fun FastScrollbar(
 ) {
   val currentItemCount by rememberUpdatedState(itemCount)
   var dragProgress by remember { mutableFloatStateOf(0f) }
-  var visible by remember { mutableStateOf(false) }
   val isLong by remember(target) {
     derivedStateOf {
       val visibleRows = target.visibleRows(currentItemCount)
       visibleRows > 0 && target.totalRows(currentItemCount) > visibleRows * MIN_SCREENS_FOR_THUMB
-    }
-  }
-  val active = target.isScrollInProgress || state.isDragging
-
-  LaunchedEffect(active, isLong) {
-    if (active && isLong) {
-      visible = true
-    } else {
-      delay(HIDE_DELAY_MS)
-      visible = false
     }
   }
 
@@ -142,7 +115,7 @@ private fun FastScrollbar(
     }
 
     AnimatedVisibility(
-      visible = visible,
+      visible = isLong,
       enter = fadeIn(),
       exit = fadeOut(),
       modifier = Modifier.offset {
@@ -161,22 +134,20 @@ private fun FastScrollbar(
               val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
               val start = awaitThumbDrag(down) ?: return@awaitEachGesture
               dragProgress = target.progress(currentItemCount)
-              var requestedRow = target.rowAt(dragProgress, currentItemCount)
+              val initialRow = target.rowAt(dragProgress, currentItemCount)
               state.isDragging = true
               try {
                 dragThumb(down, start) { movement, released ->
                   if (travelPx <= 0f) return@dragThumb
                   dragProgress = (dragProgress + movement / travelPx).coerceIn(0f, 1f)
+                  if (!released) return@dragThumb
                   val progress = snapToEdge(dragProgress, travelPx)
                   val row = target.rowAt(progress, currentItemCount)
-                  state.previewOnly = target.previewOnly(state, row, currentItemCount, released)
-                  if (!state.previewOnly && row != requestedRow) {
-                    requestedRow = row
+                  if (row != initialRow) {
                     target.requestRow(row)
                   }
                 }
               } finally {
-                state.previewOnly = false
                 state.isDragging = false
               }
             }
@@ -293,21 +264,7 @@ internal fun snapToEdge(progress: Float, travelPx: Float): Float = when {
   else -> progress
 }
 
-// Keep the list at loaded rows during a distant preview so release cannot load a stale anchor.
-private fun ScrollTarget.previewOnly(
-  state: FastScrollbarState,
-  row: Int,
-  count: Int,
-  released: Boolean
-): Boolean {
-  if (released) return false
-  val rows = visibleRows(count)
-  val start = row.coerceAtMost((totalRows(count) - rows).coerceAtLeast(0))
-  return !state.hasLoadedRows(firstItemInRow(start), firstItemInRow(start + rows))
-}
-
 private interface ScrollTarget {
-  val isScrollInProgress: Boolean
 
   fun totalRows(itemCount: Int): Int
 
@@ -333,7 +290,6 @@ private interface ScrollTarget {
 }
 
 private class ListScrollTarget(private val state: LazyListState) : ScrollTarget {
-  override val isScrollInProgress: Boolean get() = state.isScrollInProgress
 
   override fun totalRows(itemCount: Int): Int = itemCount
 
@@ -349,7 +305,6 @@ private class ListScrollTarget(private val state: LazyListState) : ScrollTarget 
 }
 
 private class GridScrollTarget(private val state: LazyGridState) : ScrollTarget {
-  override val isScrollInProgress: Boolean get() = state.isScrollInProgress
 
   private val columns: Int get() = state.layoutInfo.maxSpan.coerceAtLeast(1)
 
@@ -375,8 +330,6 @@ private class GridScrollTarget(private val state: LazyGridState) : ScrollTarget 
 
 private const val EDGE_TOLERANCE_PX = 2f
 private const val MIN_SCREENS_FOR_THUMB = 3
-
-private const val HIDE_DELAY_MS = 1_500L
 
 private val THUMB_HEIGHT = 48.dp
 private val THUMB_TOUCH_WIDTH = 48.dp

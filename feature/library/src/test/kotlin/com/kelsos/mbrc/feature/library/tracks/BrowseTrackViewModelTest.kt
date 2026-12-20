@@ -13,6 +13,7 @@ import com.kelsos.mbrc.core.common.state.ConnectionStateFlow
 import com.kelsos.mbrc.core.common.test.testDispatcher
 import com.kelsos.mbrc.core.common.test.testDispatcherModule
 import com.kelsos.mbrc.core.common.utilities.Outcome
+import com.kelsos.mbrc.core.data.library.SectionIndex
 import com.kelsos.mbrc.core.data.library.track.Track
 import com.kelsos.mbrc.core.data.library.track.TrackRepository
 import com.kelsos.mbrc.core.queue.Queue
@@ -78,6 +79,20 @@ class BrowseTrackViewModelTest : KoinTest {
   @After
   fun tearDown() {
     stopKoin()
+  }
+
+  @Test
+  fun `search hides the browse index and clearing search restores it`() = runTest(testDispatcher) {
+    val index = SectionIndex(emptyList(), SortOrder.ASC)
+    every { repository.sections(TrackSortField.TITLE, SortOrder.ASC) } returns flowOf(index)
+
+    viewModel.sections.test {
+      assertThat(awaitItem()).isSameInstanceAs(index)
+      searchTermFlow.value = "rock"
+      assertThat(awaitItem()).isNull()
+      searchTermFlow.value = ""
+      assertThat(awaitItem()).isSameInstanceAs(index)
+    }
   }
 
   @Test

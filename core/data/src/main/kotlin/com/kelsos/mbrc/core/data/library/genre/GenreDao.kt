@@ -6,9 +6,22 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import com.kelsos.mbrc.core.data.library.SECTION_COUNTS
+import com.kelsos.mbrc.core.data.library.SECTION_ORDER
+import com.kelsos.mbrc.core.data.library.SectionCount
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface GenreDao {
+  @Query(
+    """
+    $SECTION_COUNTS
+    SELECT genre AS sortKey FROM genre
+    $SECTION_ORDER
+    """
+  )
+  fun genreSections(): Flow<List<SectionCount>>
+
   @Insert(onConflict = OnConflictStrategy.REPLACE)
   fun insertAll(list: List<GenreEntity>)
 

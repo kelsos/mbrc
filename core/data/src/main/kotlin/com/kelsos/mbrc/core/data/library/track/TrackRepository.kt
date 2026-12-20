@@ -4,6 +4,7 @@ import androidx.paging.PagingData
 import com.kelsos.mbrc.core.common.settings.SortOrder
 import com.kelsos.mbrc.core.common.settings.TrackSortField
 import com.kelsos.mbrc.core.data.Repository
+import com.kelsos.mbrc.core.data.library.SectionIndex
 import kotlinx.coroutines.flow.Flow
 
 sealed interface TrackQuery {
@@ -23,6 +24,8 @@ sealed interface PagingTrackQuery {
 }
 
 interface TrackRepository : Repository<Track> {
+  fun sections(field: TrackSortField, order: SortOrder): Flow<SectionIndex>
+
   fun getTracks(query: PagingTrackQuery): Flow<PagingData<Track>>
 
   fun getTrackPaths(query: TrackQuery): List<String>

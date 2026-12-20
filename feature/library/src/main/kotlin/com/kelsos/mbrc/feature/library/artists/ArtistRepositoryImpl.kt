@@ -6,9 +6,11 @@ import com.kelsos.mbrc.core.common.settings.SortOrder
 import com.kelsos.mbrc.core.common.utilities.coroutines.AppCoroutineDispatchers
 import com.kelsos.mbrc.core.common.utilities.epoch
 import com.kelsos.mbrc.core.data.PagedLoading
+import com.kelsos.mbrc.core.data.library.SectionIndex
 import com.kelsos.mbrc.core.data.library.artist.Artist
 import com.kelsos.mbrc.core.data.library.artist.ArtistDao
 import com.kelsos.mbrc.core.data.library.artist.ArtistRepository
+import com.kelsos.mbrc.core.data.library.indexSections
 import com.kelsos.mbrc.core.data.paged
 import com.kelsos.mbrc.core.networking.api.LibraryApi
 import kotlinx.coroutines.flow.Flow
@@ -20,6 +22,11 @@ class ArtistRepositoryImpl(
   private val libraryApi: LibraryApi,
   private val dispatchers: AppCoroutineDispatchers
 ) : ArtistRepository {
+  override fun sections(albumArtists: Boolean, order: SortOrder): Flow<SectionIndex> {
+    val counts = if (albumArtists) dao.albumArtistSections() else dao.artistSections()
+    return counts.indexSections(order)
+  }
+
   override suspend fun count(): Long = withContext(dispatchers.database) {
     dao.count()
   }

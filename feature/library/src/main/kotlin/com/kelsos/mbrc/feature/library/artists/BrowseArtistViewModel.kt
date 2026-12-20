@@ -15,6 +15,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -35,14 +36,21 @@ class BrowseArtistViewModel(
   val shouldDisplayOnlyArtists = librarySettings.shouldDisplayOnlyArtists
   val sortPreference: Flow<ArtistSortPreference> = librarySettings.artistSortPreferenceFlow
 
-  override val artists: Flow<PagingData<Artist>> =
+  private val browseQuery =
     combine(
       searchModel.term,
       shouldDisplayOnlyArtists,
       sortPreference
     ) { keyword, albumArtists, sort ->
       ArtistSearchParams(keyword, albumArtists, sort.order)
-    }.flatMapLatest { (keyword, albumArtists, sortOrder) ->
+    }
+
+  val sections = browseQuery.flatMapLatest { (keyword, albumArtists, sortOrder) ->
+    if (keyword.isEmpty()) repository.sections(albumArtists, sortOrder) else flowOf(null)
+  }
+
+  override val artists: Flow<PagingData<Artist>> =
+    browseQuery.flatMapLatest { (keyword, albumArtists, sortOrder) ->
       if (keyword.isEmpty()) {
         if (albumArtists) {
           repository.getAlbumArtistsOnly(sortOrder)

@@ -4,9 +4,12 @@ import androidx.paging.PagingData
 import com.kelsos.mbrc.core.common.settings.AlbumSortField
 import com.kelsos.mbrc.core.common.settings.SortOrder
 import com.kelsos.mbrc.core.data.Repository
+import com.kelsos.mbrc.core.data.library.SectionIndex
 import kotlinx.coroutines.flow.Flow
 
 interface AlbumRepository : Repository<Album> {
+  fun sections(field: AlbumSortField, order: SortOrder): Flow<SectionIndex>
+
   fun getAlbumsByArtist(
     artist: String,
     field: AlbumSortField,

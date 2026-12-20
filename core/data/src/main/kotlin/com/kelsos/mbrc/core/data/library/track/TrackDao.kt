@@ -6,9 +6,51 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import com.kelsos.mbrc.core.data.library.ARTIST_KEY
+import com.kelsos.mbrc.core.data.library.SECTION_COUNTS
+import com.kelsos.mbrc.core.data.library.SECTION_ORDER
+import com.kelsos.mbrc.core.data.library.SectionCount
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TrackDao {
+  @Query(
+    """
+    $SECTION_COUNTS
+    SELECT title AS sortKey FROM track
+    $SECTION_ORDER
+    """
+  )
+  fun titleSections(): Flow<List<SectionCount>>
+
+  @Query(
+    """
+    $SECTION_COUNTS
+    SELECT $ARTIST_KEY AS sortKey FROM track
+    $SECTION_ORDER
+    """
+  )
+  fun artistSections(): Flow<List<SectionCount>>
+
+  @Query(
+    """
+    $SECTION_COUNTS
+    SELECT album AS sortKey FROM track
+    $SECTION_ORDER
+    """
+  )
+  fun albumSections(): Flow<List<SectionCount>>
+
+  @Query(
+    """
+    $SECTION_COUNTS
+    SELECT CASE WHEN LOWER(album_artist) LIKE 'the %'
+      THEN SUBSTR(album_artist, 5) ELSE album_artist END AS sortKey FROM track
+    $SECTION_ORDER
+    """
+  )
+  fun albumArtistSections(): Flow<List<SectionCount>>
+
   @Insert(onConflict = OnConflictStrategy.ABORT)
   fun insertAll(list: List<TrackEntity>)
 

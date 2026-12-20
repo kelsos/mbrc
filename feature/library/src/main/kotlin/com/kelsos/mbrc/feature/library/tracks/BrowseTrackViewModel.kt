@@ -12,6 +12,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -26,10 +27,17 @@ class BrowseTrackViewModel(
 
   val sortPreference: Flow<TrackSortPreference> = librarySettings.trackSortPreferenceFlow
 
-  override val tracks =
+  private val browseQuery =
     combine(searchModel.term, sortPreference) { term, sort ->
       Triple(term, sort.field, sort.order)
-    }.flatMapLatest { (term, field, order) ->
+    }
+
+  val sections = browseQuery.flatMapLatest { (term, field, order) ->
+    if (term.isEmpty()) repository.sections(field, order) else flowOf(null)
+  }
+
+  override val tracks =
+    browseQuery.flatMapLatest { (term, field, order) ->
       if (term.isEmpty()) {
         repository.getAll(field, order)
       } else {

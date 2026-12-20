@@ -5,9 +5,34 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import com.kelsos.mbrc.core.data.library.ARTIST_KEY
+import com.kelsos.mbrc.core.data.library.SECTION_COUNTS
+import com.kelsos.mbrc.core.data.library.SECTION_ORDER
+import com.kelsos.mbrc.core.data.library.SectionCount
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ArtistDao {
+  @Query(
+    """
+    $SECTION_COUNTS
+    SELECT $ARTIST_KEY AS sortKey FROM artist
+    $SECTION_ORDER
+    """
+  )
+  fun artistSections(): Flow<List<SectionCount>>
+
+  @Query(
+    """
+    $SECTION_COUNTS
+    SELECT $ARTIST_KEY AS sortKey FROM (
+      SELECT artist.artist FROM artist
+      INNER JOIN track ON artist.artist = track.album_artist GROUP BY artist.artist)
+    $SECTION_ORDER
+    """
+  )
+  fun albumArtistSections(): Flow<List<SectionCount>>
+
   @Query("delete from artist")
   fun deleteAll()
 

@@ -1,0 +1,43 @@
+package com.kelsos.mbrc.core.data.library
+
+import com.kelsos.mbrc.core.common.settings.SortOrder
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+data class SectionCount(val initial: String, val size: Int)
+
+class SectionIndex(counts: List<SectionCount>, order: SortOrder) {
+  private val starts = mutableListOf<Int>()
+  private val labels = mutableListOf<String>()
+
+  init {
+    var position = 0
+    val ordered = if (order == SortOrder.DESC) counts.asReversed() else counts
+    for (count in ordered) {
+      require(count.size > 0)
+      val label = count.initial.takeIf {
+        it.isNotEmpty() && Character.isLetter(it.codePointAt(0))
+      } ?: "#"
+      if (labels.lastOrNull() != label) {
+        starts.add(position)
+        labels.add(label)
+      }
+      position += count.size
+    }
+  }
+
+  fun labelAt(position: Int): String? {
+    if (starts.isEmpty()) return null
+    val match = starts.binarySearch(position.coerceAtLeast(0))
+    return labels[if (match >= 0) match else -match - 2]
+  }
+}
+
+fun Flow<List<SectionCount>>.indexSections(order: SortOrder): Flow<SectionIndex> =
+  map { SectionIndex(it, order) }
+
+internal const val SECTION_COUNTS =
+  "SELECT UPPER(SUBSTR(sortKey, 1, 1)) AS initial, COUNT(*) AS size FROM ("
+internal const val SECTION_ORDER = ") GROUP BY initial ORDER BY initial COLLATE NOCASE"
+internal const val ARTIST_KEY =
+  "CASE WHEN LOWER(artist) LIKE 'the %' THEN SUBSTR(artist, 5) ELSE artist END"

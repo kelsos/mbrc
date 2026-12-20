@@ -15,6 +15,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 private data class AlbumSearchParams(
@@ -31,10 +32,17 @@ class BrowseAlbumViewModel(
   connectionStateFlow: ConnectionStateFlow,
   searchModel: LibrarySearchModel
 ) : BaseAlbumViewModel(queueHandler, librarySettings, connectionStateFlow) {
-  override val albums: Flow<PagingData<Album>> =
+  private val browseQuery =
     combine(searchModel.term, sortPreference) { keyword, sort ->
       AlbumSearchParams(keyword, sort.field, sort.order)
-    }.flatMapLatest { (keyword, field, order) ->
+    }
+
+  val sections = browseQuery.flatMapLatest { (keyword, field, order) ->
+    if (keyword.isEmpty()) repository.sections(field, order) else flowOf(null)
+  }
+
+  override val albums: Flow<PagingData<Album>> =
+    browseQuery.flatMapLatest { (keyword, field, order) ->
       if (keyword.isEmpty()) {
         repository.getAll(field, order)
       } else {

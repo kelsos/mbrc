@@ -6,9 +6,36 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
+import com.kelsos.mbrc.core.data.library.ARTIST_KEY
+import com.kelsos.mbrc.core.data.library.SECTION_COUNTS
+import com.kelsos.mbrc.core.data.library.SECTION_ORDER
+import com.kelsos.mbrc.core.data.library.SectionCount
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface AlbumDao {
+  @Query(
+    """
+    $SECTION_COUNTS
+    SELECT album AS sortKey FROM (
+      SELECT CASE WHEN album = '' THEN '' ELSE artist END AS artist, album FROM album
+      GROUP BY CASE WHEN album = '' THEN '' ELSE artist END, album)
+    $SECTION_ORDER
+    """
+  )
+  fun nameSections(): Flow<List<SectionCount>>
+
+  @Query(
+    """
+    $SECTION_COUNTS
+    SELECT $ARTIST_KEY AS sortKey FROM (
+      SELECT CASE WHEN album = '' THEN '' ELSE artist END AS artist, album FROM album
+      GROUP BY CASE WHEN album = '' THEN '' ELSE artist END, album)
+    $SECTION_ORDER
+    """
+  )
+  fun artistSections(): Flow<List<SectionCount>>
+
   @Insert(onConflict = OnConflictStrategy.REPLACE)
   fun insert(list: List<AlbumEntity>)
 

@@ -14,6 +14,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -28,15 +29,21 @@ class BrowseGenreViewModel(
 
   val sortPreference: Flow<GenreSortPreference> = librarySettings.genreSortPreferenceFlow
 
-  override val genres: Flow<PagingData<Genre>> =
+  private val browseQuery =
     combine(searchModel.term, sortPreference) { term, sort -> term to sort }
-      .flatMapLatest { (term, sort) ->
-        if (term.isEmpty()) {
-          repository.getAll(sort.order)
-        } else {
-          repository.search(term, sort.order)
-        }
-      }.cachedIn(viewModelScope)
+
+  val sections = browseQuery.flatMapLatest { (term, sort) ->
+    if (term.isEmpty()) repository.sections(sort.order) else flowOf(null)
+  }
+
+  override val genres: Flow<PagingData<Genre>> =
+    browseQuery.flatMapLatest { (term, sort) ->
+      if (term.isEmpty()) {
+        repository.getAll(sort.order)
+      } else {
+        repository.search(term, sort.order)
+      }
+    }.cachedIn(viewModelScope)
 
   val showSync = searchModel.term.map { it.isEmpty() }
 

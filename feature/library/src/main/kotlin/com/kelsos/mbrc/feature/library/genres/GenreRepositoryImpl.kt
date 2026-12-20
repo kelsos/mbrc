@@ -6,9 +6,11 @@ import com.kelsos.mbrc.core.common.settings.SortOrder
 import com.kelsos.mbrc.core.common.utilities.coroutines.AppCoroutineDispatchers
 import com.kelsos.mbrc.core.common.utilities.epoch
 import com.kelsos.mbrc.core.data.PagedLoading
+import com.kelsos.mbrc.core.data.library.SectionIndex
 import com.kelsos.mbrc.core.data.library.genre.Genre
 import com.kelsos.mbrc.core.data.library.genre.GenreDao
 import com.kelsos.mbrc.core.data.library.genre.GenreRepository
+import com.kelsos.mbrc.core.data.library.indexSections
 import com.kelsos.mbrc.core.data.paged
 import com.kelsos.mbrc.core.networking.api.LibraryApi
 import kotlinx.coroutines.flow.Flow
@@ -20,6 +22,9 @@ class GenreRepositoryImpl(
   private val dao: GenreDao,
   private val dispatchers: AppCoroutineDispatchers
 ) : GenreRepository {
+  override fun sections(order: SortOrder): Flow<SectionIndex> =
+    dao.genreSections().indexSections(order)
+
   override suspend fun count(): Long = withContext(dispatchers.database) { dao.count() }
 
   override fun getAll(): Flow<PagingData<Genre>> = getAll(SortOrder.ASC)

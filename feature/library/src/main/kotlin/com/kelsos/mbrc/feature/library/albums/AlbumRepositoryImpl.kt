@@ -7,11 +7,13 @@ import com.kelsos.mbrc.core.common.settings.SortOrder
 import com.kelsos.mbrc.core.common.utilities.coroutines.AppCoroutineDispatchers
 import com.kelsos.mbrc.core.common.utilities.epoch
 import com.kelsos.mbrc.core.data.PagedLoading
+import com.kelsos.mbrc.core.data.library.SectionIndex
 import com.kelsos.mbrc.core.data.library.album.Album
 import com.kelsos.mbrc.core.data.library.album.AlbumCover
 import com.kelsos.mbrc.core.data.library.album.AlbumDao
 import com.kelsos.mbrc.core.data.library.album.AlbumRepository
 import com.kelsos.mbrc.core.data.library.album.CachedAlbumCover
+import com.kelsos.mbrc.core.data.library.indexSections
 import com.kelsos.mbrc.core.data.paged
 import com.kelsos.mbrc.core.networking.api.LibraryApi
 import kotlinx.coroutines.flow.Flow
@@ -23,6 +25,14 @@ class AlbumRepositoryImpl(
   private val libraryApi: LibraryApi,
   private val dispatchers: AppCoroutineDispatchers
 ) : AlbumRepository {
+  override fun sections(field: AlbumSortField, order: SortOrder): Flow<SectionIndex> {
+    val counts = when (field) {
+      AlbumSortField.NAME -> dao.nameSections()
+      AlbumSortField.ARTIST -> dao.artistSections()
+    }
+    return counts.indexSections(order)
+  }
+
   override suspend fun count(): Long = withContext(dispatchers.database) { dao.count() }
 
   override fun getAlbumsByArtist(

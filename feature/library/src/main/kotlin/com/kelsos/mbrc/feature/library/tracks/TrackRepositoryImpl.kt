@@ -7,6 +7,8 @@ import com.kelsos.mbrc.core.common.settings.TrackSortField
 import com.kelsos.mbrc.core.common.utilities.coroutines.AppCoroutineDispatchers
 import com.kelsos.mbrc.core.common.utilities.epoch
 import com.kelsos.mbrc.core.data.PagedLoading
+import com.kelsos.mbrc.core.data.library.SectionIndex
+import com.kelsos.mbrc.core.data.library.indexSections
 import com.kelsos.mbrc.core.data.library.track.PagingTrackQuery
 import com.kelsos.mbrc.core.data.library.track.Track
 import com.kelsos.mbrc.core.data.library.track.TrackDao
@@ -23,6 +25,16 @@ class TrackRepositoryImpl(
   private val libraryApi: LibraryApi,
   private val dispatchers: AppCoroutineDispatchers
 ) : TrackRepository {
+  override fun sections(field: TrackSortField, order: SortOrder): Flow<SectionIndex> {
+    val counts = when (field) {
+      TrackSortField.TITLE -> dao.titleSections()
+      TrackSortField.ARTIST -> dao.artistSections()
+      TrackSortField.ALBUM -> dao.albumSections()
+      TrackSortField.ALBUM_ARTIST -> dao.albumArtistSections()
+    }
+    return counts.indexSections(order)
+  }
+
   override suspend fun count(): Long = withContext(dispatchers.database) { dao.count() }
 
   override fun getAll(): Flow<PagingData<Track>> =

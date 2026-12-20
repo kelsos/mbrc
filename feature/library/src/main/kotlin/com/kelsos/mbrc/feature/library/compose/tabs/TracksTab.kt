@@ -40,6 +40,7 @@ fun TracksTab(
   viewModel: BrowseTrackViewModel = koinViewModel()
 ) {
   val tracks = viewModel.tracks.collectAsLazyPagingItems()
+  val sections by viewModel.sections.collectAsStateWithLifecycle(initialValue = null)
   val showSync by viewModel.showSync.collectAsStateWithLifecycle(initialValue = true)
   val sortPreference by viewModel.sortPreference.collectAsStateWithLifecycle(
     initialValue = SortPreference(TrackSortField.TITLE, SortOrder.ASC)
@@ -59,9 +60,10 @@ fun TracksTab(
       icon = Icons.Default.MusicNote
     ),
     itemKey = { it.id },
+    sectionLabel = sections?.let { it::labelAt },
     listId = "library-tracks",
     modifier = modifier,
-    listPlaceholder = { ListRowPlaceholder(lines = 2) }
+    listPlaceholder = { ListRowPlaceholder(showSubtitle = true) }
   ) { track ->
     TrackListItem(
       track = track,

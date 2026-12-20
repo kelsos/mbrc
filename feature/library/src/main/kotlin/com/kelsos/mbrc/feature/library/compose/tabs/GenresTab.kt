@@ -41,6 +41,7 @@ fun GenresTab(
   viewModel: BrowseGenreViewModel = koinViewModel()
 ) {
   val genres = viewModel.genres.collectAsLazyPagingItems()
+  val sections by viewModel.sections.collectAsStateWithLifecycle(initialValue = null)
   val showSync by viewModel.showSync.collectAsStateWithLifecycle(initialValue = true)
   val sortPreference by viewModel.sortPreference.collectAsStateWithLifecycle(
     initialValue = SortPreference(GenreSortField.NAME, SortOrder.ASC)
@@ -70,6 +71,7 @@ fun GenresTab(
       icon = Icons.AutoMirrored.Filled.QueueMusic
     ),
     itemKey = { it.id },
+    sectionLabel = sections?.let { it::labelAt },
     listId = "library-genres",
     modifier = modifier
   ) { genre ->

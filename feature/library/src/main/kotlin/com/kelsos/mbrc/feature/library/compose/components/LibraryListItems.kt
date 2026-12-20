@@ -5,6 +5,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -211,7 +212,8 @@ fun TrackListItem(
   onQueue: (Queue) -> Unit,
   modifier: Modifier = Modifier,
   showCover: Boolean = true,
-  showAlbum: Boolean = true
+  showAlbum: Boolean = true,
+  artworkReady: () -> Boolean = { true }
 ) {
   var menuExpanded by remember { mutableStateOf(false) }
   val title = track.title.ifEmpty { stringResource(R.string.unknown_title) }
@@ -230,7 +232,9 @@ fun TrackListItem(
     onLongClick = { menuExpanded = true },
     modifier = modifier,
     leadingContent = {
-      if (showCover) {
+      if (showCover && !artworkReady()) {
+        Spacer(Modifier.size(48.dp))
+      } else if (showCover) {
         AlbumCoverByKey(
           artist = track.albumArtist.ifEmpty { track.artist },
           album = track.album,

@@ -4,7 +4,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -40,6 +47,10 @@ fun TracksTab(
   viewModel: BrowseTrackViewModel = koinViewModel()
 ) {
   val tracks = viewModel.tracks.collectAsLazyPagingItems()
+  val snapshot = tracks.itemSnapshotList
+  val artworkReady = rememberTrackArtworkReady(
+    snapshot.placeholdersBefore until snapshot.size - snapshot.placeholdersAfter
+  )
   val sections by viewModel.sections.collectAsStateWithLifecycle(initialValue = null)
   val showSync by viewModel.showSync.collectAsStateWithLifecycle(initialValue = true)
   val sortPreference by viewModel.sortPreference.collectAsStateWithLifecycle(
@@ -67,6 +78,7 @@ fun TracksTab(
   ) { track ->
     TrackListItem(
       track = track,
+      artworkReady = { artworkReady.value },
       onClick = { viewModel.queue(Queue.Default, track) },
       onQueue = { queue -> viewModel.queue(queue, track) }
     )
@@ -84,4 +96,20 @@ fun TracksTab(
       onDismiss = onDismissSortSheet
     )
   }
+}
+
+@Composable
+internal fun rememberTrackArtworkReady(loaded: IntRange): State<Boolean> {
+  var displayed by remember { mutableStateOf(loaded) }
+  val ready = remember(loaded) {
+    derivedStateOf {
+      val overlaps = displayed.first <= loaded.last && loaded.first <= displayed.last
+      displayed.isEmpty() || loaded.isEmpty() || overlaps
+    }
+  }
+  LaunchedEffect(loaded) {
+    if (!ready.value) withFrameNanos { }
+    displayed = loaded
+  }
+  return ready
 }

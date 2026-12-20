@@ -2,9 +2,11 @@ package com.kelsos.mbrc.feature.library
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
+import androidx.paging.testing.asPagingSourceFactory
 import androidx.paging.testing.asSnapshot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertWithMessage
+import com.kelsos.mbrc.core.data.LIBRARY_WINDOW_SIZE
 import com.kelsos.mbrc.core.data.PAGED_INITIAL_LOAD_SIZE
 import com.kelsos.mbrc.core.data.PagedLoading
 import com.kelsos.mbrc.core.data.paged
@@ -14,6 +16,20 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class PagedRepeatedRowsTest {
+  @Test
+  fun `the window drops a page only once the row limit is exceeded`() = runTest {
+    for (count in LIBRARY_WINDOW_SIZE - 1..LIBRARY_WINDOW_SIZE + 1) {
+      val source = (0 until count).toList().asPagingSourceFactory()
+      val pages = paged({ source() }, key = { it }, loading = PagedLoading.JUMPABLE) { it }
+      val rows = pages.asSnapshot { appendScrollWhile { true } }
+      assertWithMessage("retained rows for $count").that(rows.size).isAtMost(LIBRARY_WINDOW_SIZE)
+      assertWithMessage("last row for $count").that(rows.last()).isEqualTo(count - 1)
+      if (count <= LIBRARY_WINDOW_SIZE) {
+        assertWithMessage("no eviction for $count").that(rows.size).isEqualTo(count)
+      }
+    }
+  }
+
   @Test
   fun `a row repeated across pages is dropped with placeholders off`() = runTest {
     assertRepeatDropped(PagedLoading.LOADED_ONLY)
@@ -27,6 +43,23 @@ class PagedRepeatedRowsTest {
   @Test
   fun `a row repeated across pages is dropped in a jumpable list`() = runTest {
     assertRepeatDropped(PagedLoading.JUMPABLE)
+  }
+
+  @Test
+  fun `scrolling beyond the window evicts old pages and restores them on return`() = runTest {
+    val source = (0 until LIBRARY_WINDOW_SIZE * 3).toList().asPagingSourceFactory()
+    val pages = paged({ source() }, key = { it }, loading = PagedLoading.JUMPABLE) { it }
+    val end = pages.asSnapshot { appendScrollWhile { true } }
+    assertWithMessage("retained rows").that(end.size).isAtMost(LIBRARY_WINDOW_SIZE)
+    assertWithMessage("last row").that(end.last()).isEqualTo(LIBRARY_WINDOW_SIZE * 3 - 1)
+
+    val start = pages.asSnapshot {
+      appendScrollWhile { true }
+      prependScrollWhile { true }
+    }
+    assertWithMessage("reloaded rows").that(start).containsExactlyElementsIn(0 until start.size)
+      .inOrder()
+    assertWithMessage("first page restored").that(start.size).isAtLeast(PAGED_INITIAL_LOAD_SIZE)
   }
 
   private suspend fun assertRepeatDropped(loading: PagedLoading) {

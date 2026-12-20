@@ -139,11 +139,16 @@ This enables testing with `TestCoroutineDispatcher`.
 
 ### Paging
 
-Large lists use Paging 3:
-```kotlin
-fun getAll(): Flow<PagingData<Track>> =
-    Pager(PagingConfig(pageSize = 50)) { dao.getAll() }.flow
-```
+Library repositories use `paged` with `PagedLoading.JUMPABLE`. Room supplies the total row count so
+Paging can reserve slots for unloaded items and refresh near a distant slot. Paging drops pages
+outside the active window. A sync can shift offsets before Room delivers an invalidation, so
+`LibraryPagingSource` checks for duplicate row keys near each load. It forgets keys at reloaded
+offsets so scrolling back can restore evicted rows.
+
+During a thumb drag, rows use `LazyPagingItems.peek` to avoid requesting intermediate pages.
+Releasing the thumb restores normal paging. Browse tabs derive section labels from Room counts
+in the active sort order. Keep the grouping, filtering and primary sort expression in each
+section query aligned with its paging query. Search and drilldown screens omit labels.
 
 ## Navigation
 

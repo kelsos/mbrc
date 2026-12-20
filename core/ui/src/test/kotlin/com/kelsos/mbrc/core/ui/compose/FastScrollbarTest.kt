@@ -1,5 +1,8 @@
 package com.kelsos.mbrc.core.ui.compose
 
+import android.content.Context
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -7,9 +10,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
@@ -19,7 +26,10 @@ import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertWithMessage
+import com.kelsos.mbrc.core.ui.R
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -35,6 +45,143 @@ class FastScrollbarTest {
 
   private val loads = mutableListOf<Int>()
   private val loadsInFlight = AtomicInteger()
+
+  private val failNextJump = AtomicBoolean()
+  private var rowClicks = 0
+
+  @Test
+  fun `refreshable lists without a known total do not offer fast scrolling`() {
+    composeRule.setContent {
+      SwipeRefreshScreen(
+        items = jumpableRows(LARGE_LIBRARY),
+        listId = "playlist",
+        isRefreshing = false,
+        onRefresh = {},
+        modifier = Modifier.testTag(LIST)
+      ) { RowText(it) }
+    }
+    composeRule.waitUntil(timeoutMillis = 5_000) {
+      composeRule.onAllNodesWithText("row 0").fetchSemanticsNodes().isNotEmpty()
+    }
+    composeRule.onNodeWithTag(LIST).performTouchInput { swipeUp() }
+    composeRule.onNodeWithTag(FAST_SCROLLBAR_THUMB_TAG).assertDoesNotExist()
+  }
+
+  @Test
+  fun `only the last two pixels at either edge snap to the endpoint`() {
+    val travel = 1024f
+    for (distance in listOf(1f, 2f, 3f)) {
+      val progress = distance / travel
+      val expected = if (distance <= 2f) 0f else progress
+      assertWithMessage("start at $distance").that(snapToEdge(progress, travel)).isEqualTo(expected)
+      assertWithMessage("end at $distance").that(snapToEdge(1f - progress, travel))
+        .isEqualTo(1f - expected)
+    }
+    assertWithMessage("no travel").that(snapToEdge(0.5f, 0f)).isEqualTo(0f)
+  }
+
+  @Test
+  fun `the section bubble follows the thumb and disappears on release`() {
+    composeRule.setContent {
+      SwipeRefreshScreen(
+        items = jumpableRows(LARGE_LIBRARY),
+        listId = "sections",
+        fastScrollEnabled = true,
+        isRefreshing = false,
+        onRefresh = {},
+        modifier = Modifier.testTag(LIST),
+        sectionLabel = { if (it < LARGE_LIBRARY / 2) "A" else "Z" }
+      ) { RowText(it) }
+    }
+    composeRule.waitUntil(timeoutMillis = 5_000) {
+      composeRule.onAllNodesWithText("row 0").fetchSemanticsNodes().isNotEmpty()
+    }
+    composeRule.onNodeWithTag(LIST).performTouchInput { swipeUp() }
+    val thumb = composeRule.onNodeWithTag(FAST_SCROLLBAR_THUMB_TAG)
+    thumb.performTouchInput {
+      down(center)
+      moveBy(Offset(0f, DRAG_STEP_PX * DRAG_STEPS))
+    }
+    composeRule.onNodeWithText("Z").assertExists()
+    thumb.performTouchInput { up() }
+    composeRule.onNodeWithText("Z").assertDoesNotExist()
+  }
+
+  @Test
+  fun `dragging the full track including movement before touch slop reaches the last row`() {
+    showList(LARGE_LIBRARY)
+    composeRule.onNodeWithTag(LIST).performTouchInput { swipeUp() }
+    val thumb = composeRule.onNodeWithTag(FAST_SCROLLBAR_THUMB_TAG)
+    val height = composeRule.onNodeWithTag(LIST).fetchSemanticsNode().boundsInRoot.height
+    val travel = height - thumb.fetchSemanticsNode().boundsInRoot.height
+    val initialMovement = 6f
+    thumb.performTouchInput {
+      down(center)
+      moveBy(Offset(0f, initialMovement))
+    }
+    repeat(DRAG_STEPS) {
+      thumb.performTouchInput { moveBy(Offset(0f, (travel - initialMovement) / DRAG_STEPS)) }
+      composeRule.waitForIdle()
+    }
+    awaitLoadsSettled()
+    assertWithMessage("intermediate loads").that(loads.filter { it >= PAST_THE_SWIPE }).isEmpty()
+    thumb.performTouchInput { up() }
+    composeRule.waitUntil(timeoutMillis = 5_000) {
+      composeRule.onAllNodesWithText("row ${LARGE_LIBRARY - 1}").fetchSemanticsNodes().isNotEmpty()
+    }
+    awaitLoadsSettled()
+    assertWithMessage("only the final destination loads")
+      .that(loads.filter { it >= PAST_THE_SWIPE })
+      .hasSize(1)
+  }
+
+  @Test
+  fun `reversing a distant preview restores loaded rows without jumping`() {
+    showList(LARGE_LIBRARY)
+    composeRule.onNodeWithTag(LIST).performTouchInput { swipeUp() }
+    val thumb = composeRule.onNodeWithTag(FAST_SCROLLBAR_THUMB_TAG)
+    thumb.performTouchInput {
+      down(center)
+      moveBy(Offset(0f, DRAG_STEP_PX * DRAG_STEPS))
+    }
+    composeRule.waitForIdle()
+    thumb.performTouchInput {
+      moveBy(Offset(0f, -DRAG_STEP_PX * DRAG_STEPS))
+      up()
+    }
+    awaitLoadsSettled()
+    composeRule.onNodeWithText("row 0").assertExists()
+    assertWithMessage("preview loads").that(loads.filter { it >= PAST_THE_SWIPE }).isEmpty()
+  }
+
+  @Test
+  fun `tapping through the thumb activates the underlying row`() {
+    showList(LARGE_LIBRARY)
+    composeRule.onNodeWithTag(LIST).performTouchInput { swipeUp() }
+    composeRule.onNodeWithTag(FAST_SCROLLBAR_THUMB_TAG).performTouchInput { click() }
+    composeRule.runOnIdle { assertWithMessage("row clicks").that(rowClicks).isEqualTo(1) }
+  }
+
+  @Test
+  fun `a failed jump can be retried from the unloaded rows`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val retry = context.getString(R.string.action_retry)
+    showList(LARGE_LIBRARY)
+    failNextJump.set(true)
+    composeRule.onNodeWithTag(LIST).performTouchInput { swipeUp() }
+    composeRule.onNodeWithTag(FAST_SCROLLBAR_THUMB_TAG).performTouchInput {
+      down(center)
+      moveBy(Offset(0f, DRAG_STEP_PX * DRAG_STEPS))
+      up()
+    }
+    composeRule.waitUntil(timeoutMillis = 5_000) {
+      composeRule.onAllNodesWithText(retry).fetchSemanticsNodes().isNotEmpty()
+    }
+    composeRule.onAllNodesWithText(retry).onFirst().performClick()
+    composeRule.waitUntil(timeoutMillis = 10_000) {
+      composeRule.onAllNodesWithText("row ${LARGE_LIBRARY - 1}").fetchSemanticsNodes().isNotEmpty()
+    }
+  }
 
   @Test
   fun `releasing immediately after a grid drag reaches the final cell`() {
@@ -53,7 +200,8 @@ class FastScrollbarTest {
     composeRule.onNodeWithTag(LIST).performTouchInput { swipeUp() }
     composeRule.onNodeWithTag(FAST_SCROLLBAR_THUMB_TAG).performTouchInput {
       down(center)
-      moveBy(Offset(0f, DRAG_STEP_PX * DRAG_STEPS))
+      moveBy(Offset(0f, DRAG_STEP_PX / 2))
+      updatePointerTo(0, center + Offset(0f, DRAG_STEP_PX * DRAG_STEPS))
       up()
     }
     composeRule.waitUntil(timeoutMillis = 10_000) {
@@ -100,6 +248,7 @@ class FastScrollbarTest {
     }
     awaitLoadsSettled()
 
+    assertWithMessage("drag must not click a row").that(rowClicks).isEqualTo(0)
     val farLoads = loads.filter { it >= PAST_THE_SWIPE }
     assertWithMessage("page loads past the top of the list after releasing the thumb")
       .that(farLoads)
@@ -145,12 +294,15 @@ class FastScrollbarTest {
         enablePlaceholders = true,
         jumpThreshold = JUMP_THRESHOLD
       )
-    ) { OffsetSource(totalRows, loads, loadsInFlight) }.flow
+    ) { OffsetSource(totalRows, loads, loadsInFlight, failNextJump) }.flow
   }.collectAsLazyPagingItems()
 
   @Composable
   private fun RowText(index: Int) {
-    Text(text = "row $index", modifier = Modifier.height(ROW_HEIGHT))
+    Text(
+      text = "row $index",
+      modifier = Modifier.fillMaxWidth().height(ROW_HEIGHT).clickable { rowClicks++ }
+    )
   }
 
   /**
@@ -164,7 +316,8 @@ class FastScrollbarTest {
   private class OffsetSource(
     private val totalRows: Int,
     private val loads: MutableList<Int>,
-    private val inFlight: AtomicInteger
+    private val inFlight: AtomicInteger,
+    private val failNextJump: AtomicBoolean
   ) : PagingSource<Int, Int>() {
     override val jumpingSupported: Boolean = true
 
@@ -184,6 +337,9 @@ class FastScrollbarTest {
         withContext(Dispatchers.IO) { Thread.sleep(QUERY_MS) }
       } finally {
         inFlight.decrementAndGet()
+      }
+      if (params is LoadParams.Refresh && start > 0 && failNextJump.getAndSet(false)) {
+        return LoadResult.Error(IllegalStateException("jump"))
       }
       return LoadResult.Page(
         data = (start until end).toList(),

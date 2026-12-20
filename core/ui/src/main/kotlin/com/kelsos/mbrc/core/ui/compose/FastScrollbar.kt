@@ -5,7 +5,8 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -17,6 +18,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -29,11 +31,21 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
+import androidx.compose.ui.input.pointer.PointerEvent
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.PointerInputModifierNode
+import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.paging.compose.LazyPagingItems
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
@@ -41,23 +53,33 @@ const val FAST_SCROLLBAR_THUMB_TAG = "fast_scrollbar_thumb"
 
 /** While dragging, paged items must use peek to avoid loading intermediate pages. */
 @Stable
-class FastScrollbarState {
+class FastScrollbarState(private val items: LazyPagingItems<*>) {
   var isDragging: Boolean by mutableStateOf(false)
     internal set
+
+  internal var previewOnly by mutableStateOf(false)
+
+  internal fun hasLoadedRows(start: Int, endExclusive: Int): Boolean {
+    val snapshot = items.itemSnapshotList
+    val first = snapshot.placeholdersBefore
+    return endExclusive > first && start < first + snapshot.items.size
+  }
 }
 
 @Composable
-fun rememberFastScrollbarState(): FastScrollbarState = remember { FastScrollbarState() }
+fun rememberFastScrollbarState(items: LazyPagingItems<*>): FastScrollbarState =
+  remember(items) { FastScrollbarState(items) }
 
 @Composable
 fun FastScrollbar(
   listState: LazyListState,
   itemCount: Int,
   state: FastScrollbarState,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
+  sectionLabel: ((Int) -> String?)? = null
 ) {
   val target = remember(listState) { ListScrollTarget(listState) }
-  FastScrollbar(target, itemCount, state, modifier)
+  FastScrollbar(target, itemCount, state, modifier, sectionLabel)
 }
 
 @Composable
@@ -65,10 +87,11 @@ fun FastScrollbar(
   gridState: LazyGridState,
   itemCount: Int,
   state: FastScrollbarState,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
+  sectionLabel: ((Int) -> String?)? = null
 ) {
   val target = remember(gridState) { GridScrollTarget(gridState) }
-  FastScrollbar(target, itemCount, state, modifier)
+  FastScrollbar(target, itemCount, state, modifier, sectionLabel)
 }
 
 @Composable
@@ -76,7 +99,8 @@ private fun FastScrollbar(
   target: ScrollTarget,
   itemCount: Int,
   state: FastScrollbarState,
-  modifier: Modifier = Modifier
+  modifier: Modifier = Modifier,
+  sectionLabel: ((Int) -> String?)? = null
 ) {
   val currentItemCount by rememberUpdatedState(itemCount)
   var dragProgress by remember { mutableFloatStateOf(0f) }
@@ -102,6 +126,7 @@ private fun FastScrollbar(
     modifier = modifier
       .fillMaxHeight()
       .width(THUMB_TOUCH_WIDTH)
+      .then(ShareRowTouches)
   ) {
     val density = LocalDensity.current
     val travelPx by rememberUpdatedState(
@@ -111,6 +136,10 @@ private fun FastScrollbar(
       targetValue = if (state.isDragging) THUMB_WIDTH_DRAGGING else THUMB_WIDTH,
       label = "fastScrollThumbWidth"
     )
+
+    if (state.isDragging && sectionLabel != null) {
+      SectionBubble(target, itemCount, sectionLabel, travelPx) { dragProgress }
+    }
 
     AnimatedVisibility(
       visible = visible,
@@ -128,30 +157,28 @@ private fun FastScrollbar(
           .testTag(FAST_SCROLLBAR_THUMB_TAG)
           .systemGestureExclusion()
           .pointerInput(target, state) {
-            var requestedRow: Int? = null
-            try {
-              detectVerticalDragGestures(
-                onDragStart = {
-                  dragProgress = target.progress(currentItemCount)
-                  requestedRow = target.rowAt(dragProgress, currentItemCount)
-                  state.isDragging = true
-                },
-                onDragEnd = { state.isDragging = false },
-                onDragCancel = { state.isDragging = false },
-                onVerticalDrag = { change, dragAmount ->
-                  change.consume()
-                  if (travelPx > 0f) {
-                    dragProgress = (dragProgress + dragAmount / travelPx).coerceIn(0f, 1f)
-                    val row = target.rowAt(dragProgress, currentItemCount)
-                    if (row != requestedRow) {
-                      requestedRow = row
-                      target.requestRow(row)
-                    }
+            awaitEachGesture {
+              val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+              val start = awaitThumbDrag(down) ?: return@awaitEachGesture
+              dragProgress = target.progress(currentItemCount)
+              var requestedRow = target.rowAt(dragProgress, currentItemCount)
+              state.isDragging = true
+              try {
+                dragThumb(down, start) { movement, released ->
+                  if (travelPx <= 0f) return@dragThumb
+                  dragProgress = (dragProgress + movement / travelPx).coerceIn(0f, 1f)
+                  val progress = snapToEdge(dragProgress, travelPx)
+                  val row = target.rowAt(progress, currentItemCount)
+                  state.previewOnly = target.previewOnly(state, row, currentItemCount, released)
+                  if (!state.previewOnly && row != requestedRow) {
+                    requestedRow = row
+                    target.requestRow(row)
                   }
                 }
-              )
-            } finally {
-              state.isDragging = false
+              } finally {
+                state.previewOnly = false
+                state.isDragging = false
+              }
             }
           }
       ) {
@@ -168,6 +195,117 @@ private fun FastScrollbar(
   }
 }
 
+@Composable
+private fun SectionBubble(
+  target: ScrollTarget,
+  itemCount: Int,
+  sectionLabel: (Int) -> String?,
+  travelPx: Float,
+  progress: () -> Float
+) {
+  if (itemCount > 0) {
+    val currentLabel by remember(target, itemCount, sectionLabel, travelPx, progress) {
+      derivedStateOf {
+        val row = target.rowAt(snapToEdge(progress(), travelPx), itemCount)
+        sectionLabel(target.firstItemInRow(row).coerceIn(0, itemCount - 1))
+      }
+    }
+    currentLabel?.let { label ->
+      Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+          .offset {
+            IntOffset(-BUBBLE_OFFSET.roundToPx(), (progress() * travelPx).roundToInt())
+          }
+          .size(THUMB_HEIGHT)
+          .background(MaterialTheme.colorScheme.primary, RoundedCornerShape(THUMB_HEIGHT))
+      ) {
+        Text(
+          text = label,
+          color = MaterialTheme.colorScheme.onPrimary,
+          style = MaterialTheme.typography.titleLarge
+        )
+      }
+    }
+  }
+}
+
+private suspend fun AwaitPointerEventScope.dragThumb(
+  down: PointerInputChange,
+  start: PointerInputChange,
+  onMove: (Float, Boolean) -> Unit
+) {
+  start.consume()
+  onMove(start.position.y - down.position.y, false)
+  while (true) {
+    val change = nextThumbEvent(down) ?: return
+    change.consume()
+    // Both positions must be relative to the same frame of the moving thumb.
+    onMove(change.position.y - change.previousPosition.y, !change.pressed)
+    if (!change.pressed) return
+  }
+}
+
+private suspend fun AwaitPointerEventScope.awaitThumbDrag(
+  down: PointerInputChange
+): PointerInputChange? {
+  val slop = viewConfiguration.touchSlop
+  var change = nextThumbEvent(down) ?: return null
+  while (change.pressed && (change.position - down.position).getDistance() <= slop) {
+    change = nextThumbEvent(down) ?: return null
+  }
+  val delta = change.position - down.position
+  return change.takeIf { it.pressed && abs(delta.y) > abs(delta.x) }
+}
+
+private suspend fun AwaitPointerEventScope.nextThumbEvent(
+  down: PointerInputChange
+): PointerInputChange? = awaitPointerEvent(PointerEventPass.Initial).changes.singleOrNull()
+  ?.takeIf { it.id == down.id && !it.isConsumed }
+
+// The thumb consumes vertical drags only. Let the row behind it receive taps.
+private data object ShareRowTouches : ModifierNodeElement<SharedTouchNode>() {
+  override fun create() = SharedTouchNode()
+
+  override fun update(node: SharedTouchNode) = Unit
+
+  override fun InspectorInfo.inspectableProperties() {
+    name = "shareRowTouches"
+  }
+}
+
+private class SharedTouchNode :
+  Modifier.Node(),
+  PointerInputModifierNode {
+  override fun sharePointerInputWithSiblings() = true
+
+  override fun onPointerEvent(pointerEvent: PointerEvent, pass: PointerEventPass, bounds: IntSize) =
+    Unit
+
+  override fun onCancelPointerInput() = Unit
+}
+
+// A single pixel can span several tracks in a large library.
+internal fun snapToEdge(progress: Float, travelPx: Float): Float = when {
+  travelPx <= 0f -> 0f
+  progress * travelPx <= EDGE_TOLERANCE_PX -> 0f
+  (1f - progress) * travelPx <= EDGE_TOLERANCE_PX -> 1f
+  else -> progress
+}
+
+// Keep the list at loaded rows during a distant preview so release cannot load a stale anchor.
+private fun ScrollTarget.previewOnly(
+  state: FastScrollbarState,
+  row: Int,
+  count: Int,
+  released: Boolean
+): Boolean {
+  if (released) return false
+  val rows = visibleRows(count)
+  val start = row.coerceAtMost((totalRows(count) - rows).coerceAtLeast(0))
+  return !state.hasLoadedRows(firstItemInRow(start), firstItemInRow(start + rows))
+}
+
 private interface ScrollTarget {
   val isScrollInProgress: Boolean
 
@@ -176,6 +314,8 @@ private interface ScrollTarget {
   fun visibleRows(itemCount: Int): Int
 
   fun firstVisibleRow(): Float
+
+  fun firstItemInRow(row: Int): Int = row
 
   fun requestRow(row: Int)
 
@@ -228,9 +368,12 @@ private class GridScrollTarget(private val state: LazyGridState) : ScrollTarget 
     return first.row + scrolledOut.coerceIn(0f, 1f)
   }
 
-  override fun requestRow(row: Int) = state.requestScrollToItem(row * columns)
+  override fun firstItemInRow(row: Int): Int = row * columns
+
+  override fun requestRow(row: Int) = state.requestScrollToItem(firstItemInRow(row))
 }
 
+private const val EDGE_TOLERANCE_PX = 2f
 private const val MIN_SCREENS_FOR_THUMB = 3
 
 private const val HIDE_DELAY_MS = 1_500L
@@ -239,3 +382,4 @@ private val THUMB_HEIGHT = 48.dp
 private val THUMB_TOUCH_WIDTH = 48.dp
 private val THUMB_WIDTH = 4.dp
 private val THUMB_WIDTH_DRAGGING = 8.dp
+private val BUBBLE_OFFSET = THUMB_WIDTH_DRAGGING + 24.dp

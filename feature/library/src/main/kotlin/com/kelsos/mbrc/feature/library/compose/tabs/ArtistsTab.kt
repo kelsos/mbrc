@@ -41,6 +41,7 @@ fun ArtistsTab(
   viewModel: BrowseArtistViewModel = koinViewModel()
 ) {
   val artists = viewModel.artists.collectAsLazyPagingItems()
+  val sections by viewModel.sections.collectAsStateWithLifecycle(initialValue = null)
   val showSync by viewModel.showSync.collectAsStateWithLifecycle(initialValue = true)
   val sortPreference by viewModel.sortPreference.collectAsStateWithLifecycle(
     initialValue = SortPreference(ArtistSortField.NAME, SortOrder.ASC)
@@ -67,6 +68,7 @@ fun ArtistsTab(
       icon = Icons.Default.Person
     ),
     itemKey = { it.id },
+    sectionLabel = sections?.let { it::labelAt },
     listId = "library-artists",
     modifier = modifier
   ) { artist ->

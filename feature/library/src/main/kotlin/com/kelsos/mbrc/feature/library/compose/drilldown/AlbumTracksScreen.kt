@@ -123,7 +123,7 @@ fun AlbumTracksScreen(
                   showCover = false,
                   showAlbum = false
                 )
-              } ?: ListRowPlaceholder(lines = 2)
+              } ?: ListRowPlaceholder(showSubtitle = true, showCover = false)
             }
           }
         }

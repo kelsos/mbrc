@@ -30,6 +30,7 @@ fun <T : Any> LibraryBrowseTab(
   itemKey: (T) -> Any,
   listId: String,
   modifier: Modifier = Modifier,
+  sectionLabel: ((Int) -> String?)? = null,
   isGridMode: Boolean = false,
   gridItemContent: @Composable ((T) -> Unit)? = null,
   listPlaceholder: @Composable () -> Unit = { ListRowPlaceholder() },
@@ -44,6 +45,7 @@ fun <T : Any> LibraryBrowseTab(
     SwipeRefreshGridScreen(
       items = items,
       listId = listId,
+      sectionLabel = sectionLabel,
       isRefreshing = syncState.isSyncing,
       onRefresh = {
         if (syncState.showSync) {
@@ -58,8 +60,10 @@ fun <T : Any> LibraryBrowseTab(
     )
   } else {
     SwipeRefreshScreen(
+      fastScrollEnabled = true,
       items = items,
       listId = listId,
+      sectionLabel = sectionLabel,
       isRefreshing = syncState.isSyncing,
       onRefresh = {
         if (syncState.showSync) {

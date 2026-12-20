@@ -45,6 +45,7 @@ fun AlbumsTab(
   viewModel: BrowseAlbumViewModel = koinViewModel()
 ) {
   val albums = viewModel.albums.collectAsLazyPagingItems()
+  val sections by viewModel.sections.collectAsStateWithLifecycle(initialValue = null)
   val showSync by viewModel.showSync.collectAsStateWithLifecycle(initialValue = true)
   val sortPreference by viewModel.sortPreference.collectAsStateWithLifecycle(
     initialValue = SortPreference(AlbumSortField.NAME, SortOrder.ASC)
@@ -71,10 +72,11 @@ fun AlbumsTab(
       icon = Icons.Default.Album
     ),
     itemKey = { it.id },
+    sectionLabel = sections?.let { it::labelAt },
     listId = "library-albums",
     modifier = modifier,
     isGridMode = isGridMode,
-    listPlaceholder = { ListRowPlaceholder(lines = 2) },
+    listPlaceholder = { ListRowPlaceholder(showSubtitle = true) },
     gridItemContent = { album ->
       AlbumGridItem(
         album = album,

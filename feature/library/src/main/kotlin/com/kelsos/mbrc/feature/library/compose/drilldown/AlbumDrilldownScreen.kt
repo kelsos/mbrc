@@ -131,7 +131,7 @@ internal fun <K : Any> AlbumDrilldownScreen(
           emptyMessage = stringResource(R.string.albums_list_empty),
           emptyIcon = Icons.Default.Album,
           key = { it.id },
-          placeholder = { ListRowPlaceholder(lines = 2) }
+          placeholder = { ListRowPlaceholder(showSubtitle = true) }
         ) { album ->
           AlbumListItem(
             album = album,

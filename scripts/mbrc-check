@@ -1,0 +1,618 @@
+#!/usr/bin/python3 -I
+"""Local verification entry point. Run only a reviewed copy."""
+
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+import re
+import secrets
+import shutil
+import stat
+import subprocess as sp
+import sys
+import tempfile
+import time
+import uuid
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+SDK = Path.home() / "Android/Sdk"
+IMAGE = "system-images/android-35/google_apis/x86_64"
+BASE = Path(__file__).resolve().parent
+INSTALLED = BASE.name == ".codex"
+
+APK = "app/build/outputs/apk/github/debug/app-github-debug.apk"
+GUEST = Path(__file__).resolve().parent / "verification/guest.py"
+BUILD = ":app:assembleGithubDebug"
+TASKS = {
+    "build": [BUILD],
+    "verify quick": [BUILD],
+    "verify smoke": [BUILD],
+    "verify full": ["verifyLocalAll", BUILD],
+    "test all": ["testAll"],
+    "test fast-scroll": [":core:ui:testDebugUnitTest", "--tests", "*FastScrollbarTest"],
+}
+ENV = {
+    "PATH": "/usr/bin",
+    "HOME": str(Path.home()),
+    "LANG": "C.UTF-8",
+    "GIT_CONFIG_NOSYSTEM": "1",
+    "GIT_CONFIG_GLOBAL": "/dev/null",
+}
+
+
+class Failure(Exception):
+    def __init__(self, reason, code=3):
+        super().__init__(reason)
+        self.code = code
+
+
+def require(condition, reason, code=3):
+    if not condition:
+        raise Failure(reason, code)
+
+
+def git(*args):
+    return sp.check_output(
+        ["/usr/bin/git", "-c", "core.fsmonitor=false", *args],
+        env=ENV,
+        text=True,
+        stderr=sp.DEVNULL,
+        timeout=15,
+    ).strip()
+
+
+def checkout():
+    work = Path.cwd()
+    root = (
+        BASE.parent
+        if INSTALLED
+        else Path(git("rev-parse", "--path-format=absolute", "--git-common-dir")).resolve().parent
+    )
+    require(
+        work == root or work.parent in (root / ".claude/worktrees", root / ".codex/worktrees"),
+        "use-checkout-root",
+    )
+    require(
+        "worktree " + str(work)
+        in git("-C", str(root), "worktree", "list", "--porcelain", "-z").split("\0"),
+        "unregistered-checkout",
+    )
+    verifier = root / ".codex/verify"
+    require(
+        verifier.resolve() == verifier and verifier.is_file() and os.access(verifier, os.X_OK),
+        "missing-local-verifier",
+    )
+    return work, verifier
+
+
+def build_tools():
+    versions = [
+        path
+        for path in (SDK / "build-tools").glob("*")
+        if re.fullmatch(r"\d+\.\d+\.\d+", path.name)
+        and (path / "aapt2").is_file()
+        and (path / "lib/apksigner.jar").is_file()
+    ]
+    return max(versions, key=lambda p: tuple(map(int, p.name.split("."))), default=None)
+
+
+def prerequisites():
+    java = regular(Path.cwd() / ".java-version").read_text().strip()
+    properties = regular(Path.cwd() / "gradle.properties").read_text()
+    match = re.search(r"^mbrc\.sdk\.compile=(\d+(?:\.\d+)?)$", properties, re.MULTILINE)
+    require(java.isdecimal() and match, "invalid-toolchain")
+    platform = match[1]
+    return {
+        "bubblewrap": Path("/usr/bin/bwrap").is_file(),
+        "kvm": os.access("/dev/kvm", os.R_OK | os.W_OK),
+        "emulator": (SDK / "emulator/emulator").is_file(),
+        "adb": (SDK / "platform-tools/adb").is_file(),
+        "image35": (SDK / IMAGE / "system.img").is_file(),
+        "aapt2": build_tools() is not None,
+        f"jdk{java}": Path(f"/usr/lib/jvm/java-{java}-openjdk/bin/java").is_file(),
+        f"platform{platform}": (SDK / f"platforms/android-{platform}/android.jar").is_file(),
+    }
+
+
+def regular(path):
+    require(path.resolve() == path and stat.S_ISREG(path.lstat().st_mode), "unsafe-input")
+    return path
+
+
+def fixture(work):
+    dest = work / "app/google-services.json"
+    require(dest.parent.resolve() == dest.parent, "unsafe-app-directory")
+    if dest.exists() or dest.is_symlink():
+        regular(dest)
+        return
+    source = regular(work / "config/dummy-google-services.json")
+    with dest.open("xb") as output:
+        output.write(source.read_bytes())
+
+
+def isolated_tools(apk):
+    cmd = [
+        "/usr/bin/bwrap",
+        "--unshare-all",
+        "--die-with-parent",
+        "--new-session",
+        "--clearenv",
+        "--ro-bind",
+        "/usr",
+        "/usr",
+        "--symlink",
+        "usr/bin",
+        "/bin",
+        "--symlink",
+        "usr/lib",
+        "/lib",
+        "--symlink",
+        "usr/lib",
+        "/lib64",
+        "--proc",
+        "/proc",
+        "--dev",
+        "/dev",
+        "--tmpfs",
+        "/tmp",
+        "--tmpfs",
+        "/run",
+        "--chdir",
+        "/tmp",
+        "--ro-bind",
+        str(apk),
+        "/input.apk",
+        "--ro-bind",
+        str(GUEST),
+        "/guest.py",
+        "--ro-bind",
+        str(build_tools()),
+        "/tools",
+    ]
+    return cmd
+
+
+def sandbox(apk):
+    cmd = isolated_tools(apk) + ["--dev-bind", "/dev/kvm", "/dev/kvm"]
+    for part in ("platform-tools", "emulator", IMAGE):
+        cmd.extend(["--ro-bind", str(SDK / part), "/sdk/" + part])
+    for key, value in {
+        "HOME": "/tmp/home",
+        "ANDROID_HOME": "/sdk",
+        "ANDROID_SDK_ROOT": "/sdk",
+        "PATH": "/usr/bin",
+        "LANG": "C.UTF-8",
+        "TMPDIR": "/tmp",
+        "ANDROID_EMULATOR_HOME": "/tmp/home/.android",
+    }.items():
+        cmd.extend(["--setenv", key, value])
+    return cmd + [
+        "/usr/bin/python3",
+        "-I",
+        "-c",
+        "import runpy; runpy.run_path('/guest.py')['main']()",
+    ]
+
+
+def validate_guest(info):
+    journey = ["drawer", "navigate", "library"]
+    require(
+        isinstance(info, dict)
+        and set(info) == {"api", "actions"}
+        and type(info["api"]) is int
+        and info["api"] == 35
+        and info["actions"] in (journey, ["dismiss", *journey]),
+        "invalid-guest-result",
+        5,
+    )
+    return info
+
+
+def smoke(apk):
+    result = sp.run(sandbox(apk), env=ENV, capture_output=True, text=True, timeout=330, check=False)
+    if result.returncode:
+        last = result.stderr.strip().splitlines()[-1:]
+        error = re.fullmatch(r"RuntimeError: ([a-z-]{1,48})", last[0]) if last else None
+        raise Failure(error[1] if error else "sandbox-or-guest-failed", 5)
+    try:
+        return validate_guest(json.loads(result.stdout))
+    except ValueError:
+        raise Failure("invalid-guest-result", 5) from None
+
+
+def modules(work):
+    settings = regular(work / "settings.gradle.kts").read_text()
+    return sorted(
+        set(re.findall(r'^include\(":(app|(?:feature|core):[a-z]+)"\)$', settings, re.MULTILINE))
+    )
+
+
+def unit_task(module):
+    variant = "GithubDebug" if module == "app" else "Debug"
+    return f":{module}:test{variant}UnitTest"
+
+
+def plan(command, work):
+    tasks = TASKS[command]
+    if command != "verify quick":
+        return tasks
+    files = set(git("diff", "--no-ext-diff", "--name-only", "-z", "HEAD").split("\0"))
+    files.update(git("ls-files", "-o", "--exclude-standard", "-z").split("\0"))
+    files.update(git("diff", "--no-ext-diff", "--name-only", "-z", "main...HEAD").split("\0"))
+    changed = [
+        m
+        for m in modules(work)
+        if any(path.startswith(m.replace(":", "/") + "/") for path in files)
+    ]
+    shared = any(
+        path.startswith(("build-logic/", "gradle/"))
+        or path in ("build.gradle.kts", "settings.gradle.kts", "gradle.properties")
+        for path in files
+    )
+    checks = [unit_task(m) for m in changed] if changed and not shared else ["testAll"]
+    return [*checks, BUILD]
+
+
+def count_tests(paths):
+    passed = skipped = 0
+    for path in paths:
+        suite = ET.parse(regular(path)).getroot()
+        cases = suite.findall("testcase")
+        require(
+            suite.tag == "testsuite"
+            and suite.get("tests") == str(len(cases))
+            and suite.get("errors") == suite.get("failures") == "0"
+            and suite.find(".//failure") is None
+            and suite.find(".//error") is None,
+            "invalid-test-results",
+            4,
+        )
+        ignored = sum(case.find("skipped") is not None for case in cases)
+        require(suite.get("skipped") == str(ignored), "invalid-test-results", 4)
+        passed += len(cases) - ignored
+        skipped += ignored
+    require(passed > 0, "no-executed-tests", 4)
+    return passed, skipped
+
+
+def test_results(work, tasks, log, report):
+    expected = [t for t in tasks if t.endswith("UnitTest")]
+    if "verifyLocalAll" in tasks or "testAll" in tasks:
+        expected = [unit_task(m) for m in modules(work)]
+        require(expected, "no-test-modules", 4)
+    if not expected:
+        return
+    statuses = {}
+    log.seek(0)
+    for line in log:
+        if line.startswith(b"> Task "):
+            parts = line.decode(errors="replace").strip().split()
+            if len(parts) >= 3:
+                statuses[parts[2]] = " ".join(parts[3:])
+    passed = skipped = 0
+    for task in expected:
+        require(statuses.get(task) in ("", "UP-TO-DATE", "FROM-CACHE"), "missing-test-task", 4)
+        module, name = task[1:].rsplit(":", 1)
+        directory = work / module.replace(":", "/") / "build/test-results" / name
+        pattern = "TEST-*.FastScrollbarTest.xml" if "--tests" in tasks else "TEST-*.xml"
+        done, ignored = count_tests(directory.glob(pattern))
+        passed += done
+        skipped += ignored
+    report.update(passed=passed, skipped=skipped)
+    if "verifyLocalAll" in tasks:
+        name = "testGithubDebugScreenshotTestDefaultTestSuite"
+        require(
+            statuses.get(":app:" + name) in ("", "UP-TO-DATE", "FROM-CACHE"),
+            "missing-screenshot-task",
+            4,
+        )
+        source = regular(work / "app/build/reports/tests" / name / "data.js")
+        summary = json.loads(source.read_text().removeprefix("const TEST_DATA_SOURCE = "))
+        counts = [
+            v
+            for m in summary["modules"]
+            if m["name"] == ":app"
+            for s in m["testSuiteSummaries"]
+            if s["name"] == "screenshotTest"
+            for v in s["variantSummaries"]
+            if v["name"] == "githubDebug"
+        ]
+        require(
+            len(counts) == 1 and counts[0]["passed"] > 0 and counts[0]["failed"] == 0,
+            "invalid-screenshot-results",
+            4,
+        )
+        report["screenshots"] = counts[0]["passed"]
+
+
+def run_build(work, verifier, tasks, report):
+    with tempfile.TemporaryFile() as logs:
+        result = sp.run(
+            [str(verifier), *tasks],
+            env=ENV,
+            stdout=logs,
+            stderr=sp.STDOUT,
+            timeout=2400,
+            check=False,
+        )
+        if result.returncode:
+            logs.seek(0)
+            for line in logs:
+                failed = re.fullmatch(rb"> Task (:[a-zA-Z0-9:]{1,100}) FAILED", line.strip())
+                if failed:
+                    report["failed_task"] = failed[1].decode()
+                    break
+            raise Failure("offline-build-failed", 4)
+        test_results(work, tasks, logs, report)
+
+
+def signing_directory(root):
+    project = hashlib.sha256(os.fsencode(root)).hexdigest()[:16]
+    return Path.home() / ".local/share/mbrc-check" / project
+
+
+def debug_identity(root):
+    directory = signing_directory(root)
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    require(
+        directory.resolve() == directory
+        and directory.stat().st_uid == os.getuid()
+        and not directory.stat().st_mode & 0o077,
+        "unsafe-signing-directory",
+    )
+    identity = directory / "debug"
+    # Publish both files together, including when two worktrees build for the first time.
+    with (directory / "lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if not identity.exists():
+            with tempfile.TemporaryDirectory(dir=directory) as tmp:
+                stage = Path(tmp)
+                password = stage / "password"
+                password.write_text(secrets.token_urlsafe(32))
+                sp.run(
+                    [
+                        "/usr/bin/keytool",
+                        "-genkeypair",
+                        "-noprompt",
+                        "-storetype",
+                        "PKCS12",
+                        "-keystore",
+                        "debug.p12",
+                        "-storepass:file",
+                        "password",
+                        "-alias",
+                        "androiddebugkey",
+                        "-keyalg",
+                        "RSA",
+                        "-keysize",
+                        "2048",
+                        "-validity",
+                        "10000",
+                        "-dname",
+                        "CN=MusicBee Remote Local Debug",
+                    ],
+                    cwd=stage,
+                    env=ENV,
+                    capture_output=True,
+                    check=True,
+                    timeout=30,
+                )
+                stage.rename(identity)
+    for name in ("debug.p12", "password"):
+        path = regular(identity / name)
+        require(not path.stat().st_mode & 0o077, "unsafe-signing-files")
+    return identity
+
+
+def signing_tools(apk):
+    tools = isolated_tools(apk)
+    conf = Path("/usr/bin/java").resolve().parents[1] / "conf"
+    if conf.is_symlink():
+        directory = str(conf.resolve(strict=True))
+        tools.extend(["--ro-bind", directory, directory])
+    return tools
+
+
+def sign_debug(apk, root):
+    tools = isolated_tools(apk)
+    runner = [
+        "/usr/bin/python3",
+        "-I",
+        "-c",
+        "import runpy; runpy.run_path('/guest.py')['validate_apk']()",
+    ]
+    # No key is mounted while checking the input manifest.
+    checked = sp.run(tools + runner, env=ENV, capture_output=True, timeout=25, check=False)
+    require(checked.returncode == 0, "invalid-debug-apk", 4)
+    identity = debug_identity(root)
+    signed = apk.with_name("signed.apk")
+    signed.touch(exist_ok=False)
+    java = ["/usr/bin/java", "-jar", "/tools/lib/apksigner.jar"]
+    result = sp.run(
+        signing_tools(apk)
+        + [
+            "--ro-bind",
+            str(identity),
+            "/identity",
+            "--bind",
+            str(signed),
+            "/output.apk",
+            *java,
+            "sign",
+            "--ks",
+            "/identity/debug.p12",
+            "--ks-pass",
+            "file:/identity/password",
+            "--v4-signing-enabled",
+            "false",
+            "--out",
+            "/output.apk",
+            "/input.apk",
+        ],
+        env=ENV,
+        capture_output=True,
+        timeout=60,
+        check=False,
+    )
+    require(result.returncode == 0, "debug-signing-failed", 4)
+    verified = sp.run(
+        signing_tools(signed) + [*java, "verify", "--print-certs", "/input.apk"],
+        env=ENV,
+        capture_output=True,
+        timeout=60,
+        check=False,
+    )
+    require(verified.returncode == 0, "invalid-debug-signature", 4)
+    fingerprint = signer_fingerprint(verified.stdout)
+    signed.replace(apk)
+    return fingerprint
+
+
+def signer_fingerprint(output):
+    # Build Tools 37 prefixes each certificate with its signing scheme.
+    digests = set(
+        re.findall(
+            rb"^(?:Signer #\d+|V[1-4](?:\.\d+)? Signer:) certificate SHA-256 digest: ([0-9a-fA-F]{64})$",
+            output,
+            re.MULTILINE,
+        )
+    )
+    require(len(digests) == 1, "unexpected-debug-certificate", 4)
+    return digests.pop().decode().lower()
+
+
+def execute(command, report, state):
+    work, verifier = checkout()
+    report["revision"] = git("rev-parse", "--short=12", "HEAD")
+    report["dirty"] = bool(git("status", "--porcelain"))
+    if command == "doctor" or command in ("verify smoke", "verify full"):
+        report["checks"] = prerequisites()
+        require(all(report["checks"].values()), "missing-prerequisite")
+    if command == "doctor":
+        return
+    tasks = plan(command, work)
+    report["tasks"] = tasks
+    if command == "test fast-scroll":
+        require(any((work / "core/ui/src/test").rglob("FastScrollbarTest.kt")), "missing-test")
+    fixture(work)
+    start = time.monotonic()
+    run_build(work, verifier, tasks, report)
+    report["build_seconds"] = round(time.monotonic() - start, 2)
+    if BUILD in tasks:
+        with tempfile.TemporaryDirectory(dir=state, prefix="stage-") as stage:
+            apk = Path(stage) / "debug.apk"
+            shutil.copyfile(regular(work / APK), apk)
+            report["debug_cert_sha256"] = sign_debug(apk, verifier.parent.parent)
+            with apk.open("rb") as stream:
+                report["apk_sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
+            if command in ("verify smoke", "verify full"):
+                start = time.monotonic()
+                report["guest"] = smoke(apk)
+                report["guest_seconds"] = round(time.monotonic() - start, 2)
+            apk.replace(state / "debug.apk")
+
+
+def cleanup(state):
+    removed = 0
+    for directory in state.glob("stage-*"):
+        if (
+            directory.is_symlink()
+            or not directory.is_dir()
+            or not re.fullmatch(r"stage-[a-z0-9_]{8}", directory.name)
+        ):
+            continue
+        if any(p.name not in ("debug.apk", "signed.apk") for p in directory.iterdir()):
+            continue
+        (directory / "debug.apk").unlink(missing_ok=True)
+        (directory / "signed.apk").unlink(missing_ok=True)
+        directory.rmdir()
+        removed += 1
+    return removed
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--json", action="store_true", help="JSON is the default output")
+    parser.add_argument(
+        "command",
+        nargs="+",
+        help="doctor, build, test all|fast-scroll, verify quick|smoke|full, report latest, cleanup",
+    )
+    args = parser.parse_args()
+    command = " ".join(args.command)
+    if args.command != command.split() or command not in {
+        *TASKS,
+        "doctor",
+        "report latest",
+        "cleanup",
+    }:
+        parser.error("unknown verification command")
+    if args.dry_run:
+        try:
+            tasks = plan(command, Path.cwd()) if command in TASKS else []
+        except (Failure, OSError, sp.SubprocessError):
+            parser.error("cannot resolve checkout")
+        print(
+            json.dumps(
+                {
+                    "command": command,
+                    "tasks": tasks,
+                    "dry_run": True,
+                    "emulator": command in ("verify smoke", "verify full"),
+                }
+            )
+        )
+        return 0
+    os.umask(0o077)
+    identity = hashlib.sha256(os.fsencode(Path.cwd())).hexdigest()[:16]
+    state = Path.home() / ".cache/mbrc-check" / identity
+    state.mkdir(parents=True, exist_ok=True)
+    latest = state / "latest.json"
+    if command == "report latest":
+        if not latest.is_file():
+            parser.error("no previous run")
+        print(latest.read_text())
+        return
+    report = {"schema": 1, "command": command, "checkout": identity, "ok": False}
+    report["run"] = uuid.uuid4().hex
+    started = time.monotonic()
+    with (state / "lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            parser.error("checkout busy")
+        try:
+            if command == "cleanup":
+                checkout()
+                print(json.dumps({"removed": cleanup(state)}))
+                return 0
+            execute(command, report, state)
+            report["ok"] = True
+        except Failure as err:
+            report.update(error=str(err), exit_code=err.code)
+        except (KeyboardInterrupt, sp.TimeoutExpired):
+            report.update(error="interrupted-or-timed-out", exit_code=6)
+        except (OSError, sp.SubprocessError, ValueError, KeyError, TypeError, ET.ParseError) as err:
+            report.update(error=type(err).__name__, exit_code=3)
+        if "exit_code" in report:
+            report["hint"] = {
+                3: "Check the checkout, installed verifier and doctor prerequisites.",
+                4: "Check task status and test results with the offline verifier.",
+                5: "Check guest identity and app navigation before retrying in a fresh guest.",
+                6: "Check resources and retry only after the previous run stops.",
+            }[report["exit_code"]]
+        report["seconds"] = round(time.monotonic() - started, 2)
+        output = json.dumps(report, sort_keys=True)
+        with tempfile.NamedTemporaryFile(mode="w", dir=state, delete=False) as tmp:
+            tmp.write(output)
+        os.replace(tmp.name, latest)
+        print(output)
+        return 0 if report["ok"] else report.get("exit_code", 3)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

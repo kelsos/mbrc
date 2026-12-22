@@ -1,0 +1,61 @@
+#!/usr/bin/bash -p
+# Offline build backend for fresh installations. Never run this checkout copy.
+set -euo pipefail
+export PATH=/usr/bin
+umask 077
+here=$(dirname "$(realpath "$0")")
+root=$(dirname "$here")
+[[ $here == "$root/.codex" && -d $root/.git ]] || exit 2
+work=$(pwd -P)
+if [[ $work != "$root" ]]; then
+  parent=${work%/*}
+  [[ $parent == "$root/.claude/worktrees" || $parent == "$root/.codex/worktrees" ]] || exit 2
+  /usr/bin/env -i PATH=/usr/bin git -C "$root" worktree list --porcelain -z |
+    grep -zFx "worktree $work" >/dev/null || exit 2
+fi
+(( $# )) || set -- verifyLocalAll
+args=()
+while (( $# )); do
+  case "$1" in
+    verifyLocalAll|testAll|staticAnalysisAll|:collectSarifReports|:koverXmlReportUnit|koverHtmlReportUnit|:app:assembleGithubDebug|:app:testGithubDebugScreenshotTestDefaultTestSuite|--continue) ;;
+    --tests)
+      [[ ${2-} =~ ^[a-zA-Z0-9_.*$]+$ ]] || exit 2
+      args+=("$1"); shift ;;
+    *)
+      [[ $1 =~ ^:(app|core:[a-z]+|feature:[a-z]+):(test(Github)?DebugUnitTest|detekt(Github)?Debug|lintKotlin|lint(Github)?Debug|compile(Github)?DebugKotlin)$ ]] || exit 2 ;;
+  esac
+  args+=("$1"); shift
+done
+home=$(getent passwd "$(id -u)" | cut -d: -f6)
+[[ $home == /* && -f .java-version && ! -L .java-version ]] || exit 2
+java=$(<.java-version)
+[[ $java =~ ^[0-9]{1,2}$ ]] || exit 2
+id=$(printf %s "$work" | sha256sum | cut -c1-16)
+cache="$home/.cache/mbrc-check/$id/gradle"
+mkdir -p "$cache"
+[[ $(realpath "$cache") == "$cache" ]] || exit 2
+[[ ! -L $work/.git ]] || exit 2
+mounts=(--ro-bind "$work/.git" "$work/.git")
+# These directories can contain other checkouts and private agent settings.
+for dir in .claude .codex .agents; do
+  if [[ -L $work/$dir ]]; then exit 2; fi
+  if [[ -e $work/$dir ]]; then mounts+=(--tmpfs "$work/$dir" --remount-ro "$work/$dir"); fi
+done
+if [[ $work != "$root" ]]; then mounts+=(--ro-bind "$root/.git" "$root/.git"); fi
+exec /usr/bin/bwrap --unshare-all --die-with-parent --new-session --clearenv \
+  --ro-bind /usr /usr --ro-bind /etc /etc --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib /lib64 \
+  --proc /proc --dev /dev --tmpfs /tmp --tmpfs /run \
+  --bind "$work" "$work" "${mounts[@]}" --chdir "$work" \
+  --ro-bind "$home/Android/Sdk" "$home/Android/Sdk" \
+  --ro-bind "$home/.gradle/caches/modules-2" /deps/modules-2 \
+  --ro-bind "$home/.gradle/wrapper/dists" /distributions \
+  --ro-bind "$home/.m2/repository/org/robolectric" "$home/.m2/repository/org/robolectric" \
+  --bind "$cache" "$home/.gradle" \
+  --setenv HOME "$home" --setenv USER "$(id -un)" --setenv PATH /usr/bin --setenv LANG C.UTF-8 \
+  --setenv ANDROID_HOME "$home/Android/Sdk" --setenv GRADLE_RO_DEP_CACHE /deps \
+  --setenv JAVA_HOME "/usr/lib/jvm/java-$java-openjdk" \
+  /usr/bin/bash -ec '
+    mkdir -p ~/.gradle/wrapper/dists
+    cp -rn /distributions/gradle-*-bin ~/.gradle/wrapper/dists/
+    exec ./gradlew --offline --no-daemon --max-workers=5 "$@"
+  ' verify "${args[@]}"

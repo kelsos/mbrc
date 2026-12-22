@@ -45,6 +45,11 @@ Screenshot tests live in `app/src/screenshotTest/kotlin/`. For intentional UI ch
 
 For R8 or resource shrinking changes, exercise a minified release build. Verify widget callbacks, which Glance constructs through reflection.
 
+On Linux hosts with the protected offline verifier, see [local Android checks](docs/local-android-checks.md).
+Use `scripts/mbrc-check verify quick` for offline module tests and assembly. See the [verification skill](.agents/skills/mbrc-check/SKILL.md) for command selection. With explicit permission for a disposable
+emulator, `scripts/mbrc-check verify smoke` builds and verifies the Library journey in isolation.
+Never grant standing execution permission to a checkout-controlled script.
+
 ## Translations and releases
 
 - Follow [TRANSLATING.md](TRANSLATING.md) for localized strings and plurals. Preserve format arguments and check repeated labels across modules.

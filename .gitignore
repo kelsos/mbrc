@@ -52,3 +52,5 @@ replay_pid*.log
 signing.env
 /scripts/*.jks
 /screenshots/
+/.codex/
+/.claude/worktrees/

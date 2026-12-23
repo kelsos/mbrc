@@ -1,7 +1,7 @@
 package com.kelsos.mbrc.core.ui.compose
 
 import android.content.Context
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
@@ -48,6 +48,7 @@ class FastScrollbarTest {
 
   private val failNextJump = AtomicBoolean()
   private var rowClicks = 0
+  private var longPresses = 0
 
   @Test
   fun `refreshable lists without a known total do not offer fast scrolling`() {
@@ -183,6 +184,46 @@ class FastScrollbarTest {
     composeRule.onNodeWithTag(LIST).performTouchInput { swipeUp() }
     composeRule.onNodeWithTag(FAST_SCROLLBAR_THUMB_TAG).performTouchInput { click() }
     composeRule.runOnIdle { assertWithMessage("row clicks").that(rowClicks).isEqualTo(1) }
+  }
+
+  @Test
+  fun `holding the visible thumb before dragging does not long press the row`() {
+    showList(LARGE_LIBRARY)
+    val thumb = composeRule.onNodeWithTag(FAST_SCROLLBAR_THUMB_TAG)
+    thumb.performTouchInput { down(Offset(right - 1f, center.y)) }
+    composeRule.mainClock.advanceTimeBy(1_000)
+    thumb.performTouchInput {
+      moveBy(Offset(0f, DRAG_STEP_PX * DRAG_STEPS))
+      up()
+    }
+    composeRule.waitUntil(timeoutMillis = 5_000) {
+      composeRule.onAllNodesWithText("row ${LARGE_LIBRARY - 1}").fetchSemanticsNodes().isNotEmpty()
+    }
+    assertWithMessage("row long presses").that(longPresses).isEqualTo(0)
+    assertWithMessage("row clicks").that(rowClicks).isEqualTo(0)
+  }
+
+  @Test
+  fun `the last row stays visible when loaded rows grow taller than their placeholders`() {
+    composeRule.setContent {
+      PagingListScreen(
+        items = jumpableRows(LARGE_LIBRARY),
+        listId = LIST,
+        key = { it },
+        placeholder = { ListRowPlaceholder() }
+      ) { Text("row $it", Modifier.height(96.dp)) }
+    }
+    composeRule.waitUntil(timeoutMillis = 5_000) {
+      composeRule.onAllNodesWithText("row 0").fetchSemanticsNodes().isNotEmpty()
+    }
+    composeRule.onNodeWithTag(FAST_SCROLLBAR_THUMB_TAG).performTouchInput {
+      down(center)
+      moveBy(Offset(0f, DRAG_STEP_PX * DRAG_STEPS))
+      up()
+    }
+    composeRule.waitUntil(timeoutMillis = 5_000) {
+      composeRule.onAllNodesWithText("row ${LARGE_LIBRARY - 1}").fetchSemanticsNodes().isNotEmpty()
+    }
   }
 
   @Test
@@ -337,7 +378,10 @@ class FastScrollbarTest {
   private fun RowText(index: Int) {
     Text(
       text = "row $index",
-      modifier = Modifier.fillMaxWidth().height(ROW_HEIGHT).clickable { rowClicks++ }
+      modifier = Modifier.fillMaxWidth().height(ROW_HEIGHT).combinedClickable(
+        onClick = { rowClicks++ },
+        onLongClick = { longPresses++ }
+      )
     )
   }
 

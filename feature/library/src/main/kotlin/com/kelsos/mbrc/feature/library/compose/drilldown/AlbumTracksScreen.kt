@@ -36,11 +36,13 @@ import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.kelsos.mbrc.core.queue.Queue
 import com.kelsos.mbrc.core.ui.compose.EmptyScreen
+import com.kelsos.mbrc.core.ui.compose.ErrorScreen
 import com.kelsos.mbrc.core.ui.compose.ListRowPlaceholder
 import com.kelsos.mbrc.core.ui.compose.LoadingScreen
 import com.kelsos.mbrc.core.ui.compose.NavigationIconType
 import com.kelsos.mbrc.core.ui.compose.QueueResultEffect
 import com.kelsos.mbrc.core.ui.compose.ScreenScaffold
+import com.kelsos.mbrc.core.ui.compose.UnloadedSlot
 import com.kelsos.mbrc.core.ui.compose.pagedItemKey
 import com.kelsos.mbrc.feature.library.R
 import com.kelsos.mbrc.feature.library.albums.AlbumInfo
@@ -84,6 +86,14 @@ fun AlbumTracksScreen(
           LoadingScreen(modifier = Modifier.weight(1f))
         }
 
+        is LoadState.Error if tracks.itemCount == 0 -> {
+          ErrorScreen(
+            message = stringResource(com.kelsos.mbrc.core.ui.R.string.paging_load_failed),
+            modifier = Modifier.weight(1f),
+            onRetry = tracks::retry
+          )
+        }
+
         is LoadState.NotLoading if tracks.itemCount == 0 -> {
           EmptyScreen(
             message = stringResource(R.string.common_empty_no_tracks),
@@ -123,7 +133,9 @@ fun AlbumTracksScreen(
                   showCover = false,
                   showAlbum = false
                 )
-              } ?: ListRowPlaceholder(showSubtitle = true, showCover = false)
+              } ?: UnloadedSlot(tracks) {
+                ListRowPlaceholder(showSubtitle = true, showCover = false)
+              }
             }
           }
         }

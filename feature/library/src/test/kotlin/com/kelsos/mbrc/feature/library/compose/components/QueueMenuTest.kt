@@ -1,7 +1,10 @@
 package com.kelsos.mbrc.feature.library.compose.components
 
 import android.content.Context
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -9,6 +12,7 @@ import androidx.compose.ui.test.isPopup
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
@@ -20,6 +24,7 @@ import com.kelsos.mbrc.core.data.library.artist.Artist
 import com.kelsos.mbrc.core.data.library.genre.Genre
 import com.kelsos.mbrc.core.data.library.track.Track
 import com.kelsos.mbrc.core.queue.Queue
+import com.kelsos.mbrc.core.ui.compose.ListRowPlaceholder
 import com.kelsos.mbrc.feature.library.R
 import org.junit.Rule
 import org.junit.Test
@@ -37,6 +42,21 @@ class QueueMenuTest {
   private val play = context.getString(R.string.menu_play)
   private val queueNext = context.getString(R.string.menu_queue_next)
   private val queueLast = context.getString(R.string.menu_queue_last)
+
+  @Test
+  fun `one line placeholder matches an artist row with overflow actions`() {
+    composeRule.setContent {
+      Column {
+        ListRowPlaceholder(Modifier.testTag("placeholder"))
+        ArtistListItem(Artist("Artist", 1), onClick = {}, onQueue = {}, Modifier.testTag("artist"))
+      }
+    }
+
+    fun height(tag: String) =
+      composeRule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.height
+
+    assertThat(height("placeholder")).isEqualTo(height("artist"))
+  }
 
   @Test
   fun `an artist row offers play, queue next and queue last`() {

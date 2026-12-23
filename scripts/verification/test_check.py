@@ -303,6 +303,53 @@ class LauncherTest(unittest.TestCase):
         ):
             self.assertEqual(host["plan"]("verify quick", self.root), ["testAll", host["BUILD"]])
 
+    def test_quick_runs_everything_for_changes_outside_modules(self):
+        source = "core/ui/src/example.kt"
+        focused = [":core:ui:testDebugUnitTest", host["BUILD"]]
+        everything = ["testAll", host["BUILD"]]
+        for other, expected in (
+            ("docs/guide.md", focused),
+            ("scripts/mbrc-check", focused),
+            ("CHANGELOG.md", focused),
+            ("config/detekt/detekt.yml", everything),
+            ("baselineprofile/src/Journeys.kt", everything),
+            ("gradlew", everything),
+        ):
+            files = source + "\0" + other + "\0"
+            with patch.dict(
+                host["plan"].__globals__,
+                git=lambda *a, files=files: files,
+                modules=lambda _: ["app", "core:ui"],
+            ):
+                self.assertEqual(host["plan"]("verify quick", self.root), expected, other)
+
+    def test_unregistered_directory_leaves_no_state(self):
+        for command in (["doctor"], ["cleanup"], ["cleanup", "cache"], ["report", "latest"]):
+            with patch.dict("os.environ", HOME=str(self.root)):
+                result = subprocess.run(
+                    [CLI, *command], cwd=self.root, capture_output=True, check=False
+                )
+            self.assertEqual(result.returncode, 2 if command[0] == "report" else 3, command)
+            self.assertFalse((self.root / ".cache").exists(), command)
+
+    def test_cache_cleanup_is_limited_to_own_gradle_directory(self):
+        outside = self.root / "outside"
+        outside.mkdir()
+        (outside / "keep").touch()
+        state = self.root / "state"
+        state.mkdir()
+        (state / "latest.json").touch()
+        self.assertEqual(host["cleanup_cache"](state), 0)
+        (state / "gradle").symlink_to(outside)
+        with self.assertRaisesRegex(host["Failure"], "unsafe-cache-directory"):
+            host["cleanup_cache"](state)
+        self.assertTrue((outside / "keep").exists())
+        (state / "gradle").unlink()
+        (state / "gradle/caches").mkdir(parents=True)
+        self.assertEqual(host["cleanup_cache"](state), 1)
+        self.assertFalse((state / "gradle").exists())
+        self.assertTrue((state / "latest.json").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

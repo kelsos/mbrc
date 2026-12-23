@@ -41,6 +41,12 @@ ENV = {
     "GIT_CONFIG_NOSYSTEM": "1",
     "GIT_CONFIG_GLOBAL": "/dev/null",
 }
+HINTS = {
+    3: "Check the checkout, installed verifier and doctor prerequisites.",
+    4: "Check task status and test results with the offline verifier.",
+    5: "Check guest identity and app navigation before retrying in a fresh guest.",
+    6: "Check resources and retry only after the previous run stops.",
+}
 
 
 class Failure(Exception):
@@ -235,6 +241,12 @@ def unit_task(module):
     return f":{module}:test{variant}UnitTest"
 
 
+def affects_build(path):
+    return not path.startswith(("docs/", "scripts/", ".agents/", ".github/")) and not (
+        path.endswith(".md") and "/" not in path
+    )
+
+
 def plan(command, work):
     tasks = TASKS[command]
     if command != "verify quick":
@@ -242,16 +254,10 @@ def plan(command, work):
     files = set(git("diff", "--no-ext-diff", "--name-only", "-z", "HEAD").split("\0"))
     files.update(git("ls-files", "-o", "--exclude-standard", "-z").split("\0"))
     files.update(git("diff", "--no-ext-diff", "--name-only", "-z", "main...HEAD").split("\0"))
-    changed = [
-        m
-        for m in modules(work)
-        if any(path.startswith(m.replace(":", "/") + "/") for path in files)
-    ]
-    shared = any(
-        path.startswith(("build-logic/", "gradle/"))
-        or path in ("build.gradle.kts", "settings.gradle.kts", "gradle.properties")
-        for path in files
-    )
+    files.discard("")
+    prefixes = {m: m.replace(":", "/") + "/" for m in modules(work)}
+    changed = [m for m, prefix in prefixes.items() if any(p.startswith(prefix) for p in files)]
+    shared = any(affects_build(p) and not p.startswith(tuple(prefixes.values())) for p in files)
     checks = [unit_task(m) for m in changed] if changed and not shared else ["testAll"]
     return [*checks, BUILD]
 
@@ -533,6 +539,15 @@ def cleanup(state):
     return removed
 
 
+def cleanup_cache(state):
+    cache = state / "gradle"
+    if not cache.exists() and not cache.is_symlink():
+        return 0
+    require(cache.resolve() == cache and cache.is_dir(), "unsafe-cache-directory")
+    shutil.rmtree(cache)
+    return 1
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--dry-run", action="store_true")
@@ -540,7 +555,7 @@ def main():
     parser.add_argument(
         "command",
         nargs="+",
-        help="doctor, build, test all|fast-scroll, verify quick|smoke|full, report latest, cleanup",
+        help="doctor, build, test all|fast-scroll, verify quick|smoke|full, report latest, cleanup, cleanup cache",
     )
     args = parser.parse_args()
     command = " ".join(args.command)
@@ -549,6 +564,7 @@ def main():
         "doctor",
         "report latest",
         "cleanup",
+        "cleanup cache",
     }:
         parser.error("unknown verification command")
     if args.dry_run:
@@ -570,7 +586,6 @@ def main():
     os.umask(0o077)
     identity = hashlib.sha256(os.fsencode(Path.cwd())).hexdigest()[:16]
     state = Path.home() / ".cache/mbrc-check" / identity
-    state.mkdir(parents=True, exist_ok=True)
     latest = state / "latest.json"
     if command == "report latest":
         if not latest.is_file():
@@ -580,15 +595,25 @@ def main():
     report = {"schema": 1, "command": command, "checkout": identity, "ok": False}
     report["run"] = uuid.uuid4().hex
     started = time.monotonic()
+    try:
+        checkout()
+    except (Failure, OSError, sp.SubprocessError) as err:
+        # Leave no state behind for directories that are not registered checkouts.
+        error = str(err) if isinstance(err, Failure) else type(err).__name__
+        report.update(error=error, exit_code=3, hint=HINTS[3])
+        report["seconds"] = round(time.monotonic() - started, 2)
+        print(json.dumps(report, sort_keys=True))
+        return 3
+    state.mkdir(parents=True, exist_ok=True)
     with (state / "lock").open("a") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             parser.error("checkout busy")
         try:
-            if command == "cleanup":
-                checkout()
-                print(json.dumps({"removed": cleanup(state)}))
+            if command in ("cleanup", "cleanup cache"):
+                clean = cleanup if command == "cleanup" else cleanup_cache
+                print(json.dumps({"removed": clean(state)}))
                 return 0
             execute(command, report, state)
             report["ok"] = True
@@ -599,12 +624,7 @@ def main():
         except (OSError, sp.SubprocessError, ValueError, KeyError, TypeError, ET.ParseError) as err:
             report.update(error=type(err).__name__, exit_code=3)
         if "exit_code" in report:
-            report["hint"] = {
-                3: "Check the checkout, installed verifier and doctor prerequisites.",
-                4: "Check task status and test results with the offline verifier.",
-                5: "Check guest identity and app navigation before retrying in a fresh guest.",
-                6: "Check resources and retry only after the previous run stops.",
-            }[report["exit_code"]]
+            report["hint"] = HINTS[report["exit_code"]]
         report["seconds"] = round(time.monotonic() - started, 2)
         output = json.dumps(report, sort_keys=True)
         with tempfile.NamedTemporaryFile(mode="w", dir=state, delete=False) as tmp:

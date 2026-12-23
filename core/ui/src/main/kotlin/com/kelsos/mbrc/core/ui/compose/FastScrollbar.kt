@@ -39,9 +39,11 @@ import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.PointerInputModifierNode
 import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -50,6 +52,7 @@ const val FAST_SCROLLBAR_THUMB_TAG = "fast_scrollbar_thumb"
 
 @Stable
 class FastScrollbarState {
+  internal var pendingEnd by mutableStateOf<Int?>(null)
   var isDragging: Boolean by mutableStateOf(false)
     internal set
 }
@@ -102,6 +105,7 @@ private fun FastScrollbar(
       .then(ShareRowTouches)
   ) {
     val density = LocalDensity.current
+    val direction = LocalLayoutDirection.current
     val travelPx by rememberUpdatedState(
       with(density) { (maxHeight - THUMB_HEIGHT).toPx() }.coerceAtLeast(0f)
     )
@@ -129,13 +133,14 @@ private fun FastScrollbar(
           .size(width = THUMB_TOUCH_WIDTH, height = THUMB_HEIGHT)
           .testTag(FAST_SCROLLBAR_THUMB_TAG)
           .systemGestureExclusion()
-          .pointerInput(target, state) {
+          .pointerInput(target, state, direction) {
             awaitEachGesture {
               val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-              val start = awaitThumbDrag(down) ?: return@awaitEachGesture
+              val start = awaitThumbDrag(down, direction) ?: return@awaitEachGesture
               dragProgress = target.progress(currentItemCount)
               var pointerProgress = dragProgress
               val initialRow = target.rowAt(dragProgress, currentItemCount)
+              state.pendingEnd = null
               state.isDragging = true
               try {
                 dragThumb(down, start) { movement, released ->
@@ -145,7 +150,8 @@ private fun FastScrollbar(
                   if (!released) return@dragThumb
                   val progress = snapToEdge(dragProgress, travelPx)
                   val row = target.rowAt(progress, currentItemCount)
-                  if (row != initialRow) {
+                  if (currentItemCount > 0 && row != initialRow) {
+                    if (progress == 1f) state.pendingEnd = currentItemCount - 1
                     target.requestRow(row)
                   }
                 }
@@ -220,8 +226,12 @@ private suspend fun AwaitPointerEventScope.dragThumb(
 }
 
 private suspend fun AwaitPointerEventScope.awaitThumbDrag(
-  down: PointerInputChange
+  down: PointerInputChange,
+  direction: LayoutDirection
 ): PointerInputChange? {
+  val x = down.position.x
+  val fromEnd = if (direction == LayoutDirection.Ltr) size.width - x else x
+  if (fromEnd <= THUMB_WIDTH.roundToPx()) down.consume()
   val slop = viewConfiguration.touchSlop
   var change = nextThumbEvent(down) ?: return null
   while (change.pressed && (change.position - down.position).getDistance() <= slop) {
@@ -236,7 +246,7 @@ private suspend fun AwaitPointerEventScope.nextThumbEvent(
 ): PointerInputChange? = awaitPointerEvent(PointerEventPass.Initial).changes.singleOrNull()
   ?.takeIf { it.id == down.id && !it.isConsumed }
 
-// The thumb consumes vertical drags only. Let the row behind it receive taps.
+// Outside the painted thumb, taps pass through the wider drag target to row actions.
 private data object ShareRowTouches : ModifierNodeElement<SharedTouchNode>() {
   override fun create() = SharedTouchNode()
 

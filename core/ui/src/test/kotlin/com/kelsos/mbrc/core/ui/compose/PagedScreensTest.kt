@@ -2,6 +2,7 @@ package com.kelsos.mbrc.core.ui.compose
 
 import android.content.Context
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -111,6 +112,25 @@ class PagedScreensTest {
     composeRule.onAllNodesWithText(retry).onFirst().performClick()
 
     composeRule.onNodeWithText("row ${PAGE_SIZE + 1}").assertExists()
+  }
+
+  @Test
+  fun `an unloaded slot retries a failed track page below a header without a footer`() {
+    composeRule.setContent {
+      val tracks = pagedRows(failingPage = 1, placeholders = true)
+      LazyColumn {
+        item { Text("Album") }
+        items(tracks.itemCount) { index ->
+          tracks[index]?.let { RowText(it) } ?: UnloadedSlot(tracks) {
+            ListRowPlaceholder(showSubtitle = true, showCover = false)
+          }
+        }
+      }
+    }
+
+    composeRule.onNode(hasScrollToNodeAction()).performScrollToIndex(PAGE_SIZE + 1)
+    composeRule.onAllNodesWithText(retry).onFirst().performClick()
+    composeRule.onNodeWithText("row $PAGE_SIZE").assertExists()
   }
 
   @Composable

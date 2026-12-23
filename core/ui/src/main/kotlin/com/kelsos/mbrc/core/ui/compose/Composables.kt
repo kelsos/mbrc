@@ -45,8 +45,10 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -64,6 +66,7 @@ import androidx.paging.compose.LazyPagingItems
 import com.kelsos.mbrc.core.common.layout.WindowWidthClass
 import com.kelsos.mbrc.core.ui.R
 import com.kelsos.mbrc.core.ui.layout.windowWidthClass
+import kotlinx.coroutines.flow.first
 
 /**
  * Smallest album grid cell for the current window.
@@ -553,6 +556,9 @@ private fun <T : Any> PagedColumn(
       }
     }
     if (fastScrollEnabled) {
+      RestoreLoadedEnd(scrollbarState, items, { listState.isScrollInProgress }) {
+        listState.requestScrollToItem(it)
+      }
       ScrollPreview(
         state = scrollbarState,
         visibleItems = { listState.layoutInfo.visibleItemsInfo.size },
@@ -607,6 +613,9 @@ private fun <T : Any> PagedGrid(
         }
       }
     }
+    RestoreLoadedEnd(scrollbarState, items, { gridState.isScrollInProgress }) {
+      gridState.requestScrollToItem(it)
+    }
     ScrollPreview(
       state = scrollbarState,
       visibleItems = { gridState.layoutInfo.visibleItemsInfo.size },
@@ -623,13 +632,30 @@ private fun <T : Any> PagedGrid(
   }
 }
 
+/** Taller loaded rows can push the requested end beyond the placeholder viewport. */
+@Composable
+private fun <T : Any> RestoreLoadedEnd(
+  state: FastScrollbarState,
+  items: LazyPagingItems<T>,
+  scrolling: () -> Boolean,
+  request: (Int) -> Unit
+) {
+  val end = state.pendingEnd ?: return
+  LaunchedEffect(state, end) {
+    fun cancelled() = scrolling() || items.itemCount != end + 1 || items.loadState.hasError
+    snapshotFlow { cancelled() || items.peek(end) != null }.first { it }
+    if (!cancelled() && state.pendingEnd == end) request(end)
+    state.pendingEnd = null
+  }
+}
+
 /**
  * A slot whose row has not loaded: [content], with a retry over it once a page load has
  * failed. In a list with placeholders the append footer sits after the full count, thousands of
  * rows away from the slots that failed, and a prepend after a jump has no footer at all.
  */
 @Composable
-private fun <T : Any> UnloadedSlot(items: LazyPagingItems<T>, content: @Composable () -> Unit) {
+fun <T : Any> UnloadedSlot(items: LazyPagingItems<T>, content: @Composable () -> Unit) {
   Box(contentAlignment = Alignment.Center) {
     content()
     if (items.loadState.hasError) {
@@ -736,7 +762,7 @@ fun GridCellPlaceholder(modifier: Modifier = Modifier) {
 private const val PLACEHOLDER_TITLE_FRACTION = 0.65f
 private const val PLACEHOLDER_SUBTITLE_FRACTION = 0.45f
 
-private val ONE_LINE_ROW_HEIGHT = 56.dp
+private val ONE_LINE_ROW_HEIGHT = 64.dp
 private val TWO_LINE_ROW_HEIGHT = 72.dp
 private val GRID_CELL_CAPTION_HEIGHT = 44.dp
 

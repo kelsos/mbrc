@@ -16,8 +16,10 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Before
@@ -314,23 +316,27 @@ class ConnectionManagerViewModelTest : KoinTest {
   }
 
   @Test
-  fun `stopScanning should set scanningState to Idle`() = runTest(testDispatcher) {
-    coEvery { repository.discover() } coAnswers {
-      // Simulate long running operation
-      kotlinx.coroutines.delay(10000)
-      DiscoveryStop.NotFound
-    }
+  fun `stopScanning cancels the active scan and repeated taps start only one`() =
+    runTest(testDispatcher) {
+      var cancelled = false
+      coEvery { repository.discover() } coAnswers {
+        try {
+          awaitCancellation()
+        } finally {
+          cancelled = true
+        }
+      }
 
-    viewModel.startScanning()
-
-    viewModel.scanningState.test {
-      assertThat(awaitItem()).isEqualTo(ScanningState.Scanning)
-
+      viewModel.startScanning()
+      viewModel.startScanning()
+      runCurrent()
+      coVerify(exactly = 1) { repository.discover() }
       viewModel.stopScanning()
+      runCurrent()
 
-      assertThat(awaitItem()).isEqualTo(ScanningState.Idle)
+      assertThat(cancelled).isTrue()
+      assertThat(viewModel.scanningState.value).isEqualTo(ScanningState.Idle)
     }
-  }
 
   // endregion
 

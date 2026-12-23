@@ -5,6 +5,8 @@ import com.kelsos.mbrc.core.common.data.ConnectionSettings
 sealed interface DiscoveryStop {
   object NoWifi : DiscoveryStop
 
+  object Unreachable : DiscoveryStop
+
   object NotFound : DiscoveryStop
 
   /**

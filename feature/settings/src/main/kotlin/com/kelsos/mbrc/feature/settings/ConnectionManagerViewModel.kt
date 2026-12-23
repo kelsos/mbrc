@@ -10,6 +10,7 @@ import com.kelsos.mbrc.core.common.utilities.coroutines.AppCoroutineDispatchers
 import com.kelsos.mbrc.core.networking.discovery.DiscoveryStop
 import com.kelsos.mbrc.feature.settings.domain.ConnectionRepository
 import com.kelsos.mbrc.feature.settings.domain.DefaultConnectionSwitcher
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -71,6 +72,7 @@ class ConnectionManagerViewModel(
   val dialogState: StateFlow<ConnectionDialogState> = _dialogState.asStateFlow()
 
   // Scanning state
+  private var scanJob: Job? = null
   private val _scanningState = MutableStateFlow<ScanningState>(ScanningState.Idle)
   val scanningState: StateFlow<ScanningState> = _scanningState.asStateFlow()
 
@@ -144,10 +146,11 @@ class ConnectionManagerViewModel(
    * Starts network discovery for MusicBee plugin.
    */
   fun startScanning() {
+    if (scanJob?.isActive == true) return
     _scanningState.value = ScanningState.Scanning
     _fabExpanded.value = false
 
-    viewModelScope.launch(dispatchers.network) {
+    scanJob = viewModelScope.launch(dispatchers.network) {
       val result = repository.discover()
       _scanningState.value = ScanningState.Idle
       _discoveryEvents.emit(result)
@@ -158,6 +161,7 @@ class ConnectionManagerViewModel(
    * Stops/cancels network scanning.
    */
   fun stopScanning() {
+    scanJob?.cancel()
     _scanningState.value = ScanningState.Idle
   }
 

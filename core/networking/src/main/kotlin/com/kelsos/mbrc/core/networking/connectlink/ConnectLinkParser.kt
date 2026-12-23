@@ -135,6 +135,9 @@ object ConnectLinkParser {
   }.getOrNull()
 
   /** Strict dotted-quad parsing, so nothing in the link can trigger a DNS lookup. */
+  internal fun isLocalAddress(address: String): Boolean =
+    parseIpv4(address)?.let(::isPrivate) == true
+
   private fun parseIpv4(address: String): List<Int>? {
     val octets = address.split('.')
     if (octets.size != IPV4_OCTETS || !octets.all(OCTET::matches)) {

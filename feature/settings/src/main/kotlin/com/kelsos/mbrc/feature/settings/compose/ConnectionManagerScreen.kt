@@ -112,6 +112,7 @@ fun ConnectionManagerScreen(
   val noWifiMessage = stringResource(R.string.connection_manager_discovery_no_wifi)
   val localNetworkDeniedMessage =
     stringResource(R.string.connection_manager_discovery_local_network_denied)
+  val unreachableMessage = stringResource(R.string.connect_link_unreachable_title)
   val notFoundMessage = stringResource(R.string.connection_manager_discovery_not_found)
   // LocalResources rather than LocalContext.current.resources: the latter is not invalidated by a
   // configuration change, so the snackbar could be built from stale resources.
@@ -145,6 +146,8 @@ fun ConnectionManagerScreen(
     viewModel.discoveryEvents.collect { event ->
       val message = when (event) {
         DiscoveryStop.NoWifi -> noWifiMessage
+
+        DiscoveryStop.Unreachable -> unreachableMessage
 
         DiscoveryStop.NotFound -> notFoundMessage
 

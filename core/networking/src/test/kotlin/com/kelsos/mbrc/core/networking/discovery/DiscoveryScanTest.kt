@@ -8,6 +8,7 @@ import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.kelsos.mbrc.core.common.test.coroutineTestTimeout
 import com.kelsos.mbrc.core.networking.LocalNetworkAccess
+import com.kelsos.mbrc.core.networking.connectlink.PluginProbe
 import com.kelsos.mbrc.core.networking.protocol.Clock
 import com.squareup.moshi.Moshi
 import io.mockk.every
@@ -23,11 +24,14 @@ import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.Timeout
@@ -51,6 +55,7 @@ class DiscoveryScanTest {
 
   private val wifiManager: WifiManager = mockk(relaxed = true)
   private val connectivityManager: ConnectivityManager = mockk()
+  private var probe = PluginProbe { _, _ -> true }
   private val clock = FakeClock()
   private val socket = FakeMulticastSocket(clock, TEST_TIMING.responseTimeoutMs.toLong())
 
@@ -65,6 +70,120 @@ class DiscoveryScanTest {
     assertThat(settings.first().address).isEqualTo("192.168.1.55")
     assertThat(settings.first().port).isEqualTo(3000)
     assertThat(settings.first().name).isEqualTo("Desktop")
+  }
+
+  @Test
+  fun `only the verified sender is offered on the advertised port`() {
+    val calls = mutableListOf<Pair<String, Int>>()
+    probe = PluginProbe { address, port ->
+      check(socket.closed)
+      calls += address to port
+      address == "192.168.1.77"
+    }
+    socket.answer(notify("10.0.0.5", 3001, "Desktop"), from = "192.168.1.77")
+
+    val host = (scan() as DiscoveryStop.Complete).settings.single()
+
+    assertThat(calls).containsExactly("10.0.0.5" to 3001, "192.168.1.77" to 3001).inOrder()
+    assertThat(host.address).isEqualTo("192.168.1.77")
+    assertThat(host.name).isEqualTo("Desktop")
+  }
+
+  @Test
+  fun `an answering advertised address skips sender verification`() {
+    probe = PluginProbe { address, _ ->
+      check(address == "10.0.0.5")
+      true
+    }
+    socket.answer(notify("10.0.0.5", 3000, "Desktop"))
+    assertThat((scan() as DiscoveryStop.Complete).first.address).isEqualTo("10.0.0.5")
+  }
+
+  @Test
+  fun `a non MusicBee response is distinct from silence and never probed twice`() {
+    var attempts = 0
+    probe = PluginProbe { _, _ ->
+      attempts++
+      false
+    }
+    repeat(2) { socket.answer(notify("192.168.1.55", 3000, "Desktop")) }
+    assertThat(scan()).isEqualTo(DiscoveryStop.Unreachable)
+    assertThat(attempts).isEqualTo(1)
+  }
+
+  @Test
+  fun `a slow adapter cannot hide another host or prevent sender fallback`() = runTest {
+    val replies = listOf(
+      Announcement(DiscoveryMessage("Desktop", "10.0.0.5", 3000), "192.168.1.55"),
+      Announcement(DiscoveryMessage("Laptop", "192.168.1.56", 3000), "192.168.1.56")
+    )
+    val result = verifyAnnouncements(replies) { address, _ ->
+      if (address == "10.0.0.5") awaitCancellation()
+      true
+    }
+    assertThat((result as DiscoveryStop.Complete).settings.map { it.address })
+      .containsExactly("192.168.1.55", "192.168.1.56")
+      .inOrder()
+    assertThat(testScheduler.currentTime).isEqualTo(PROBE_ROUND_MS)
+  }
+
+  @Test
+  fun `cancelling verification never probes the fallback`() = runTest {
+    val started = CompletableDeferred<Unit>()
+    val reply = Announcement(DiscoveryMessage("Desktop", "10.0.0.5", 3000), "192.168.1.55")
+    val job = launch {
+      verifyAnnouncements(listOf(reply)) { address, _ ->
+        check(address == "10.0.0.5")
+        started.complete(Unit)
+        awaitCancellation()
+      }
+    }
+    started.await()
+    job.cancelAndJoin()
+    assertThat(job.isCancelled).isTrue()
+  }
+
+  @Test
+  fun `only valid ports and local addresses reach the probe`() {
+    listOf(0, 1, 65535, 65536).forEach {
+      socket.answer(notify("host.example", it, "Desktop"), from = "192.168.1.55")
+    }
+    probe = PluginProbe { address, port ->
+      check(address == "192.168.1.55" && port in 1..65535)
+      true
+    }
+    val hosts = (scan() as DiscoveryStop.Complete).settings
+    assertThat(hosts.map { it.port }).containsExactly(1, 65535)
+  }
+
+  @Test
+  fun `a burst of announcements is bounded`() {
+    val limit = RemoteServiceDiscoveryImpl.MAX_ANNOUNCEMENTS
+    repeat(limit + 1) { socket.answer(notify("192.168.1.55", it + 1, "Desktop")) }
+    val hosts = (scan() as DiscoveryStop.Complete).settings
+    assertThat(hosts.map { it.port }).containsExactlyElementsIn(1..limit).inOrder()
+  }
+
+  @Test
+  fun `slow hosts cannot consume the time reserved for later hosts`() = runTest {
+    val replies = (1..5).map {
+      val address = "192.168.1.$it"
+      Announcement(DiscoveryMessage("Desktop", address, 3000), address)
+    }
+    val result = verifyAnnouncements(replies) { address, _ ->
+      if (address != "192.168.1.5") awaitCancellation()
+      true
+    }
+    assertThat((result as DiscoveryStop.Complete).settings.single().address)
+      .isEqualTo("192.168.1.5")
+    assertThat(testScheduler.currentTime).isAtMost(PROBE_ROUND_MS)
+  }
+
+  @Test
+  fun `failed multicast membership still closes the socket`() {
+    socket.failMembership = true
+    assertThat(scan()).isEqualTo(DiscoveryStop.NotFound)
+    assertThat(socket.closed).isTrue()
   }
 
   @Test
@@ -120,6 +239,7 @@ class DiscoveryScanTest {
   @Test
   fun `a malformed response does not end the scan`() {
     socket.answer("not json at all")
+    socket.answer("""{"context":"notify","port":"bad"}""")
     socket.answer(notify(address = "192.168.1.55", port = 3000, name = "Desktop"))
 
     val settings = (scan() as DiscoveryStop.Complete).settings
@@ -313,7 +433,8 @@ class DiscoveryScanTest {
     sockets,
     interfaces,
     TEST_TIMING,
-    clock
+    clock,
+    probe
   )
 
   private fun wired(
@@ -381,7 +502,10 @@ class DiscoveryScanTest {
       readTimeout = timeout
     }
 
+    var failMembership = false
+
     override fun joinGroup(group: InetAddress) {
+      if (failMembership) throw SocketException("join failed")
       joined = group
     }
 
@@ -406,6 +530,7 @@ class DiscoveryScanTest {
     }
 
     override fun leaveGroup(group: InetAddress) {
+      if (failMembership) throw SocketException("leave failed")
       leftGroup = true
     }
 

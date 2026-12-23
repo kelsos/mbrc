@@ -28,7 +28,8 @@ class RemoteServiceDiscoveryImplTest {
     mockk(relaxed = true),
     mockk(relaxed = true),
     DiscoveryTiming.SHIPPED,
-    { 0L }
+    { 0L },
+    { _, _ -> error("Unexpected probe") }
   )
 
   private fun onWifi(connected: Boolean) {

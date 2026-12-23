@@ -316,6 +316,18 @@ class ConnectionRepositoryTest : KoinTest {
   }
 
   @Test
+  fun unreachableHostsPreserveTheWorkingDefault() = runTest(testDispatcher) {
+    val (_, withoutId) = generateSettings(1)
+    repository.save(withoutId.single())
+    val original = checkNotNull(repository.getDefault())
+    coEvery { discovery.discover() } returns DiscoveryStop.Unreachable
+
+    assertThat(repository.discover()).isEqualTo(DiscoveryStop.Unreachable)
+    assertThat(repository.getDefault()).isEqualTo(original)
+    assertThat(repository.count()).isEqualTo(1)
+  }
+
+  @Test
   fun anUnsuccessfulDiscoveryIsReportedUnchanged() {
     runTest(testDispatcher) {
       coEvery { discovery.discover() } returns DiscoveryStop.NotFound

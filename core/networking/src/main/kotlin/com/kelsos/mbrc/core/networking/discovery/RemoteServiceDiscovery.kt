@@ -4,8 +4,10 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.wifi.WifiManager
 import com.kelsos.mbrc.core.networking.LocalNetworkAccess
+import com.kelsos.mbrc.core.networking.connectlink.PluginProbe
 import com.kelsos.mbrc.core.networking.protocol.Clock
 import com.kelsos.mbrc.core.networking.protocol.base.Protocol
+import com.squareup.moshi.JsonDataException
 import com.squareup.moshi.Moshi
 import java.io.IOException
 import java.net.DatagramPacket
@@ -95,7 +97,8 @@ class RemoteServiceDiscoveryImpl(
   private val sockets: MulticastSockets,
   private val networkInterfaces: NetworkInterfaces,
   private val timing: DiscoveryTiming,
-  private val clock: Clock
+  private val clock: Clock,
+  private val probe: PluginProbe
 ) : RemoteServiceDiscovery {
   private val adapter = moshi.adapter(DiscoveryMessage::class.java)
 
@@ -121,10 +124,9 @@ class RemoteServiceDiscoveryImpl(
     val group = InetAddress.getByName(DISCOVERY_ADDRESS)
     var socket: MulticastSocket? = null
     try {
-      socket = sockets.bind(MULTICAST_PORT).apply {
-        soTimeout = timing.responseTimeoutMs
-        joinGroup(group)
-      }
+      socket = sockets.bind(MULTICAST_PORT)
+      socket.soTimeout = timing.responseTimeoutMs
+      socket.joinGroup(group)
       broadcastDiscovery(socket, group, address)
 
       return block(socket)
@@ -134,9 +136,10 @@ class RemoteServiceDiscoveryImpl(
     } finally {
       try {
         socket?.leaveGroup(group)
-        socket?.close()
       } catch (e: IOException) {
         Timber.v("While cleaning up the discovery %s", e.message)
+      } finally {
+        socket?.close()
       }
     }
   }
@@ -146,7 +149,7 @@ class RemoteServiceDiscoveryImpl(
    * [DiscoveryTiming.collectionWindowMs]. Re-broadcasts the discovery packet every
    * [DiscoveryTiming.rebroadcastIntervalMs] to combat UDP/multicast packet loss on
    * multi-host LANs (the original single-broadcast scan often missed
-   * peers on the first try). De-duplicates by `(address, port)`.
+   * peers on the first try). Retains distinct senders for fallback.
    *
    * Returns early [DiscoveryTiming.postFirstGatherMs] after the first NOTIFY arrives
    * — siblings on the same LAN typically answer within ~1s of each
@@ -160,8 +163,8 @@ class RemoteServiceDiscoveryImpl(
   private suspend fun collectNotifyMessages(
     socket: MulticastSocket,
     address: String
-  ): List<DiscoveryMessage> {
-    val found = LinkedHashMap<Pair<String, Int>, DiscoveryMessage>()
+  ): List<Announcement> {
+    val found = linkedMapOf<Triple<String, Int, String>, Announcement>()
     val startTime = clock.now()
     var firstResponseAt: Long? = null
     var lastBroadcast = startTime
@@ -172,10 +175,12 @@ class RemoteServiceDiscoveryImpl(
       if (now - startTime >= timing.collectionWindowMs) break
       if (firstResponseAt != null && now - firstResponseAt >= timing.postFirstGatherMs) break
 
-      val message = getDiscoveryMessage(socket)
-      if (message != null && message.context == NOTIFY) {
-        val isNew = found.putIfAbsent(message.address to message.port, message) == null
-        if (isNew && firstResponseAt == null) {
+      val reply = getDiscoveryMessage(socket)
+      if (reply != null && reply.message.context == NOTIFY) {
+        val key = Triple(reply.message.address, reply.message.port, reply.sender)
+        found.putIfAbsent(key, reply)
+        if (found.size >= MAX_ANNOUNCEMENTS) break
+        if (firstResponseAt == null) {
           firstResponseAt = clock.now()
         }
       }
@@ -231,21 +236,16 @@ class RemoteServiceDiscoveryImpl(
   }
 
   private suspend fun waitForServiceNotification(address: String): DiscoveryStop {
-    return useMulticastLock(manager.createMulticastLock("locked")) {
-      useMulticastSocket(address) { socket ->
-        val messages = collectNotifyMessages(socket, address)
-
-        return@useMulticastSocket if (messages.isNotEmpty()) {
-          DiscoveryStop.Complete(messages.map { it.toConnection() })
-        } else {
-          DiscoveryStop.NotFound
-        }
-      }
+    val announcements = useMulticastLock(manager.createMulticastLock("locked")) {
+      useMulticastSocket(address) { socket -> collectNotifyMessages(socket, address) }
     }
+    return verifyAnnouncements(announcements, probe)
   }
 
-  private fun getDiscoveryMessage(socket: MulticastSocket): DiscoveryMessage? = try {
+  private fun getDiscoveryMessage(socket: MulticastSocket): Announcement? = try {
     socket.discoveryMessage()
+  } catch (_: JsonDataException) {
+    null
   } catch (_: SocketTimeoutException) {
     null
   } catch (e: IOException) {
@@ -277,7 +277,7 @@ class RemoteServiceDiscoveryImpl(
     return capabilities?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
   }
 
-  private fun MulticastSocket.discoveryMessage(): DiscoveryMessage? {
+  private fun MulticastSocket.discoveryMessage(): Announcement? {
     val buffer = ByteArray(BUFFER_SIZE)
     val packet = DatagramPacket(buffer, buffer.size)
     receive(packet)
@@ -293,16 +293,13 @@ class RemoteServiceDiscoveryImpl(
       packet.address?.hostAddress,
       packet.port
     )
-    if (discoveryMessage != null && discoveryMessage.address.isEmpty()) {
-      Timber.w("Received discovery message with empty address, using sender address")
-      return discoveryMessage.copy(address = packet.address?.hostAddress.orEmpty())
-    }
-    return discoveryMessage
+    return discoveryMessage?.let { Announcement(it, packet.address?.hostAddress.orEmpty()) }
   }
 
   private class SocketCreationFailedException(cause: Throwable) : IOException(cause)
 
   companion object {
+    internal const val MAX_ANNOUNCEMENTS = 32
     private const val BUFFER_SIZE = 1024
     private const val NOTIFY = "notify"
     private const val MULTICAST_PORT = 45345

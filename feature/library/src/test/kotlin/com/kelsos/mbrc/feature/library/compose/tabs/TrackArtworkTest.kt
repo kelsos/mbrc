@@ -41,4 +41,28 @@ class TrackArtworkTest {
     assertThat(moveTo(0..99)).containsExactly(false, true).inOrder()
     assertThat(moveTo(50..149)).containsExactly(true)
   }
+
+  @Test
+  fun `a second jump during deferral restores artwork readiness for the final page`() {
+    var loaded by mutableStateOf(0..99)
+    val states = mutableListOf<Pair<IntRange, Boolean>>()
+    composeRule.setContent {
+      val page = loaded
+      val ready = rememberTrackArtworkReady(page).value
+      SideEffect {
+        states.add(page to ready)
+        if (page == 500..599 && !ready) loaded = 900..999
+      }
+    }
+
+    composeRule.runOnIdle { loaded = 500..599 }
+    composeRule.waitForIdle()
+
+    assertThat(states.distinct()).containsExactly(
+      0..99 to true,
+      500..599 to false,
+      900..999 to false,
+      900..999 to true
+    ).inOrder()
+  }
 }

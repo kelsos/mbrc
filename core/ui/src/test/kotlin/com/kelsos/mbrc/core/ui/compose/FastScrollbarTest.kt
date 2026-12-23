@@ -136,6 +136,29 @@ class FastScrollbarTest {
   }
 
   @Test
+  fun `releasing beyond either endpoint tolerates a small movement back toward the list`() {
+    showList(LARGE_LIBRARY)
+    val thumb = composeRule.onNodeWithTag(FAST_SCROLLBAR_THUMB_TAG)
+    val height = composeRule.onNodeWithTag(LIST).fetchSemanticsNode().boundsInRoot.height
+
+    fun dragPastEdge(distance: Float, expectedRow: Int) {
+      thumb.performTouchInput {
+        down(center)
+        moveBy(Offset(0f, distance))
+        moveBy(Offset(0f, -distance * 0.01f))
+        up()
+      }
+      composeRule.waitUntil(timeoutMillis = 5_000) {
+        composeRule.onAllNodesWithText("row $expectedRow").fetchSemanticsNodes().isNotEmpty()
+      }
+      awaitLoadsSettled()
+    }
+
+    dragPastEdge(height, LARGE_LIBRARY - 1)
+    dragPastEdge(-height, 0)
+  }
+
+  @Test
   fun `reversing a distant preview restores loaded rows without jumping`() {
     showList(LARGE_LIBRARY)
     composeRule.onNodeWithTag(LIST).performTouchInput { swipeUp() }

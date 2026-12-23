@@ -134,12 +134,14 @@ private fun FastScrollbar(
               val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
               val start = awaitThumbDrag(down) ?: return@awaitEachGesture
               dragProgress = target.progress(currentItemCount)
+              var pointerProgress = dragProgress
               val initialRow = target.rowAt(dragProgress, currentItemCount)
               state.isDragging = true
               try {
                 dragThumb(down, start) { movement, released ->
                   if (travelPx <= 0f) return@dragThumb
-                  dragProgress = (dragProgress + movement / travelPx).coerceIn(0f, 1f)
+                  pointerProgress += movement / travelPx
+                  dragProgress = pointerProgress.coerceIn(0f, 1f)
                   if (!released) return@dragThumb
                   val progress = snapToEdge(dragProgress, travelPx)
                   val row = target.rowAt(progress, currentItemCount)

@@ -15,9 +15,7 @@ class SectionIndex(counts: List<SectionCount>, order: SortOrder) {
     val ordered = if (order == SortOrder.DESC) counts.asReversed() else counts
     for (count in ordered) {
       require(count.size > 0)
-      val label = count.initial.takeIf {
-        it.isNotEmpty() && Character.isLetter(it.codePointAt(0))
-      } ?: "#"
+      val label = sectionLabel(count.initial)
       if (labels.lastOrNull() != label) {
         starts.add(position)
         labels.add(label)
@@ -31,13 +29,23 @@ class SectionIndex(counts: List<SectionCount>, order: SortOrder) {
     val match = starts.binarySearch(position.coerceAtLeast(0))
     return labels[if (match >= 0) match else -match - 2]
   }
+
+  private fun sectionLabel(initial: String): String {
+    if (initial.isEmpty()) return "#"
+    val codePoint = initial.codePointAt(0)
+    return if (Character.isLetter(codePoint)) {
+      String(Character.toChars(Character.toUpperCase(codePoint)))
+    } else {
+      "#"
+    }
+  }
 }
 
 fun Flow<List<SectionCount>>.indexSections(order: SortOrder): Flow<SectionIndex> =
   map { SectionIndex(it, order) }
 
 internal const val SECTION_COUNTS =
-  "SELECT UPPER(SUBSTR(sortKey, 1, 1)) AS initial, COUNT(*) AS size FROM ("
+  "SELECT SUBSTR(sortKey, 1, 1) COLLATE NOCASE AS initial, COUNT(*) AS size FROM ("
 internal const val SECTION_ORDER = ") GROUP BY initial ORDER BY initial COLLATE NOCASE"
 internal const val ARTIST_KEY =
   "CASE WHEN LOWER(artist) LIKE 'the %' THEN SUBSTR(artist, 5) ELSE artist END"

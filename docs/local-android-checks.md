@@ -11,12 +11,13 @@ Run from the root of a registered checkout on a Linux host with the project's pr
 | `scripts/mbrc-check verify quick --dry-run` | Preview tasks and guest usage without building, writing reports or touching ADB. |
 | `scripts/mbrc-check verify quick` | Test directly changed modules and build githubDebug. No emulator. |
 | `scripts/mbrc-check cleanup` | Remove abandoned APK staging directories for this checkout under the run lock. Keeps reports, caches and devices. |
+| `scripts/mbrc-check cleanup cache` | Delete this checkout's private Gradle cache under the run lock. The next build is cold. |
 | `scripts/mbrc-check verify smoke` | Build and verify navigation in a fresh emulator. |
 | `scripts/mbrc-check verify full` | Run verifyLocalAll and assemble, then run the same isolated smoke check. |
 | `scripts/mbrc-check report latest` | Print this checkout's most recent JSON result without running checks. |
 | `python3 -I scripts/verification/test_check.py` | Exercise the CLI and guest guardrails with local fixtures and mocks. |
 
-Quick mode compares the branch to local `main` and includes uncommitted and untracked paths. Shared build changes or no module matches select all unit tests. Use full verification for downstream consumers of a changed module.
+Quick mode compares the branch to local `main` and includes uncommitted and untracked paths. Changes outside the modules select all unit tests, except docs, scripts, agent and CI files when a module also changed. No module matches also selects all unit tests. Use full verification for downstream consumers of a changed module.
 
 ## Optional local installation
 
@@ -26,7 +27,7 @@ From the main checkout, review the launcher, installer, guest and verifier sourc
 python3 -I scripts/verification/install.py
 ```
 
-This copies the launcher and guest to `.codex/` without changing approval rules. It refuses to overwrite installed files. It preserves any existing executable `.codex/verify`. On a fresh installation it adds the supplied offline verifier with a separate writable Gradle home per checkout. This requires locally cached wrapper distributions, dependencies and Robolectric artifacts. A fresh backend expects the Linux JDK directory layout used by this project.
+This copies the launcher and guest to `.codex/` without changing approval rules. It refuses to overwrite installed files. It preserves any existing executable `.codex/verify`. On a fresh installation it adds the supplied offline verifier with a separate writable Gradle home per checkout. This requires locally cached wrapper distributions, dependencies and Robolectric artifacts. The cache can reach several gigabytes. Run `cleanup cache` before removing a worktree, with no direct verifier run in progress. A fresh backend expects the Linux JDK directory layout used by this project.
 
 Invoke the installed launcher by its absolute path from a registered checkout root. An installation is a snapshot. Review and update it manually when the source changes. The host must protect the installation directory against agent writes. Read-only file modes alone cannot enforce that boundary. Existing permission rules still apply. The installer does not authorize unattended operation.
 

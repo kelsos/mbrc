@@ -1,7 +1,7 @@
 # Local Android verification CLI
 
 Implementation in progress. See [local Android checks](local-android-checks.md) for the working commands.
-This document also describes future capabilities. No protected launcher has been installed.
+This document also describes future capabilities.
 
 ## Goal
 
@@ -41,7 +41,7 @@ A machine-readable output option emits one versioned JSON result. Keep the publi
 - [x] Start with a small standard-library Python CLI and mocked subprocess tests. Map typed commands to the existing protected offline verifier. Preserve the current task allowlist, environment isolation and offline mode. Do not copy its host-specific paths into tracked files.
 - [x] Resolve the main checkout and registered linked worktrees under the two existing worktree roots. Verify using trusted Git with sanitized configuration. Derive a stable checkout ID from the canonical path, not the branch or HEAD. Keep a separate run ID and record HEAD, dirty state and APK digest.
 - [ ] Check the project's Java version and SDK properties. Support a clean checkout with the repository's dummy Google Services fixture in a disposable build area. Preserve existing configuration. Never copy real configuration from another worktree. Test cold checkout behavior.
-- [ ] Serialize builds per checkout. A shared writable Gradle home can leak state between branches. Give each checkout its own writable cache and debug identity, backed by read-only dependency caches. Use one consistent build environment. File a separate verifier change if isolation cannot be guaranteed with the current wrapper.
+- [x] Serialize builds per checkout. A shared writable Gradle home can leak state between branches. Give each checkout its own writable cache and debug identity, backed by read-only dependency caches. Use one consistent build environment. File a separate verifier change if isolation cannot be guaranteed with the current wrapper.
 - [ ] On incremental KSP failure, retain a short diagnosis and allow one bounded retry with fresh run-owned generated outputs. Never delete user caches or silently switch to unrestricted Gradle. Report unavailable dependencies and stop for approval.
 - [x] Validate an immutable staged copy of the expected APK, including package, debug flag and digest. Require com.kelsos.mbrc.dev. Sign only the staged GitHub debug output with the project debug key. Reject arbitrary input, uninstall and variant fallback.
 
@@ -78,8 +78,8 @@ Emit schema version, run ID, checkout ID, revision and dirty flag, scenario, fix
 
 The checkout CLI has completed real offline builds and fresh API 35 navigation checks. CI runs
 its standard-library tests and ShellCheck without a device. The optional installer preserves an
-existing verifier. Validate the fresh-install backend with real offline caches before rollout
-on another host. Existing shared writable caches and the remaining multi-worktree isolation
+existing verifier. The fresh-install backend has passed cold and warm builds, all unit tests,
+static analysis and screenshots with real offline caches on one host. Repeat this on each new host. Existing shared writable caches and the remaining multi-worktree isolation
 tests need separate review before granting unattended access.
 
 ## First review gate

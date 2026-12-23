@@ -29,7 +29,8 @@ class RemoteServiceDiscoveryImplTest {
     mockk(relaxed = true),
     DiscoveryTiming.SHIPPED,
     { 0L },
-    { _, _ -> error("Unexpected probe") }
+    { _, _ -> error("Unexpected probe") },
+    MdnsBrowser { error("Unexpected browse") }
   )
 
   private fun onWifi(connected: Boolean) {

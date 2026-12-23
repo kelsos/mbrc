@@ -1,5 +1,8 @@
 package com.kelsos.mbrc.core.networking
 
+import android.app.Application
+import android.net.ConnectivityManager
+import android.net.nsd.NsdManager
 import com.kelsos.mbrc.core.networking.api.ContentApi
 import com.kelsos.mbrc.core.networking.api.ContentApiImpl
 import com.kelsos.mbrc.core.networking.api.LibraryApi
@@ -24,12 +27,15 @@ import com.kelsos.mbrc.core.networking.data.DeserializationAdapter
 import com.kelsos.mbrc.core.networking.data.DeserializationAdapterImpl
 import com.kelsos.mbrc.core.networking.data.SerializationAdapter
 import com.kelsos.mbrc.core.networking.data.SerializationAdapterImpl
+import com.kelsos.mbrc.core.networking.discovery.AndroidMdnsBrowser
 import com.kelsos.mbrc.core.networking.discovery.DiscoveryTiming
 import com.kelsos.mbrc.core.networking.discovery.LocalInterface
+import com.kelsos.mbrc.core.networking.discovery.MdnsBrowser
 import com.kelsos.mbrc.core.networking.discovery.MulticastSockets
 import com.kelsos.mbrc.core.networking.discovery.NetworkInterfaces
 import com.kelsos.mbrc.core.networking.discovery.RemoteServiceDiscovery
 import com.kelsos.mbrc.core.networking.discovery.RemoteServiceDiscoveryImpl
+import com.kelsos.mbrc.core.networking.discovery.Subnet
 import com.kelsos.mbrc.core.networking.protocol.Clock
 import com.kelsos.mbrc.core.networking.protocol.SelfMutationConfig
 import com.kelsos.mbrc.core.networking.protocol.SelfMutationTracker
@@ -60,6 +66,7 @@ import com.kelsos.mbrc.core.networking.protocol.usecases.UserActionUseCase
 import com.kelsos.mbrc.core.networking.protocol.usecases.UserActionUseCaseImpl
 import com.kelsos.mbrc.core.networking.protocol.usecases.VolumeModifyUseCase
 import com.kelsos.mbrc.core.networking.protocol.usecases.VolumeModifyUseCaseImpl
+import java.net.Inet4Address
 import java.net.MulticastSocket
 import java.net.NetworkInterface
 import org.koin.core.module.dsl.bind
@@ -122,6 +129,14 @@ val networkingModule = module {
           addresses = networkInterface.inetAddresses.toList()
         )
       }
+    }
+  }
+  single<MdnsBrowser> {
+    val connectivity = get<ConnectivityManager>()
+    AndroidMdnsBrowser(get<Application>().getSystemService(NsdManager::class.java)) {
+      connectivity.activeNetwork?.let { connectivity.getLinkProperties(it) }
+        ?.linkAddresses?.firstOrNull { it.address is Inet4Address }
+        ?.let { Subnet(it.address as Inet4Address, it.prefixLength) }
     }
   }
   single { DiscoveryTiming.SHIPPED }

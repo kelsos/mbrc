@@ -3,6 +3,7 @@ Changelog
 
 ## [Unreleased]
 ### Added
+- Scan now also uses mDNS to find MusicBee Remote plugin 1.5.0 and later. Older plugins still work with the existing discovery method.
 - Drag the scrollbar to move quickly through long library lists and album grids. A letter shows your position as you browse.
 - MusicBee Remote now supports French, German, Greek and Japanese. The French, German and Japanese translations were machine-generated and may contain errors. They still need review by native speakers. We welcome [translation corrections](TRANSLATING.md).
 

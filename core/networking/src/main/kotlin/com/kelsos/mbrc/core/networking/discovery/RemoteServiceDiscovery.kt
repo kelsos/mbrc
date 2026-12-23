@@ -16,6 +16,8 @@ import java.net.InetAddress
 import java.net.MulticastSocket
 import java.net.SocketException
 import java.net.SocketTimeoutException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
 import okio.buffer
 import okio.source
@@ -98,7 +100,8 @@ class RemoteServiceDiscoveryImpl(
   private val networkInterfaces: NetworkInterfaces,
   private val timing: DiscoveryTiming,
   private val clock: Clock,
-  private val probe: PluginProbe
+  private val probe: PluginProbe,
+  private val mdns: MdnsBrowser
 ) : RemoteServiceDiscovery {
   private val adapter = moshi.adapter(DiscoveryMessage::class.java)
 
@@ -144,45 +147,29 @@ class RemoteServiceDiscoveryImpl(
     }
   }
 
-  /**
-   * Collects every unique NOTIFY response that arrives within
-   * [DiscoveryTiming.collectionWindowMs]. Re-broadcasts the discovery packet every
-   * [DiscoveryTiming.rebroadcastIntervalMs] to combat UDP/multicast packet loss on
-   * multi-host LANs (the original single-broadcast scan often missed
-   * peers on the first try). Retains distinct senders for fallback.
-   *
-   * Returns early [DiscoveryTiming.postFirstGatherMs] after the first NOTIFY arrives
-   * — siblings on the same LAN typically answer within ~1s of each
-   * other, so the full 4s window is only paid when nobody answers.
-   * This keeps the auto-connect cold-start path fast.
-   *
-   * Co-operative cancellation: [yield] is called between socket reads
-   * so a cancelled caller (screen left, scope torn down) doesn't pin
-   * the network thread for the rest of the window.
-   */
-  private suspend fun collectNotifyMessages(
+  private suspend fun collectAnnouncements(
     socket: MulticastSocket,
-    address: String
+    address: String,
+    scan: MdnsScan?
   ): List<Announcement> {
     val found = linkedMapOf<Triple<String, Int, String>, Announcement>()
     val startTime = clock.now()
-    var firstResponseAt: Long? = null
+    var deadline = startTime + timing.collectionWindowMs
     var lastBroadcast = startTime
 
     while (true) {
       yield()
       val now = clock.now()
-      if (now - startTime >= timing.collectionWindowMs) break
-      if (firstResponseAt != null && now - firstResponseAt >= timing.postFirstGatherMs) break
+      if (now >= deadline) break
 
       val reply = getDiscoveryMessage(socket)
       if (reply != null && reply.message.context == NOTIFY) {
         val key = Triple(reply.message.address, reply.message.port, reply.sender)
         found.putIfAbsent(key, reply)
         if (found.size >= MAX_ANNOUNCEMENTS) break
-        if (firstResponseAt == null) {
-          firstResponseAt = clock.now()
-        }
+      }
+      if (found.isNotEmpty() || !scan?.results().isNullOrEmpty()) {
+        deadline = minOf(deadline, clock.now() + timing.postFirstGatherMs)
       }
       if (clock.now() - lastBroadcast >= timing.rebroadcastIntervalMs) {
         rebroadcastDiscovery(socket, address)
@@ -190,8 +177,9 @@ class RemoteServiceDiscoveryImpl(
       }
     }
 
-    Timber.v("Discovery window closed, %d unique host(s) found", found.size)
-    return found.values.toList()
+    val services = scan?.results().orEmpty()
+    Timber.v("Discovery collected %d UDP and %d mDNS results", found.size, services.size)
+    return found.values + services.map { Announcement(it, it.address) }
   }
 
   private fun rebroadcastDiscovery(socket: MulticastSocket, address: String) {
@@ -219,27 +207,26 @@ class RemoteServiceDiscoveryImpl(
       return DiscoveryStop.NoWifi
     }
 
-    // The plugin answers to the address in the packet, so a wifi connection whose interfaces carry
-    // no IPv4 address has nothing to announce and no answer to expect.
-    val address = announceAddress()
-    if (address == null) {
-      Timber.w("Connected to wifi but no IPv4 address was found, nothing to announce")
-      return DiscoveryStop.NotFound
-    }
-
-    return try {
-      waitForServiceNotification(address)
-    } catch (e: IOException) {
-      Timber.e(e, "discovery failed")
-      DiscoveryStop.NotFound
-    }
-  }
-
-  private suspend fun waitForServiceNotification(address: String): DiscoveryStop {
     val announcements = useMulticastLock(manager.createMulticastLock("locked")) {
-      useMulticastSocket(address) { socket -> collectNotifyMessages(socket, address) }
+      mdns.start().use { scan -> collectSources(announceAddress(), scan) }
     }
     return verifyAnnouncements(announcements, probe)
+  }
+
+  private suspend fun collectSources(address: String?, scan: MdnsScan?): List<Announcement> {
+    if (address != null) {
+      try {
+        return useMulticastSocket(address) { socket -> collectAnnouncements(socket, address, scan) }
+      } catch (e: IOException) {
+        Timber.w(e, "UDP discovery unavailable")
+      }
+    }
+    if (scan == null) return emptyList()
+    withTimeoutOrNull(timing.collectionWindowMs) {
+      while (scan.results().isEmpty()) delay(timing.responseTimeoutMs.toLong())
+      delay(timing.postFirstGatherMs)
+    }
+    return scan.results().map { Announcement(it, it.address) }
   }
 
   private fun getDiscoveryMessage(socket: MulticastSocket): Announcement? = try {

@@ -55,9 +55,60 @@ class DiscoveryScanTest {
 
   private val wifiManager: WifiManager = mockk(relaxed = true)
   private val connectivityManager: ConnectivityManager = mockk()
+  private var mdns = MdnsBrowser { null }
   private var probe = PluginProbe { _, _ -> true }
   private val clock = FakeClock()
   private val socket = FakeMulticastSocket(clock, TEST_TIMING.responseTimeoutMs.toLong())
+
+  private fun browse(vararg messages: DiscoveryMessage): MdnsScan {
+    val session = mockk<MdnsScan>(relaxed = true)
+    every { session.results() } returns messages.toList()
+    mdns = MdnsBrowser { session }
+    return session
+  }
+
+  @Test
+  fun `UDP wins shared endpoints and every endpoint is verified once`() {
+    val session = browse(
+      DiscoveryMessage("Alias", "192.168.1.55", 3000),
+      DiscoveryMessage("Laptop", "192.168.1.56", 3000)
+    )
+    socket.answer(
+      """{"context":"notify","name":"PC","address":"192.168.1.55","port":3000,"protocol":"4,5,6"}"""
+    )
+    val attempts = mutableListOf<String>()
+    probe = PluginProbe { address, _ ->
+      attempts.add(address)
+      true
+    }
+
+    val hosts = (scan() as DiscoveryStop.Complete).settings
+
+    assertThat(hosts.map { it.name }).containsExactly("PC", "Laptop").inOrder()
+    assertThat(attempts).containsExactly("192.168.1.55", "192.168.1.56")
+    assertThat(socket.sent.first()).doesNotContain("protocol")
+    verify(exactly = 1) { session.close() }
+  }
+
+  @Test
+  fun `mDNS survives a UDP bind failure and keeps only verified addresses`() {
+    browse(
+      DiscoveryMessage("PC", "172.20.80.1", 3000),
+      DiscoveryMessage("PC", "192.168.1.55", 3000)
+    )
+    probe = PluginProbe { address, _ -> address == "192.168.1.55" }
+    val result = scan(sockets = { throw IOException("bind failed") })
+    assertThat((result as DiscoveryStop.Complete).settings.single().address)
+      .isEqualTo("192.168.1.55")
+  }
+
+  @Test
+  fun `mDNS alone uses the same early return window and verifies the endpoint`() {
+    browse(DiscoveryMessage("PC", "192.168.1.55", 3000))
+    probe = PluginProbe { _, _ -> false }
+    assertThat(scan()).isEqualTo(DiscoveryStop.Unreachable)
+    assertThat(clock.now()).isLessThan(TEST_TIMING.collectionWindowMs)
+  }
 
   @Test
   fun `a notify response is reported as a discovered host`() {
@@ -338,6 +389,7 @@ class DiscoveryScanTest {
    */
   @Test
   fun `a cancelled scan releases the socket instead of running the window out`() = runBlocking {
+    val session = browse()
     val endless = FakeMulticastSocket(clock, readCostMs = 0)
     onWifi(connected = true)
     val job = CoroutineScope(Dispatchers.Default).launch {
@@ -350,6 +402,7 @@ class DiscoveryScanTest {
     job.cancelAndJoin()
 
     assertThat(endless.closed).isTrue()
+    verify(exactly = 1) { session.close() }
   }
 
   @Test
@@ -434,7 +487,8 @@ class DiscoveryScanTest {
     interfaces,
     TEST_TIMING,
     clock,
-    probe
+    probe,
+    mdns
   )
 
   private fun wired(

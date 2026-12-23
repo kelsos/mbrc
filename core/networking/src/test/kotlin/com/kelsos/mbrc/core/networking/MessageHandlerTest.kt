@@ -13,6 +13,7 @@ import com.kelsos.mbrc.core.networking.client.UiMessageQueue
 import com.kelsos.mbrc.core.networking.protocol.Clock
 import com.kelsos.mbrc.core.networking.protocol.base.Protocol
 import com.kelsos.mbrc.core.networking.protocol.base.ProtocolAction
+import com.kelsos.mbrc.core.networking.protocol.base.ProtocolPayload
 import io.mockk.Runs
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -216,6 +217,7 @@ class MessageHandlerTest : KoinTest {
     val slot = slot<SocketMessage>()
     coVerify { messageQueue.queue(capture(slot)) }
     assertThat(slot.captured.context).isEqualTo(Protocol.ProtocolTag.context)
+    assertThat((slot.captured.data as ProtocolPayload).protocolVersion).isEqualTo(4)
   }
 
   @Test

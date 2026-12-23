@@ -6,6 +6,8 @@ Run from the root of a registered checkout on a Linux host with the project's pr
 | --- | --- |
 | `scripts/mbrc-check doctor` | Check required local files and KVM access. Does not boot a guest or contact ADB. |
 | `scripts/mbrc-check build` | Assemble githubDebug offline and sign a staged copy with the local project debug key. |
+| `scripts/mbrc-check build benchmark` | Assemble GitHub benchmarkRelease app and test APKs offline. |
+| `scripts/mbrc-check build profiles` | Assemble GitHub nonMinifiedRelease app and test APKs offline. |
 | `scripts/mbrc-check test all` | Run the project's testAll task. |
 | `scripts/mbrc-check test fast-scroll` | Run FastScrollbarTest on branches where the suite exists. |
 | `scripts/mbrc-check verify quick --dry-run` | Preview tasks and guest usage without building, writing reports or touching ADB. |
@@ -91,3 +93,69 @@ JSON is the default and `--json` is accepted explicitly. The JSON result include
 - For an offline build failure, use the protected verifier directly with the corresponding task to inspect its diagnostics. Never retry by silently enabling network access.
 - For a checkout lock conflict, let the other run finish. This lock does not coordinate manual Gradle runs.
 - For a boot, focus or selector failure, examine the guest checks. Never fall back to another device. A retry boots a fresh guest.
+
+
+## Performance checks before a release
+
+Refresh the baseline and startup profiles on the release candidate, then measure the
+profiled build. Run these steps from one checkout. The build commands require a reviewed
+launcher and verifier with the four performance assembly tasks. The installer preserves
+existing installations. Check the installed copies before use. A dry run only checks the plan.
+
+`scripts/mbrc-performance` is a separate manual USB command. Keep it outside unattended
+approval rules. It requires an explicit positive ADB transport ID, checks both installed
+APK hashes against the local outputs and runs one fixed instrumentation class. It never
+installs packages, clears data or publishes files. The test itself drives the UI and can
+change compilation state. The queue and profile journeys can grant local network access
+and the generator requests a library refresh.
+
+Use a dedicated, unlocked Android 14+ USB test phone with English labels. Both variants
+use the store package ID `com.kelsos.mbrc` and debug signing. Leave any personal install
+alone. The debug app's cache is separate. Use a test library with enough tracks to show
+the thumb, populated artwork and a nonempty queue. Keep the phone cool and awake.
+
+### Refresh the profiles
+
+1. Run `scripts/mbrc-check build profiles`. Set `T` to the phone's numeric
+   `transport_id` from `adb devices -l`. Check the package list before installing.
+   On an empty test device, install the two matching APKs without replacement.
+
+   ```sh
+   adb -t "$T" shell pm list packages com.kelsos.mbrc
+   adb -t "$T" install -R app/build/outputs/apk/github/nonMinifiedRelease/app-github-nonMinifiedRelease.apk
+   adb -t "$T" install -R baselineprofile/build/outputs/apk/github/nonMinifiedRelease/baselineprofile-github-nonMinifiedRelease.apk
+   ```
+
+2. Connect the test app to MusicBee and let synchronization finish. Verify Tracks has a
+   fast scrollbar. Run `scripts/mbrc-performance profiles --transport "$T"`.
+3. Require a completed run with `run.json`. Set `OUT` to the printed local directory.
+   Compare both staged files with the checked-in profiles. Investigate empty profiles,
+   unexpected package names or large losses of coverage before replacing either file.
+
+   ```sh
+   profiles=app/src/main/generated/baselineProfiles
+   diff -u "$profiles/baseline-prof.txt" "$OUT/baseline-prof.txt"
+   diff -u "$profiles/startup-prof.txt" "$OUT/startup-prof.txt"
+   ```
+
+4. After review, copy both files into `$profiles` and inspect `git diff --stat -- "$profiles"`.
+   Keep the profile refresh in a separate commit. No release task runs automatically.
+
+### Measure the resulting build
+
+Run `scripts/mbrc-check build benchmark` after the profile update. Install the matching
+pair from the same output paths with `benchmarkRelease` in place of `nonMinifiedRelease`.
+Only use replacement installs on a known disposable test pair with matching signing keys.
+Stop on signature mismatch. Verify cached content and return to Now Playing before each run.
+
+```sh
+scripts/mbrc-performance fast-scroll --transport "$T"
+scripts/mbrc-performance queue --transport "$T"
+```
+
+Fast scroll measures ten alternating drags with partial compilation. Queue measures
+cold startup and scrolling with and without precompilation. Compare the same suite,
+device, refresh rate and dataset across revisions. Use `timings.json` for sharing frame
+percentiles. Keep raw reports, traces and instrumentation output local. The runner
+leaves device artifacts in a unique directory under the test package's Android media
+directory. Use `python3 -I scripts/verification/test_performance.py` for mock tests.

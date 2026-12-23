@@ -1,5 +1,6 @@
 package com.kelsos.mbrc.baselineprofile
 
+import android.graphics.Rect
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Direction
@@ -20,12 +21,13 @@ internal const val PACKAGE_NAME = "com.kelsos.mbrc"
 internal const val NOW_PLAYING = "Now playing"
 internal const val QUEUE = "Queue"
 internal const val LIBRARY = "Library"
+internal const val TRACKS = "Tracks"
 
 /**
  * The library's tabs, each a paging source and a row of its own, so one scroll of whichever opens
  * first leaves the other three uncompiled. Albums is a grid rather than a list.
  */
-internal val LIBRARY_TABS = listOf("Genres", "Artists", "Albums", "Tracks")
+internal val LIBRARY_TABS = listOf("Genres", "Artists", "Albums", TRACKS)
 
 private const val DRAWER_BUTTON = "Open navigation drawer"
 
@@ -192,3 +194,24 @@ internal fun MacrobenchmarkScope.openDestination(label: String) {
 }
 
 private fun MacrobenchmarkScope.drawerIsOpen() = device.hasObject(By.text(DRAWER_HEADER))
+
+private const val SWIPE_STEPS = 240
+
+internal fun MacrobenchmarkScope.thumbBounds(): Rect {
+  check(device.hasObject(By.text(TRACKS).selected(true))) { "Tracks tab unavailable" }
+  val selector = By.res("fast_scrollbar_thumb").pkg(PACKAGE_NAME)
+  return checkNotNull(device.wait(Until.findObject(selector), WAIT_MILLIS)) {
+    "No fast scrollbar. Populate the Tracks cache before measuring."
+  }.visibleBounds
+}
+
+internal fun MacrobenchmarkScope.jumpToOppositeEnd(thumb: Rect) {
+  val down = thumb.centerY() < device.displayHeight / 2
+  val targetY = if (down) device.displayHeight - 1 else 0
+  check(device.swipe(thumb.centerX(), thumb.centerY(), thumb.centerX(), targetY, SWIPE_STEPS))
+  device.waitForIdle()
+  val inBottomHalf = thumbBounds().centerY() > device.displayHeight / 2
+  check(inBottomHalf == down) {
+    "Fast scroll did not reach the opposite half of the library"
+  }
+}

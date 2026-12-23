@@ -28,6 +28,8 @@ class VerificationTest(unittest.TestCase):
             ["install", "other.apk"],
             ["publish"],
             ["verify", "full", "release"],
+            ["build", "benchmark", "--transport", "1"],
+            ["profiles", "run"],
         ):
             result = subprocess.run([CLI, *args], capture_output=True, check=False)
             self.assertEqual(result.returncode, 2, args)
@@ -216,7 +218,12 @@ class LauncherTest(unittest.TestCase):
         installer["install"](self.root)
         backend = self.root / ".codex/verify"
         self.assertEqual(backend.read_bytes(), (HERE / "verify").read_bytes())
-        for arg in ("publish", "--init-script", ":app:installGithubDebug", "assembleRelease"):
+        for arg in (
+            "publish", "--init-script", ":app:installGithubDebug", "assembleRelease",
+            ":app:installGithubBenchmarkRelease", ":app:assemblePlayBenchmarkRelease",
+            ":baselineprofile:connectedGithubBenchmarkReleaseAndroidTest",
+            ":app:generateBaselineProfile",
+        ):
             result = subprocess.run([backend, arg], cwd=self.root, capture_output=True, check=False)
             self.assertEqual(result.returncode, 2, arg)
 

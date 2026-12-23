@@ -1,0 +1,128 @@
+#!/usr/bin/python3 -I
+"""Run a fixed instrumentation suite on an explicitly selected USB test device."""
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import subprocess as sp
+import tempfile
+
+APP = "com.kelsos.mbrc"
+TEST = APP + ".baselineprofile"
+SUITES = {
+    "fast-scroll": ("benchmarkRelease", "LibraryFastScrollBenchmark"),
+    "queue": ("benchmarkRelease", "QueueScrollBenchmark"),
+    "profiles": ("nonMinifiedRelease", "BaselineProfileGenerator"),
+}
+ADB = Path.home() / "Android/Sdk/platform-tools/adb"
+
+
+def require(condition, reason):
+    if not condition:
+        raise ValueError(reason)
+
+
+def artifacts(variant):
+    for module, package in (("app", APP), ("baselineprofile", TEST)):
+        folder = Path(module) / "build/outputs/apk/github" / variant
+        apk = folder / f"{module}-github-{variant}.apk"
+        require(apk.is_file(), f"Missing {apk}. Build the matching APKs first.")
+        with apk.open("rb") as stream:
+            yield package, hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def verify_device(adb, expected):
+    require(adb("get-devpath").strip().startswith("usb:"), "Select a USB device.")
+    for package, digest in expected:
+        path = adb("shell", "pm", "path", package).strip()
+        require(re.fullmatch(r"package:/data/app/[A-Za-z0-9._~=/+-]+/base\.apk", path),
+                f"Expected a single test installation of {package}.")
+        remote = adb("shell", "sha256sum", path.removeprefix("package:"))
+        require(remote.startswith(digest + " "), f"Installed {package} differs from local build.")
+
+
+def collect(adb, remote, suite, output):
+    names = adb("shell", "ls", "-1", remote).splitlines()
+    targets = ("baseline-prof", "startup-prof") if suite == "profiles" else ("benchmarkData",)
+    staged = {}
+    for target in targets:
+        suffix = ".json" if target == "benchmarkData" else ".txt"
+        matches = [n for n in names if n.endswith("-" + target + suffix)
+                   and re.fullmatch(r"[a-zA-Z0-9_.-]+", n)]
+        require(len(matches) == 1, f"Expected one fresh {target} file.")
+        body = adb("shell", "cat", remote + "/" + matches[0])
+        if suffix == ".json":
+            entries = json.loads(body)["benchmarks"]
+            require(len(entries) == (2 if suite == "queue" else 1), "Incomplete benchmark report.")
+            summary = {}
+            for entry in entries:
+                metrics = entry.get("sampledMetrics", {})
+                times = {
+                    key: {k: v for k, v in values.items() if k.lower() in ("p50", "p90", "p95", "p99")}
+                    for key, values in metrics.items()
+                    if key in ("frameDurationCpuMs", "frameOverrunMs") and values.get("runs")
+                }
+                require(times and all(times.values()), "Missing frame percentiles.")
+                require(entry["name"] not in summary, "Duplicate benchmark results.")
+                summary[entry["name"]] = times
+            staged["timings.json"] = json.dumps(summary, indent=2)
+        else:
+            require(any(re.match(r"^[HSP]*L[^;]+;", row) for row in body.splitlines()),
+                    "Missing profile rules.")
+        staged[target + suffix] = body
+    for name, body in staged.items():
+        (output / name).write_text(body)
+
+
+def run(adb, suite, output):
+    variant, test = SUITES[suite]
+    expected = dict(artifacts(variant))
+    verify_device(adb, expected.items())
+    remote = f"/sdcard/Android/media/{TEST}/mbrc-{secrets.token_hex(12)}"
+    adb("shell", "mkdir", "-p", remote)
+    result = adb("shell", "am", "instrument", "-w", "-r",
+                 "-e", "class", TEST + "." + test,
+                 "-e", "androidx.benchmark.enabledRules",
+                 "BaselineProfile" if suite == "profiles" else "Macrobenchmark",
+                 "-e", "additionalTestOutputDir", remote,
+                 TEST + "/androidx.test.runner.AndroidJUnitRunner")
+    (output / "instrumentation.txt").write_text(result)
+    count = 1 if suite == "fast-scroll" else 2
+    require(re.search(rf"OK \({count} tests?\)", result)
+            and "INSTRUMENTATION_CODE: -1" in result and "FAILURES!!!" not in result,
+            "Instrumentation failed or skipped. Inspect instrumentation.txt.")
+    collect(adb, remote, suite, output)
+    (output / "run.json").write_text(json.dumps({"suite": suite, "apk_sha256": expected}))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("suite", choices=SUITES)
+    parser.add_argument("--transport", required=True, type=int)
+    args = parser.parse_args()
+    if args.transport < 1:
+        parser.error("Expected a positive USB transport ID")
+
+    def adb(*command):
+        return sp.check_output(
+            [ADB, "-t", str(args.transport), *command],
+            env={"PATH": "/usr/bin", "HOME": str(Path.home())},
+            text=True, timeout=2400 if "instrument" in command else 30,
+        )
+
+    os.umask(0o077)
+    output = Path(tempfile.mkdtemp(prefix="mbrc-performance-"))
+    print(f"Local results in {output}", flush=True)
+    try:
+        run(adb, args.suite, output)
+    except (OSError, sp.SubprocessError, ValueError, KeyError) as error:
+        raise SystemExit(str(error)) from None
+    print("Completed", args.suite)
+
+
+if __name__ == "__main__":
+    main()

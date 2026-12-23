@@ -41,6 +41,8 @@ import androidx.compose.ui.platform.InspectorInfo
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
@@ -131,6 +133,7 @@ private fun FastScrollbar(
         contentAlignment = Alignment.CenterEnd,
         modifier = Modifier
           .size(width = THUMB_TOUCH_WIDTH, height = THUMB_HEIGHT)
+          .semantics { testTagsAsResourceId = true }
           .testTag(FAST_SCROLLBAR_THUMB_TAG)
           .systemGestureExclusion()
           .pointerInput(target, state, direction) {

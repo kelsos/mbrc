@@ -28,6 +28,14 @@ GUEST = Path(__file__).resolve().parent / "verification/guest.py"
 BUILD = ":app:assembleGithubDebug"
 TASKS = {
     "build": [BUILD],
+    "build benchmark": [
+        ":app:assembleGithubBenchmarkRelease",
+        ":baselineprofile:assembleGithubBenchmarkRelease",
+    ],
+    "build profiles": [
+        ":app:assembleGithubNonMinifiedRelease",
+        ":baselineprofile:assembleGithubNonMinifiedRelease",
+    ],
     "verify quick": [BUILD],
     "verify smoke": [BUILD],
     "verify full": ["verifyLocalAll", BUILD],
@@ -555,7 +563,7 @@ def main():
     parser.add_argument(
         "command",
         nargs="+",
-        help="doctor, build, test all|fast-scroll, verify quick|smoke|full, report latest, cleanup, cleanup cache",
+        help="doctor, build [benchmark|profiles], test all|fast-scroll, verify quick|smoke|full, report latest, cleanup, cleanup cache",
     )
     args = parser.parse_args()
     command = " ".join(args.command)

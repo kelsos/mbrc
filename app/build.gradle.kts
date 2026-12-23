@@ -1,3 +1,4 @@
+import com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension
 import java.io.FileInputStream
 import java.text.SimpleDateFormat
 import java.util.*
@@ -230,6 +231,15 @@ android {
     }
 
     create("github") {}
+  }
+
+  buildTypes.configureEach {
+    if (name == "benchmarkRelease" || name == "nonMinifiedRelease") {
+      configure<CrashlyticsExtension> {
+        mappingFileUploadEnabled = false
+        nativeSymbolUploadEnabled = false
+      }
+    }
   }
 
   packaging {

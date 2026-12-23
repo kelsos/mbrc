@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""Run a fixed instrumentation suite on an explicitly selected USB test device."""
+"""Run a fixed instrumentation suite on an explicitly selected test device."""
 
 import argparse
 import hashlib
@@ -35,14 +35,44 @@ def artifacts(variant):
             yield package, hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def verify_device(adb, expected):
-    require(adb("get-devpath").strip().startswith("usb:"), "Select a USB device.")
+def verify_device(adb, expected, *, paired=False):
+    if paired:
+        serial = adb("get-serialno").strip()
+        require(serial.endswith("._adb-tls-connect._tcp"), "Select a paired TLS transport.")
+    else:
+        require(adb("get-devpath").strip().startswith("usb:"), "Select a USB device.")
     for package, digest in expected:
         path = adb("shell", "pm", "path", package).strip()
         require(re.fullmatch(r"package:/data/app/[A-Za-z0-9._~=/+-]+/base\.apk", path),
                 f"Expected a single test installation of {package}.")
         remote = adb("shell", "sha256sum", path.removeprefix("package:"))
         require(remote.startswith(digest + " "), f"Installed {package} differs from local build.")
+
+
+def summarize(body, suite):
+    entries = json.loads(body)["benchmarks"]
+    require(len(entries) == (2 if suite == "queue" else 1), "Incomplete benchmark report.")
+    summary = {}
+    for entry in entries:
+        metrics = entry.get("sampledMetrics", {})
+        times = {
+            key: {k: v for k, v in values.items() if k.lower() in ("p50", "p90", "p95", "p99")}
+            for key, values in metrics.items()
+            if key in ("frameDurationCpuMs", "frameOverrunMs") and values.get("runs")
+        }
+        require(times and all(times.values()), "Missing frame percentiles.")
+        require(entry["name"] not in summary, "Duplicate benchmark results.")
+        if "frameOverrunMs" in times:
+            runs = metrics["frameOverrunMs"]["runs"]
+            require(all(runs), "Missing frame samples.")
+            total = sum(len(run) for run in runs)
+            late = sum(ms > 0 for run in runs for ms in run)
+            times["frames"] = {"total": total, "late": late, "latePercent": round(100 * late / total, 2)}
+        startup = entry.get("metrics", {}).get("timeToInitialDisplayMs", {}).get("median")
+        if startup is not None:
+            times["medianStartupMs"] = startup
+        summary[entry["name"]] = times
+    return summary
 
 
 def collect(adb, remote, suite, output):
@@ -56,19 +86,7 @@ def collect(adb, remote, suite, output):
         require(len(matches) == 1, f"Expected one fresh {target} file.")
         body = adb("shell", "cat", remote + "/" + matches[0])
         if suffix == ".json":
-            entries = json.loads(body)["benchmarks"]
-            require(len(entries) == (2 if suite == "queue" else 1), "Incomplete benchmark report.")
-            summary = {}
-            for entry in entries:
-                metrics = entry.get("sampledMetrics", {})
-                times = {
-                    key: {k: v for k, v in values.items() if k.lower() in ("p50", "p90", "p95", "p99")}
-                    for key, values in metrics.items()
-                    if key in ("frameDurationCpuMs", "frameOverrunMs") and values.get("runs")
-                }
-                require(times and all(times.values()), "Missing frame percentiles.")
-                require(entry["name"] not in summary, "Duplicate benchmark results.")
-                summary[entry["name"]] = times
+            summary = summarize(body, suite)
             staged["timings.json"] = json.dumps(summary, indent=2)
         else:
             require(any(re.match(r"^[HSP]*L[^;]+;", row) for row in body.splitlines()),
@@ -78,10 +96,10 @@ def collect(adb, remote, suite, output):
         (output / name).write_text(body)
 
 
-def run(adb, suite, output):
+def run(adb, suite, output, *, paired=False):
     variant, test = SUITES[suite]
     expected = dict(artifacts(variant))
-    verify_device(adb, expected.items())
+    verify_device(adb, expected.items(), paired=paired)
     remote = f"/sdcard/Android/media/{TEST}/mbrc-{secrets.token_hex(12)}"
     adb("shell", "mkdir", "-p", remote)
     result = adb("shell", "am", "instrument", "-w", "-r",
@@ -103,9 +121,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("suite", choices=SUITES)
     parser.add_argument("--transport", required=True, type=int)
+    parser.add_argument("--paired-wireless", action="store_true",
+                        help="Require a previously paired ADB TLS transport instead of USB")
     args = parser.parse_args()
     if args.transport < 1:
-        parser.error("Expected a positive USB transport ID")
+        parser.error("Expected a positive ADB transport ID")
 
     def adb(*command):
         return sp.check_output(
@@ -118,7 +138,7 @@ def main():
     output = Path(tempfile.mkdtemp(prefix="mbrc-performance-"))
     print(f"Local results in {output}", flush=True)
     try:
-        run(adb, args.suite, output)
+        run(adb, args.suite, output, paired=args.paired_wireless)
     except (OSError, sp.SubprocessError, ValueError, KeyError) as error:
         raise SystemExit(str(error)) from None
     print("Completed", args.suite)

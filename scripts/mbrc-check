@@ -42,6 +42,7 @@ TASKS = {
     "test all": ["testAll"],
     "test fast-scroll": [":core:ui:testDebugUnitTest", "--tests", "*FastScrollbarTest"],
 }
+TASKS["build performance"] = TASKS["build benchmark"] + TASKS["build profiles"]
 ENV = {
     "PATH": "/usr/bin",
     "HOME": str(Path.home()),
@@ -563,7 +564,7 @@ def main():
     parser.add_argument(
         "command",
         nargs="+",
-        help="doctor, build [benchmark|profiles], test all|fast-scroll, verify quick|smoke|full, report latest, cleanup, cleanup cache",
+        help="doctor, build [benchmark|profiles|performance], test all|fast-scroll, verify quick|smoke|full, report latest, cleanup, cleanup cache",
     )
     args = parser.parse_args()
     command = " ".join(args.command)

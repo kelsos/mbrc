@@ -60,6 +60,14 @@ class SectionIndexTest {
   }
 
   @Test
+  fun `section labels follow SQLite nocase ordering before display casing`() = runTest {
+    val dao = database.genreDao()
+    val names = listOf("Αγάπη", "βροχή", "Été", "z", "Βροχή", "αγάπη", "école", "ß", "A", "a")
+    dao.insertAll(names.map { GenreEntity(it) })
+    dao.genreSections().assertSections("A", "A", "Z", "É", "ß", "É", "Α", "Β", "Α", "Β")
+  }
+
+  @Test
   fun `album counts use the same grouping as the browser`() = runTest {
     val dao = database.albumDao()
     dao.insert(

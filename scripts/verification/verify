@@ -18,6 +18,8 @@ args=()
 while (( $# )); do
   case "$1" in
     verifyLocalAll|testAll|staticAnalysisAll|:collectSarifReports|:koverXmlReportUnit|koverHtmlReportUnit|:app:assembleGithubDebug|:app:testGithubDebugScreenshotTestDefaultTestSuite|--continue) ;;
+    :app:assembleGithubBenchmarkRelease|:baselineprofile:assembleGithubBenchmarkRelease) ;;
+    :app:assembleGithubNonMinifiedRelease|:baselineprofile:assembleGithubNonMinifiedRelease) ;;
     --tests)
       [[ ${2-} =~ ^[a-zA-Z0-9_.*$]+$ ]] || exit 2
       args+=("$1"); shift ;;

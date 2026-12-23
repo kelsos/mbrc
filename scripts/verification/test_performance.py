@@ -57,6 +57,17 @@ class PerformanceTest(unittest.TestCase):
                 f":{module}:assembleGithub{variant}" for module in ("app", "baselineprofile")
             ])
 
+    def test_both_variants_share_a_single_build(self):
+        plan = json.loads(subprocess.check_output(
+            [SCRIPTS / "mbrc-check", "build", "performance", "--dry-run"]
+        ))
+        self.assertFalse(plan["emulator"])
+        self.assertEqual(plan["tasks"], [
+            f":{module}:assembleGithub{variant}Release"
+            for variant in ("Benchmark", "NonMinified")
+            for module in ("app", "baselineprofile")
+        ])
+
     def test_reject_implicit_device_and_unknown_suites(self):
         for args in (["queue"], ["profiles", "--transport", "0"],
                      ["fast-scroll", "--transport", "-1"], ["shell", "--transport", "1"]):
@@ -76,12 +87,29 @@ class PerformanceTest(unittest.TestCase):
                 run(adb, "fast-scroll", self.out)
             self.assertFalse(any("instrument" in call.args for call in adb.call_args_list))
 
+    def test_wireless_requires_explicit_paired_transport(self):
+        for serial in ("emulator-5554", "192.0.2.1:5555", "unknown", "usb:1-1"):
+            with self.assertRaises(ValueError):
+                run(Mock(return_value=serial), "fast-scroll", self.out, paired=True)
+
+        def paired_device(*args):
+            if args == ("get-serialno",):
+                return "adb-test-device._adb-tls-connect._tcp"
+            if args == ("get-devpath",):
+                return "unknown"
+            return self.device(*args)
+
+        with self.assertRaises(ValueError):
+            run(paired_device, "fast-scroll", self.out)
+        run(paired_device, "fast-scroll", self.out, paired=True)
+        self.assertTrue((self.out / "run.json").exists())
+
     def test_benchmark(self):
         run(self.adb, "fast-scroll", self.out)
         self.artifacts.assert_called_once_with("benchmarkRelease")
         self.assertEqual((self.out / "benchmarkData.json").read_text(), METRICS)
         summary = json.loads((self.out / "timings.json").read_text())
-        self.assertEqual(summary, {"jump": {"frameOverrunMs": {"P95": 1}}})
+        self.assertEqual(summary["jump"]["frameOverrunMs"], {"P95": 1})
         self.assertTrue(any(TEST + ".LibraryFastScrollBenchmark" in c.args
                             for c in self.adb.call_args_list))
 
@@ -106,6 +134,15 @@ class PerformanceTest(unittest.TestCase):
         self.artifacts.assert_called_once_with("nonMinifiedRelease")
         for name in ("baseline-prof.txt", "startup-prof.txt"):
             self.assertEqual((self.out / name).read_text(), self.files["suite-" + name])
+
+    def test_count_late_frames_across_unequal_runs(self):
+        data = METRICS.replace("[[1]]", "[[-1,0],[1]]")
+        summary = runner["summarize"](data, "fast-scroll")
+        self.assertEqual(summary["jump"]["frames"], {"total": 3, "late": 1, "latePercent": 33.33})
+
+    def test_reject_empty_frame_run(self):
+        with self.assertRaises(ValueError):
+            runner["summarize"](METRICS.replace("[[1]]", "[[]]"), "fast-scroll")
 
     def test_missing_percentiles_fail(self):
         self.files = {"test-benchmarkData.json": METRICS.replace('"P95"', '"unknown"')}

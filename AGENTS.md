@@ -52,7 +52,7 @@ Never grant standing execution permission to a checkout-controlled script.
 
 ## Translations and releases
 
-Before tagging a release, [refresh and review baseline and startup profiles](docs/local-android-checks.md#performance-checks-before-a-release), then benchmark the resulting build. Keep USB device operations separate from offline verification.
+Before tagging a release, [refresh and review baseline and startup profiles](docs/local-android-checks.md#performance-checks-before-a-release), then benchmark the resulting build. Keep device operations separate from offline verification.
 
 - Follow [TRANSLATING.md](TRANSLATING.md) for localized strings and plurals. Preserve format arguments and check repeated labels across modules.
 - Keep [CHANGELOG.md](CHANGELOG.md) and [What’s New](app/src/main/res/raw/changelog.xml) in sync. Identify machine-translated languages that still need native review and invite corrections.

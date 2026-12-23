@@ -145,11 +145,20 @@ internal fun MacrobenchmarkScope.dismissWhatsNew() {
   device.waitForIdle()
 }
 
-/** Opens a library tab by its label, if the tab row is on screen. */
+private const val NAVIGATION_ATTEMPTS = 3
+
+private fun selectedTab(label: String) =
+  By.selected(true).hasDescendant(By.text(label)).pkg(PACKAGE_NAME)
+
 internal fun MacrobenchmarkScope.openTab(label: String) {
-  device.wait(Until.hasObject(By.text(label)), WAIT_MILLIS)
-  runCatching { device.findObject(By.text(label))?.click() }
-  device.waitForIdle()
+  repeat(NAVIGATION_ATTEMPTS) {
+    if (device.hasObject(selectedTab(label))) return
+    val tab = device.wait(Until.findObject(By.text(label).pkg(PACKAGE_NAME)), WAIT_MILLIS)
+    runCatching { tab?.click() }
+    device.waitForIdle()
+    if (device.wait(Until.hasObject(selectedTab(label)), WAIT_MILLIS)) return
+  }
+  error("Library tab did not become selected: $label")
 }
 
 /**
@@ -171,34 +180,31 @@ internal fun MacrobenchmarkScope.scrollCurrentList(times: Int = 3) {
   }
 }
 
-/**
- * Navigates through the drawer, opening it first from the hamburger. The drawer is modal at every
- * width, so a missing hamburger means the journey is lost and fails the run rather than silently
- * skipping the destination and profiling less than it claims to.
- *
- * Both ends are waited on against the drawer's header, which is the one piece of it that is not
- * also a screen title. Tapping the hamburger toggles, so a tap arriving while the drawer is still
- * closing from the previous destination reopens it and leaves the journey stuck behind it, and
- * waitForIdle returns too early to prevent that on its own.
- */
 internal fun MacrobenchmarkScope.openDestination(label: String) {
-  if (!drawerIsOpen()) {
-    checkNotNull(device.findObject(By.desc(DRAWER_BUTTON))) {
-      "No drawer button on screen on the way to $label"
-    }.click()
-    device.wait(Until.hasObject(By.text(label)), WAIT_MILLIS)
+  val header = By.text(DRAWER_HEADER).pkg(PACKAGE_NAME)
+  val destination = By.text(label).pkg(PACKAGE_NAME)
+  repeat(NAVIGATION_ATTEMPTS) {
+    if (!device.hasObject(header)) {
+      val button = device.wait(Until.findObject(By.desc(DRAWER_BUTTON)), WAIT_MILLIS)
+      runCatching { button?.click() }
+    }
+    if (!device.wait(Until.hasObject(header), WAIT_MILLIS)) return@repeat
+    device.waitForIdle()
+    runCatching { device.findObject(destination)?.click() }
+    if (device.wait(Until.gone(header), WAIT_MILLIS)) {
+      device.waitForIdle()
+      if (device.wait(Until.hasObject(destination), WAIT_MILLIS)) return
+    }
   }
-  runCatching { device.findObject(By.text(label))?.click() }
-  device.wait(Until.gone(By.text(DRAWER_HEADER)), WAIT_MILLIS)
-  device.waitForIdle()
+  error("Drawer navigation failed: $label")
 }
-
-private fun MacrobenchmarkScope.drawerIsOpen() = device.hasObject(By.text(DRAWER_HEADER))
 
 private const val SWIPE_STEPS = 240
 
 internal fun MacrobenchmarkScope.thumbBounds(): Rect {
-  check(device.hasObject(By.text(TRACKS).selected(true))) { "Tracks tab unavailable" }
+  check(device.wait(Until.hasObject(selectedTab(TRACKS)), WAIT_MILLIS)) {
+    "Tracks tab unavailable"
+  }
   val selector = By.res("fast_scrollbar_thumb").pkg(PACKAGE_NAME)
   return checkNotNull(device.wait(Until.findObject(selector), WAIT_MILLIS)) {
     "No fast scrollbar. Populate the Tracks cache before measuring."

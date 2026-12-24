@@ -89,6 +89,8 @@
   <string name="setting_half_star_rating_summary">0.5 刻みの評価を有効にします (0.5、1.5 など)</string>
   <string name="setting_show_rating_on_player">プレーヤーに評価を表示</string>
   <string name="setting_show_rating_on_player_summary">プレーヤー画面の曲情報の下に星の評価を表示します</string>
+  <string name="setting_show_album_artist">プレーヤーにアルバムアーティストを表示</string>
+  <string name="setting_show_album_artist_summary">曲にアルバムアーティストがある場合、プレーヤー、歌詞、ミニプレーヤーで曲のアーティストの代わりに表示します</string>
   <string name="setting_keep_screen_on">画面をオンのままにする</string>
   <string name="setting_keep_screen_on_never">しない</string>
   <string name="setting_keep_screen_on_while_charging">充電中のみ</string>

@@ -58,6 +58,7 @@ class SettingsScreenWiringTest {
     every { trackDefaultAction } returns MutableStateFlow(TrackAction.PlayNow)
     every { halfStarRatingEnabled } returns MutableStateFlow(true)
     every { showRatingOnPlayerEnabled } returns MutableStateFlow(false)
+    every { showAlbumArtistEnabled } returns MutableStateFlow(false)
     every { visibleDialog } returns this@SettingsScreenWiringTest.visibleDialog
   }
 
@@ -117,6 +118,17 @@ class SettingsScreenWiringTest {
       .performClick()
 
     verify(exactly = 1) { viewModel.updateDebugLogging(true) }
+  }
+
+  @Test
+  fun `turning on the album artist saves the new value`() {
+    showSettings()
+
+    composeRule.onNodeWithText(context.getString(R.string.setting_show_album_artist))
+      .performScrollTo()
+      .performClick()
+
+    verify(exactly = 1) { viewModel.updateShowAlbumArtist(true) }
   }
 
   @Test

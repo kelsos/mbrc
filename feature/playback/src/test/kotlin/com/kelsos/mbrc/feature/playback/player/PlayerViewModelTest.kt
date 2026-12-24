@@ -38,6 +38,7 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 import org.koin.test.KoinTest
 import org.koin.test.inject
+import org.robolectric.shadows.ShadowLooper
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -49,6 +50,7 @@ class PlayerViewModelTest : KoinTest {
   private val playerStatusFlow = MutableStateFlow(PlayerStatusModel())
   private val trackDetailsFlow = MutableStateFlow(TrackDetails.EMPTY)
   private val showRatingOnPlayerFlow = MutableStateFlow(false)
+  private val showAlbumArtistFlow = MutableStateFlow(false)
 
   private val testModule = module {
     single<AppStateFlow> {
@@ -66,6 +68,7 @@ class PlayerViewModelTest : KoinTest {
     single<SettingsManager> {
       mockk(relaxed = true) {
         every { showRatingOnPlayerFlow } returns this@PlayerViewModelTest.showRatingOnPlayerFlow
+        every { showAlbumArtistFlow } returns this@PlayerViewModelTest.showAlbumArtistFlow
       }
     }
     singleOf(::PlayerViewModel)
@@ -525,6 +528,32 @@ class PlayerViewModelTest : KoinTest {
       assertThat(item.composer).isEqualTo("Test Composer")
     }
   }
+
+  @Test
+  fun `displayArtist starts with the known track artist instead of an empty line`() {
+    playingTrackFlow.value = BasicTrackInfo(artist = "Track Artist")
+
+    assertThat(viewModel.displayArtist.value).isEqualTo("Track Artist")
+  }
+
+  @Test
+  fun `displayArtist switches to the album artist and back with the setting`() =
+    runTest(testDispatcher) {
+      playingTrackFlow.value = BasicTrackInfo(artist = "Track Artist")
+      trackDetailsFlow.value = TrackDetails(albumArtist = "Album Artist")
+
+      viewModel.displayArtist.test {
+        assertThat(awaitItem()).isEqualTo("Track Artist")
+
+        showAlbumArtistFlow.value = true
+        ShadowLooper.idleMainLooper()
+        assertThat(awaitItem()).isEqualTo("Album Artist")
+
+        showAlbumArtistFlow.value = false
+        ShadowLooper.idleMainLooper()
+        assertThat(awaitItem()).isEqualTo("Track Artist")
+      }
+    }
 
   @Test
   fun `trackRating should update when app state emits new rating`() = runTest(testDispatcher) {

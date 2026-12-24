@@ -193,6 +193,17 @@ class SettingsManagerDataStoreTest {
   }
 
   @Test
+  fun `showing the album artist is off until turned on`() = runTest {
+    val manager = manager()
+
+    assertThat(manager.showAlbumArtistFlow.first()).isFalse()
+
+    manager.setShowAlbumArtist(true)
+
+    assertThat(manager.showAlbumArtistFlow.first()).isTrue()
+  }
+
+  @Test
   fun `the theme round trips`() = runTest {
     val manager = manager()
 

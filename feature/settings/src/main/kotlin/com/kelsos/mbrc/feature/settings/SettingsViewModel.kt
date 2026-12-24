@@ -58,6 +58,9 @@ class SettingsViewModel(
   val showRatingOnPlayerEnabled: StateFlow<Boolean> = settingsManager.showRatingOnPlayerFlow
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
+  val showAlbumArtistEnabled: StateFlow<Boolean> = settingsManager.showAlbumArtistFlow
+    .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
   val volumeStep = settingsManager.volumeStepFlow
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), VolumeStep.Default)
 
@@ -136,6 +139,15 @@ class SettingsViewModel(
   fun updateShowRatingOnPlayer(enabled: Boolean) {
     viewModelScope.launch {
       settingsManager.setShowRatingOnPlayer(enabled)
+    }
+  }
+
+  /**
+   * Updates whether the album artist is shown in place of the track artist.
+   */
+  fun updateShowAlbumArtist(enabled: Boolean) {
+    viewModelScope.launch {
+      settingsManager.setShowAlbumArtist(enabled)
     }
   }
 

@@ -9,6 +9,7 @@ import com.kelsos.mbrc.core.common.state.PlayingPosition
 import com.kelsos.mbrc.core.common.state.TrackDetails
 import com.kelsos.mbrc.core.common.state.TrackInfo
 import com.kelsos.mbrc.core.common.state.TrackRating
+import com.kelsos.mbrc.core.common.state.displayArtistFlow
 import com.kelsos.mbrc.core.networking.protocol.base.Protocol
 import com.kelsos.mbrc.core.networking.protocol.usecases.UserActionUseCase
 import com.kelsos.mbrc.core.networking.protocol.usecases.VolumeModifyUseCase
@@ -61,6 +62,14 @@ class PlayerViewModel(
 
   val trackDetails: StateFlow<TrackDetails> = appState.playingTrackDetails
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TrackDetails.EMPTY)
+
+  val displayArtist: StateFlow<String> =
+    appState.displayArtistFlow(settingsManager.showAlbumArtistFlow)
+      .stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5000),
+        appState.playingTrack.value.artist
+      )
 
   val showRatingOnPlayer: StateFlow<Boolean> = settingsManager.showRatingOnPlayerFlow
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)

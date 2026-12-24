@@ -3,12 +3,14 @@ package com.kelsos.mbrc.feature.minicontrol
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
+import com.kelsos.mbrc.core.common.settings.ArtistDisplaySettings
 import com.kelsos.mbrc.core.common.state.AppStateFlow
 import com.kelsos.mbrc.core.common.state.BasicTrackInfo
 import com.kelsos.mbrc.core.common.state.ConnectionStateFlow
 import com.kelsos.mbrc.core.common.state.PlayerState
 import com.kelsos.mbrc.core.common.state.PlayerStatusModel
 import com.kelsos.mbrc.core.common.state.PlayingPosition
+import com.kelsos.mbrc.core.common.state.TrackDetails
 import com.kelsos.mbrc.core.common.test.testDispatcher
 import com.kelsos.mbrc.core.common.test.testDispatcherModule
 import com.kelsos.mbrc.core.networking.protocol.usecases.UserActionUseCase
@@ -21,6 +23,7 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import java.io.IOException
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -36,11 +39,19 @@ import org.koin.test.inject
 
 @RunWith(AndroidJUnit4::class)
 class MiniControlViewModelTest : KoinTest {
+  private val trackDetailsFlow = MutableStateFlow(TrackDetails.EMPTY)
+  private val showAlbumArtistFlow = MutableSharedFlow<Boolean>(replay = 1)
+
   private val testModule =
     module {
       single<AppStateFlow> { mockk(relaxed = true) }
       single<UserActionUseCase> { mockk(relaxed = true) }
       single<ConnectionStateFlow> { mockk(relaxed = true) }
+      single<ArtistDisplaySettings> {
+        object : ArtistDisplaySettings {
+          override val showAlbumArtistFlow = this@MiniControlViewModelTest.showAlbumArtistFlow
+        }
+      }
       singleOf(::MiniControlViewModel)
     }
 
@@ -75,12 +86,38 @@ class MiniControlViewModelTest : KoinTest {
     every { appStateFlow.playingTrack } returns MutableStateFlow(playingTrack)
     every { appStateFlow.playingPosition } returns MutableStateFlow(playingPosition)
     every { appStateFlow.playerStatus } returns MutableStateFlow(playerStatus)
+    every { appStateFlow.playingTrackDetails } returns trackDetailsFlow
     coEvery { connectionStateFlow.isConnected } returns true
   }
 
   @After
   fun tearDown() {
     stopKoin()
+  }
+
+  @Test
+  fun `the track is shown before the album artist setting has been read`() =
+    runTest(testDispatcher) {
+      viewModel.state.test {
+        val state = awaitItem()
+        assertThat(state.playingTrack.title).isEqualTo("Test Title")
+        assertThat(state.displayArtist).isEqualTo("Test Artist")
+      }
+    }
+
+  @Test
+  fun `the artist line follows the album artist setting`() = runTest(testDispatcher) {
+    trackDetailsFlow.value = TrackDetails(albumArtist = "Album Artist")
+
+    viewModel.state.test {
+      assertThat(awaitItem().displayArtist).isEqualTo("Test Artist")
+
+      showAlbumArtistFlow.emit(true)
+
+      val state = awaitItem()
+      assertThat(state.displayArtist).isEqualTo("Album Artist")
+      assertThat(state.playingTrack.artist).isEqualTo("Test Artist")
+    }
   }
 
   @Test

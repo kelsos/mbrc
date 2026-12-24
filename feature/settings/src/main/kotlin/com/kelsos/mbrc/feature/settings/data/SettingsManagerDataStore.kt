@@ -134,6 +134,10 @@ class SettingsManagerDataStore(
     preferences[PreferenceKeys.SHOW_RATING_ON_PLAYER] ?: DefaultValues.SHOW_RATING_ON_PLAYER
   }
 
+  override val showAlbumArtistFlow: Flow<Boolean> = dataStore.data.map { preferences ->
+    preferences[PreferenceKeys.SHOW_ALBUM_ARTIST] ?: DefaultValues.SHOW_ALBUM_ARTIST
+  }.distinctUntilChanged()
+
   override val volumeStepFlow = dataStore.data.map { preferences ->
     VolumeStep.fromPoints(preferences[PreferenceKeys.VOLUME_STEP])
   }.distinctUntilChanged()
@@ -229,6 +233,12 @@ class SettingsManagerDataStore(
   override suspend fun setShowRatingOnPlayer(enabled: Boolean) {
     dataStore.edit { preferences ->
       preferences[PreferenceKeys.SHOW_RATING_ON_PLAYER] = enabled
+    }
+  }
+
+  override suspend fun setShowAlbumArtist(enabled: Boolean) {
+    dataStore.edit { preferences ->
+      preferences[PreferenceKeys.SHOW_ALBUM_ARTIST] = enabled
     }
   }
 

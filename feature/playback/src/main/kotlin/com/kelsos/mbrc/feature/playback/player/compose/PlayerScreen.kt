@@ -130,6 +130,7 @@ fun PlayerScreen(
 ) {
   // Collect separate state flows for granular recomposition
   val playingTrack by viewModel.playingTrack.collectAsStateWithLifecycle()
+  val displayArtist by viewModel.displayArtist.collectAsStateWithLifecycle()
   val playingPosition by viewModel.playingPosition.collectAsStateWithLifecycle()
   val trackRating by viewModel.trackRating.collectAsStateWithLifecycle()
   val volumeState by viewModel.volumeState.collectAsStateWithLifecycle()
@@ -141,6 +142,7 @@ fun PlayerScreen(
   // Lyrics state
   val lyrics by lyricsViewModel.lyrics.collectAsStateWithLifecycle(initialValue = emptyList())
   val lyricsPlayingTrack by lyricsViewModel.playingTrack.collectAsStateWithLifecycle()
+  val lyricsDisplayArtist by lyricsViewModel.displayArtist.collectAsStateWithLifecycle()
   val lyricsPlayingPosition by lyricsViewModel.playingPosition.collectAsStateWithLifecycle()
   val isPlaying by lyricsViewModel.isPlaying.collectAsStateWithLifecycle()
 
@@ -217,6 +219,7 @@ fun PlayerScreen(
       // layout keeps its content clear of the system bars (#324/#325).
       PlayerScreenContent(
         playingTrack = playingTrack,
+        displayArtist = displayArtist,
         playingPosition = playingPosition,
         trackRating = trackRating,
         volumeState = volumeState,
@@ -248,6 +251,7 @@ fun PlayerScreen(
       LyricsScreenContent(
         lyrics = lyrics,
         playingTrack = lyricsPlayingTrack,
+        displayArtist = lyricsDisplayArtist,
         playingPosition = lyricsPlayingPosition,
         composer = trackDetails.composer,
         isPlaying = isPlaying,
@@ -263,6 +267,7 @@ fun PlayerScreen(
 @Composable
 fun PlayerScreenContent(
   playingTrack: TrackInfo,
+  displayArtist: String,
   playingPosition: PlayingPosition,
   trackRating: TrackRating,
   volumeState: VolumeState,
@@ -329,6 +334,7 @@ fun PlayerScreenContent(
         tightSpacing = maxHeight < PlayerConstants.SHORT_HEIGHT_THRESHOLD,
         painter = albumArtState.painter,
         playingTrack = playingTrack,
+        displayArtist = displayArtist,
         playingPosition = playingPosition,
         isFavorite = isFavorite,
         isBanned = isBanned,
@@ -350,6 +356,7 @@ fun PlayerScreenContent(
         contentMaxWidth = contentMaxWidth,
         painter = albumArtState.painter,
         playingTrack = playingTrack,
+        displayArtist = displayArtist,
         playingPosition = playingPosition,
         isFavorite = isFavorite,
         isBanned = isBanned,
@@ -555,6 +562,7 @@ private fun PortraitPlayerLayout(
   contentMaxWidth: Dp,
   painter: AsyncImagePainter,
   playingTrack: TrackInfo,
+  displayArtist: String,
   playingPosition: PlayingPosition,
   isFavorite: Boolean,
   isBanned: Boolean,
@@ -619,6 +627,7 @@ private fun PortraitPlayerLayout(
       // Track info with the favourite button
       TrackInfoWithFavorite(
         track = playingTrack,
+        artist = displayArtist,
         isFavorite = isFavorite,
         isStream = playingPosition.isStream,
         onTrackClick = onTrackInfoClick,
@@ -684,6 +693,7 @@ private fun LandscapePlayerLayout(
   tightSpacing: Boolean,
   painter: AsyncImagePainter,
   playingTrack: TrackInfo,
+  displayArtist: String,
   playingPosition: PlayingPosition,
   isFavorite: Boolean,
   isBanned: Boolean,
@@ -755,6 +765,7 @@ private fun LandscapePlayerLayout(
         // Track info with the favourite button
         TrackInfoWithFavorite(
           track = playingTrack,
+          artist = displayArtist,
           isFavorite = isFavorite,
           isStream = playingPosition.isStream,
           onTrackClick = onTrackInfoClick,
@@ -892,6 +903,7 @@ private fun AlbumCover(
 @Composable
 private fun TrackInfoWithFavorite(
   track: TrackInfo,
+  artist: String,
   isFavorite: Boolean,
   isStream: Boolean,
   onTrackClick: () -> Unit,
@@ -926,7 +938,7 @@ private fun TrackInfoWithFavorite(
       Spacer(modifier = Modifier.height(4.dp))
 
       Text(
-        text = track.artist.ifEmpty { stringResource(R.string.unknown_artist) },
+        text = artist.ifEmpty { stringResource(R.string.unknown_artist) },
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,

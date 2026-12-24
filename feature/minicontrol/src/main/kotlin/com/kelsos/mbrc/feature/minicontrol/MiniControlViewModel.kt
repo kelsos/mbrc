@@ -4,12 +4,14 @@ import androidx.compose.runtime.Stable
 import androidx.lifecycle.viewModelScope
 import com.kelsos.mbrc.core.common.mvvm.BaseViewModel
 import com.kelsos.mbrc.core.common.mvvm.UiMessageBase
+import com.kelsos.mbrc.core.common.settings.ArtistDisplaySettings
 import com.kelsos.mbrc.core.common.state.AppStateFlow
 import com.kelsos.mbrc.core.common.state.BasicTrackInfo
 import com.kelsos.mbrc.core.common.state.ConnectionStateFlow
 import com.kelsos.mbrc.core.common.state.PlayerState
 import com.kelsos.mbrc.core.common.state.PlayingPosition
 import com.kelsos.mbrc.core.common.state.TrackInfo
+import com.kelsos.mbrc.core.common.state.displayArtist
 import com.kelsos.mbrc.core.common.utilities.coroutines.AppCoroutineDispatchers
 import com.kelsos.mbrc.core.networking.protocol.usecases.UserActionUseCase
 import com.kelsos.mbrc.core.networking.protocol.usecases.next
@@ -21,6 +23,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
@@ -34,16 +37,25 @@ class MiniControlViewModel(
   appState: AppStateFlow,
   private val userActionUseCase: UserActionUseCase,
   private val connectionStateFlow: ConnectionStateFlow,
-  private val dispatchers: AppCoroutineDispatchers
+  private val dispatchers: AppCoroutineDispatchers,
+  artistDisplaySettings: ArtistDisplaySettings
 ) : BaseViewModel<MiniControlUiMessages>() {
+  /** Starts as off so the track does not wait for the stored setting to be read. */
+  private val showAlbumArtist = artistDisplaySettings.showAlbumArtistFlow
+    .onStart { emit(false) }
+    .distinctUntilChanged()
+
   val state: Flow<MiniControlState> =
     combine(
       appState.playingTrack,
+      appState.playingTrackDetails,
+      showAlbumArtist,
       appState.playingPosition,
       appState.playerStatus.map { it.state }.distinctUntilChanged()
-    ) { playingTrack, playingPosition, playerState ->
+    ) { playingTrack, trackDetails, showAlbumArtist, playingPosition, playerState ->
       MiniControlState(
         playingTrack = playingTrack,
+        displayArtist = displayArtist(playingTrack, trackDetails, showAlbumArtist),
         playingPosition = playingPosition,
         playingState = playerState
       )
@@ -73,6 +85,7 @@ class MiniControlViewModel(
 @Stable
 data class MiniControlState(
   val playingTrack: TrackInfo = BasicTrackInfo(),
+  val displayArtist: String = playingTrack.artist,
   val playingPosition: PlayingPosition = PlayingPosition(),
   val playingState: PlayerState = PlayerState.Undefined
 )

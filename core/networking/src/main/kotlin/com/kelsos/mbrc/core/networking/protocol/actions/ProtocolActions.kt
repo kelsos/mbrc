@@ -7,6 +7,7 @@ import com.kelsos.mbrc.core.common.state.PlayerStatusModel
 import com.kelsos.mbrc.core.common.state.PlayingPosition
 import com.kelsos.mbrc.core.common.state.Repeat
 import com.kelsos.mbrc.core.common.state.ShuffleMode
+import com.kelsos.mbrc.core.common.state.TrackDetails
 import com.kelsos.mbrc.core.common.state.TrackRating
 import com.kelsos.mbrc.core.common.state.toBasicTrackInfo
 import com.kelsos.mbrc.core.networking.SocketActivityChecker
@@ -108,6 +109,9 @@ class UpdateNowPlayingTrack(
         year = track.year,
         path = track.path
       )
+    if (newState != previousState) {
+      stateHandler.updateTrackDetails(TrackDetails.EMPTY)
+    }
     stateHandler.updatePlayingTrack(newState)
     notifier.persistTrackInfo(newState)
     notifier.requestTrackDetails()

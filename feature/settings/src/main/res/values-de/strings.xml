@@ -90,6 +90,8 @@
   <string name="setting_half_star_rating_summary">Bewertungen in halben Schritten erlauben (0,5, 1,5 usw.)</string>
   <string name="setting_show_rating_on_player">Bewertung im Player anzeigen</string>
   <string name="setting_show_rating_on_player_summary">Zeigt die Sternebewertung im Player unter den Titelinfos an</string>
+  <string name="setting_show_album_artist">Albuminterpret im Player anzeigen</string>
+  <string name="setting_show_album_artist_summary">Ersetzt den Interpreten des Titels im Player, im Songtext und im Mini-Player, wenn der Titel einen Albuminterpreten hat</string>
   <string name="setting_keep_screen_on">Bildschirm eingeschaltet lassen</string>
   <string name="setting_keep_screen_on_never">Nie</string>
   <string name="setting_keep_screen_on_while_charging">Beim Laden</string>

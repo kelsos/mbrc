@@ -44,6 +44,7 @@ class SettingsViewModelTest : KoinTest {
   private val trackDefaultActionFlow = MutableStateFlow<TrackAction>(TrackAction.PlayNow)
   private val halfStarRatingFlow = MutableStateFlow(false)
   private val showRatingOnPlayerFlow = MutableStateFlow(false)
+  private val showAlbumArtistFlow = MutableStateFlow(false)
 
   private val testModule = module {
     single { settingsManager }
@@ -62,6 +63,7 @@ class SettingsViewModelTest : KoinTest {
         this@SettingsViewModelTest.trackDefaultActionFlow
       every { halfStarRatingFlow } returns this@SettingsViewModelTest.halfStarRatingFlow
       every { showRatingOnPlayerFlow } returns this@SettingsViewModelTest.showRatingOnPlayerFlow
+      every { showAlbumArtistFlow } returns this@SettingsViewModelTest.showAlbumArtistFlow
     }
     serviceRestarter = mockk(relaxed = true)
 
@@ -271,6 +273,16 @@ class SettingsViewModelTest : KoinTest {
   fun `initial showRatingOnPlayerEnabled should be false`() = runTest(testDispatcher) {
     viewModel.showRatingOnPlayerEnabled.test {
       assertThat(awaitItem()).isFalse()
+    }
+  }
+
+  @Test
+  fun `showAlbumArtistEnabled follows the stored setting`() = runTest(testDispatcher) {
+    viewModel.showAlbumArtistEnabled.test {
+      assertThat(awaitItem()).isFalse()
+
+      showAlbumArtistFlow.value = true
+      assertThat(awaitItem()).isTrue()
     }
   }
 

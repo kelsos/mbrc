@@ -84,6 +84,7 @@ data class SettingsContentState(
   val trackDefaultAction: TrackAction = TrackAction.PlayNow,
   val halfStarRatingEnabled: Boolean = true,
   val showRatingOnPlayerEnabled: Boolean = false,
+  val showAlbumArtistEnabled: Boolean = false,
   val visibleDialog: SettingsDialogType? = null
 )
 
@@ -104,6 +105,7 @@ interface ISettingsActions {
   val onDebugLoggingChanged: (Boolean) -> Unit
   val onHalfStarRatingChanged: (Boolean) -> Unit
   val onShowRatingOnPlayerChanged: (Boolean) -> Unit
+  val onShowAlbumArtistChanged: (Boolean) -> Unit
   val onTrackDefaultActionClick: () -> Unit
   val onTrackDefaultActionSelected: (TrackAction) -> Unit
   val onNavigateToLicenses: () -> Unit
@@ -127,6 +129,7 @@ object EmptySettingsActions : ISettingsActions {
   override val onDebugLoggingChanged: (Boolean) -> Unit = {}
   override val onHalfStarRatingChanged: (Boolean) -> Unit = {}
   override val onShowRatingOnPlayerChanged: (Boolean) -> Unit = {}
+  override val onShowAlbumArtistChanged: (Boolean) -> Unit = {}
   override val onTrackDefaultActionClick: () -> Unit = {}
   override val onTrackDefaultActionSelected: (TrackAction) -> Unit = {}
   override val onNavigateToLicenses: () -> Unit = {}
@@ -201,6 +204,7 @@ private fun collectSettingsContentState(viewModel: SettingsViewModel): SettingsC
   val trackDefaultAction by viewModel.trackDefaultAction.collectAsStateWithLifecycle()
   val halfStarRatingEnabled by viewModel.halfStarRatingEnabled.collectAsStateWithLifecycle()
   val showRatingOnPlayerEnabled by viewModel.showRatingOnPlayerEnabled.collectAsStateWithLifecycle()
+  val showAlbumArtistEnabled by viewModel.showAlbumArtistEnabled.collectAsStateWithLifecycle()
   val visibleDialog by viewModel.visibleDialog.collectAsStateWithLifecycle()
 
   return SettingsContentState(
@@ -213,6 +217,7 @@ private fun collectSettingsContentState(viewModel: SettingsViewModel): SettingsC
     trackDefaultAction = trackDefaultAction,
     halfStarRatingEnabled = halfStarRatingEnabled,
     showRatingOnPlayerEnabled = showRatingOnPlayerEnabled,
+    showAlbumArtistEnabled = showAlbumArtistEnabled,
     visibleDialog = visibleDialog
   )
 }
@@ -243,6 +248,7 @@ private class ViewModelSettingsActions(
   override val onDebugLoggingChanged: (Boolean) -> Unit = viewModel::updateDebugLogging
   override val onHalfStarRatingChanged: (Boolean) -> Unit = viewModel::updateHalfStarRating
   override val onShowRatingOnPlayerChanged: (Boolean) -> Unit = viewModel::updateShowRatingOnPlayer
+  override val onShowAlbumArtistChanged: (Boolean) -> Unit = viewModel::updateShowAlbumArtist
   override val onTrackDefaultActionClick: () -> Unit = {
     viewModel.showDialog(SettingsDialogType.TrackDefaultAction)
   }
@@ -273,8 +279,10 @@ fun SettingsScreenContent(
       AppearanceContentSection(
         currentTheme = state.currentTheme,
         keepScreenOn = state.keepScreenOn,
+        showAlbumArtistEnabled = state.showAlbumArtistEnabled,
         onThemeClick = actions.onThemeClick,
-        onKeepScreenOnClick = actions.onKeepScreenOnClick
+        onKeepScreenOnClick = actions.onKeepScreenOnClick,
+        onShowAlbumArtistChanged = actions.onShowAlbumArtistChanged
       )
 
       SettingsDivider()
@@ -381,8 +389,10 @@ fun SettingsScreenContent(
 private fun AppearanceContentSection(
   currentTheme: Theme,
   keepScreenOn: KeepScreenOn,
+  showAlbumArtistEnabled: Boolean,
   onThemeClick: () -> Unit,
-  onKeepScreenOnClick: () -> Unit
+  onKeepScreenOnClick: () -> Unit,
+  onShowAlbumArtistChanged: (Boolean) -> Unit
 ) {
   SettingsSection(title = stringResource(R.string.settings_appearance)) {
     SettingsItem(
@@ -395,6 +405,13 @@ private fun AppearanceContentSection(
       title = stringResource(R.string.setting_keep_screen_on),
       subtitle = getKeepScreenOnDisplayName(keepScreenOn),
       onClick = onKeepScreenOnClick
+    )
+
+    SettingsToggleItem(
+      title = stringResource(R.string.setting_show_album_artist),
+      subtitle = stringResource(R.string.setting_show_album_artist_summary),
+      checked = showAlbumArtistEnabled,
+      onCheckedChange = onShowAlbumArtistChanged
     )
   }
 }

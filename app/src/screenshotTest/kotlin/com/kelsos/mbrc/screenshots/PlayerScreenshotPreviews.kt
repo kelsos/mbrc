@@ -72,6 +72,7 @@ private fun PlayerScreenPreview(
     PlayerScreenContent(
       contentPadding = paddingValues,
       playingTrack = playingTrack,
+      displayArtist = playingTrack.artist,
       playingPosition = playingPosition,
       trackRating = trackRating,
       volumeState = volumeState,

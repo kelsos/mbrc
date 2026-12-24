@@ -63,6 +63,7 @@ fun LyricsScreen(
 ) {
   val lyrics by viewModel.lyrics.collectAsStateWithLifecycle(initialValue = emptyList())
   val playingTrack by viewModel.playingTrack.collectAsStateWithLifecycle()
+  val displayArtist by viewModel.displayArtist.collectAsStateWithLifecycle()
   val playingPosition by viewModel.playingPosition.collectAsStateWithLifecycle()
   val trackDetails by viewModel.trackDetails.collectAsStateWithLifecycle()
   val isPlaying by viewModel.isPlaying.collectAsStateWithLifecycle()
@@ -70,6 +71,7 @@ fun LyricsScreen(
   LyricsScreenContent(
     lyrics = lyrics,
     playingTrack = playingTrack,
+    displayArtist = displayArtist,
     playingPosition = playingPosition,
     composer = trackDetails.composer,
     isPlaying = isPlaying,
@@ -86,6 +88,7 @@ fun LyricsScreenContent(
   composer: String = "",
   lyrics: List<String>,
   playingTrack: TrackInfo,
+  displayArtist: String = playingTrack.artist,
   playingPosition: PlayingPosition,
   isPlaying: Boolean,
   onCollapse: () -> Unit,
@@ -101,7 +104,7 @@ fun LyricsScreenContent(
     // Header with collapse button and track info
     LyricsHeader(
       trackTitle = playingTrack.title,
-      artistName = playingTrack.artist,
+      artistName = displayArtist,
       composer = composer,
       onCollapse = onCollapse
     )

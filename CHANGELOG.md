@@ -7,6 +7,7 @@ Changelog
 - Scan now also uses mDNS to find MusicBee Remote plugin 1.5.0 and later. Older plugins still work with the existing discovery method.
 - Drag the scrollbar to move quickly through long library lists and album grids. A letter shows your position as you browse.
 - Album grids now show a menu button on each cover to play or queue the album. Pressing and holding a cover still opens the same menu.
+- The player, lyrics screen and mini player can now show the album artist instead of the track artist. Turn it on in Settings → Appearance → Show album artist on player. Tracks without an album artist keep showing the track artist.
 - MusicBee Remote now supports French, German, Greek and Japanese. The French, German and Japanese translations were machine-generated and may contain errors. They still need review by native speakers. We welcome [translation corrections](TRANSLATING.md).
 
 ### Changed
@@ -17,6 +18,7 @@ Changelog
 - Rapid volume button presses now add up correctly. Both the Android and in-app sliders accept repeated selections, and delayed slider updates no longer undo button presses.
 - When MusicBee is muted, volume down keeps it muted. Volume up starts at one step above zero instead of restoring the previous volume.
 - Scan now checks that MusicBee answers before saving a connection. If the advertised address fails, the app tries the address that sent the reply.
+- Track details no longer show the previous track's information while the new track's details load or when they cannot be loaded.
 - The output picker now shows a message when MusicBee reports no output devices. An unexpected reply shows an error instead of closing the app.
 - Fixes a sync that fails or is interrupted removing items from the app. When the connection dropped while genres, artists, albums, tracks, playlists or radio stations were loading, everything in that list that had not been loaded again yet was deleted and stayed missing until the next complete sync. The existing items are now kept, and items no longer in MusicBee are only removed once the whole list has loaded.
 - Fixes the playlist or radio list going empty when it was refreshed twice in quick succession, for example by pulling to refresh right after opening the screen.

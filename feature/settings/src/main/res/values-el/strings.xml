@@ -90,6 +90,8 @@
   <string name="setting_half_star_rating_summary">Βαθμολόγηση ανά μισό αστέρι (0,5, 1,5 κ.λπ.)</string>
   <string name="setting_show_rating_on_player">Εμφάνιση βαθμολογίας στην αναπαραγωγή</string>
   <string name="setting_show_rating_on_player_summary">Εμφάνιση της βαθμολογίας κάτω από τις πληροφορίες του κομματιού στην οθόνη αναπαραγωγής</string>
+  <string name="setting_show_album_artist">Εμφάνιση καλλιτέχνη άλμπουμ στην αναπαραγωγή</string>
+  <string name="setting_show_album_artist_summary">Αντικαθιστά τον καλλιτέχνη του κομματιού στην οθόνη αναπαραγωγής, στους στίχους και στο mini player, όταν το κομμάτι έχει καλλιτέχνη άλμπουμ</string>
   <string name="setting_keep_screen_on">Οθόνη πάντα ενεργή</string>
   <string name="setting_keep_screen_on_never">Ποτέ</string>
   <string name="setting_keep_screen_on_while_charging">Κατά τη φόρτιση</string>

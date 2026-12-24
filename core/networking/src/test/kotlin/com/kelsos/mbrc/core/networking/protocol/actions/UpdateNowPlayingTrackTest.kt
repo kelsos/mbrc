@@ -2,14 +2,18 @@ package com.kelsos.mbrc.core.networking.protocol.actions
 
 import com.google.common.truth.Truth.assertThat
 import com.kelsos.mbrc.core.common.state.BasicTrackInfo
+import com.kelsos.mbrc.core.common.state.TrackDetails
 import com.kelsos.mbrc.core.common.state.TrackInfo
 import com.kelsos.mbrc.core.networking.protocol.base.Protocol
 import com.kelsos.mbrc.core.networking.protocol.base.ProtocolMessage
 import com.squareup.moshi.JsonDataException
 import com.squareup.moshi.Moshi
+import io.mockk.clearMocks
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
+import io.mockk.verifyOrder
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
@@ -90,6 +94,41 @@ class UpdateNowPlayingTrackTest {
     val published = written.single()
     coVerify { notifier.persistTrackInfo(published) }
     coVerify { notifier.requestTrackDetails() }
+  }
+
+  @Test
+  fun `a new track drops the details of the previous one before it is published`() = runTest {
+    track.value = BasicTrackInfo(title = "previous", path = "/music/previous.mp3")
+
+    action.execute(message(trackData()))
+
+    verifyOrder {
+      stateHandler.updateTrackDetails(TrackDetails.EMPTY)
+      stateHandler.updatePlayingTrack(any())
+    }
+  }
+
+  @Test
+  fun `a stream moving to its next song drops the details although the path is the same`() =
+    runTest {
+      action.execute(message(trackData(title = "first")))
+      track.value = written.single()
+      clearMocks(stateHandler, answers = false)
+
+      action.execute(message(trackData(title = "second")))
+
+      verify(exactly = 1) { stateHandler.updateTrackDetails(TrackDetails.EMPTY) }
+    }
+
+  @Test
+  fun `the same track sent again keeps its details`() = runTest {
+    action.execute(message(trackData()))
+    track.value = written.single()
+    clearMocks(stateHandler, answers = false)
+
+    action.execute(message(trackData()))
+
+    verify(exactly = 0) { stateHandler.updateTrackDetails(any()) }
   }
 
   @Test(expected = JsonDataException::class)

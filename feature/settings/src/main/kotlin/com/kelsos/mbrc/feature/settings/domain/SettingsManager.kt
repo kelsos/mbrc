@@ -1,5 +1,6 @@
 package com.kelsos.mbrc.feature.settings.domain
 
+import com.kelsos.mbrc.core.common.settings.ArtistDisplaySettings
 import com.kelsos.mbrc.core.common.settings.ChangeLogChecker
 import com.kelsos.mbrc.core.common.settings.LibrarySettings
 import com.kelsos.mbrc.core.common.settings.TrackAction
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.Flow
 interface SettingsManager :
   LibrarySettings,
   VolumeSettings,
+  ArtistDisplaySettings,
   ChangeLogChecker {
   // Reactive flows for observing all settings (type-safe with sealed classes)
   val themeFlow: Flow<Theme>
@@ -40,6 +42,7 @@ interface SettingsManager :
   override suspend fun setShouldDisplayOnlyAlbumArtist(onlyAlbumArtist: Boolean)
   suspend fun setHalfStarRating(enabled: Boolean)
   suspend fun setShowRatingOnPlayer(enabled: Boolean)
+  suspend fun setShowAlbumArtist(enabled: Boolean)
   suspend fun setVolumeStep(step: VolumeStep)
   suspend fun setKeepScreenOn(mode: KeepScreenOn)
 

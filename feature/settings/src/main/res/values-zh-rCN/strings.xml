@@ -82,6 +82,8 @@
   <string name="setting_half_star_rating_summary">启用半星评分（0.5、1.5 等）</string>
   <string name="setting_show_rating_on_player">在播放器上显示星级评分</string>
   <string name="setting_show_rating_on_player_summary">在播放器界面的曲目信息下方显示星级评分</string>
+  <string name="setting_show_album_artist">在播放器上显示专辑艺术家</string>
+  <string name="setting_show_album_artist_summary">曲目有专辑艺术家时，在播放器、歌词界面和迷你播放器中代替曲目艺术家显示</string>
   <string name="setting_keep_screen_on">保持屏幕常亮</string>
   <string name="setting_keep_screen_on_never">从不</string>
   <string name="setting_keep_screen_on_while_charging">充电时</string>

@@ -1,5 +1,6 @@
 package com.kelsos.mbrc.feature.settings
 
+import com.kelsos.mbrc.core.common.settings.ArtistDisplaySettings
 import com.kelsos.mbrc.core.common.settings.ChangeLogChecker
 import com.kelsos.mbrc.core.common.settings.LibrarySettings
 import com.kelsos.mbrc.core.common.settings.VolumeSettings
@@ -48,6 +49,7 @@ val settingsModule = module {
     bind<SettingsManager>()
     bind<LibrarySettings>()
     bind<VolumeSettings>()
+    bind<ArtistDisplaySettings>()
     bind<ChangeLogChecker>()
   }
 

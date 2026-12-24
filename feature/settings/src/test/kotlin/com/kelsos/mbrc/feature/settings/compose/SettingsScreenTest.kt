@@ -326,7 +326,7 @@ class SettingsScreenTest : KoinTest {
         )
       }
 
-      composeTestRule.onNodeWithText("Half-star ratings").performClick()
+      composeTestRule.onNodeWithText("Half-star ratings").performScrollTo().performClick()
       assertThat(halfStarValue).isFalse()
     } finally {
       teardownKoin()
@@ -825,6 +825,7 @@ class TestSettingsActions(
   override val onDebugLoggingChanged: (Boolean) -> Unit = {},
   override val onHalfStarRatingChanged: (Boolean) -> Unit = {},
   override val onShowRatingOnPlayerChanged: (Boolean) -> Unit = {},
+  override val onShowAlbumArtistChanged: (Boolean) -> Unit = {},
   override val onTrackDefaultActionClick: () -> Unit = {},
   override val onTrackDefaultActionSelected: (TrackAction) -> Unit = {},
   override val onNavigateToLicenses: () -> Unit = {},

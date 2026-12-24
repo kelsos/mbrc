@@ -7,12 +7,14 @@
     <feature>Scan now also uses mDNS to find MusicBee Remote plugin 1.5.0 and later. Older plugins still work with the existing discovery method.</feature>
     <feature>Drag the scrollbar to move quickly through long library lists and album grids. A letter shows your position as you browse.</feature>
     <feature>Album grids now show a menu button on each cover to play or queue the album. Pressing and holding a cover still opens the same menu.</feature>
+    <feature>The player, lyrics screen and mini player can now show the album artist instead of the track artist. Turn it on in Settings → Appearance → Show album artist on player. Tracks without an album artist keep showing the track artist.</feature>
     <feature>MusicBee Remote now supports French, German, Greek and Japanese. The French, German and Japanese translations were machine-generated and may contain errors. They still need review by native speakers. We welcome corrections.</feature>
     <feature>MusicBee Remote now requires Android 7.0 or later. Devices running Android 6.0 can continue using version 1.7.1.</feature>
     <feature>Album artwork uses less memory during playback and in notifications. The app also releases cached images when you leave it.</feature>
     <bug>Rapid volume button presses now add up correctly. Both the Android and in-app sliders accept repeated selections, and delayed slider updates no longer undo button presses.</bug>
     <bug>When MusicBee is muted, volume down keeps it muted. Volume up starts at one step above zero instead of restoring the previous volume.</bug>
     <bug>Scan now checks that MusicBee answers before saving a connection. If the advertised address fails, the app tries the address that sent the reply.</bug>
+    <bug>Track details no longer show the previous track's information while the new track's details load or when they cannot be loaded.</bug>
     <bug>The output picker now shows a message when MusicBee reports no output devices. An unexpected reply shows an error instead of closing the app.</bug>
     <bug>Fixes a sync that fails or is interrupted removing items from the library, playlists and radio stations. The existing items are now kept, and items no longer in MusicBee are only removed once the whole list has loaded.</bug>
     <bug>Fixes the playlist or radio list going empty when it was refreshed twice in quick succession.</bug>

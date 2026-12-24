@@ -163,7 +163,7 @@ fun MiniControlContent(
             modifier = Modifier.trackTextMarquee()
           )
           Text(
-            text = state.playingTrack.artist.ifEmpty {
+            text = state.displayArtist.ifEmpty {
               stringResource(R.string.unknown_artist)
             },
             style = MaterialTheme.typography.bodySmall.copy(

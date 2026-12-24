@@ -3,11 +3,13 @@ package com.kelsos.mbrc.feature.playback.lyrics
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
+import com.kelsos.mbrc.core.common.settings.ArtistDisplaySettings
 import com.kelsos.mbrc.core.common.state.AppStateFlow
 import com.kelsos.mbrc.core.common.state.BasicTrackInfo
 import com.kelsos.mbrc.core.common.state.PlayerState
 import com.kelsos.mbrc.core.common.state.PlayerStatusModel
 import com.kelsos.mbrc.core.common.state.PlayingPosition
+import com.kelsos.mbrc.core.common.state.TrackDetails
 import com.kelsos.mbrc.core.common.state.TrackInfo
 import com.kelsos.mbrc.core.common.test.testDispatcher
 import com.kelsos.mbrc.core.common.test.testDispatcherModule
@@ -28,6 +30,7 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 import org.koin.test.KoinTest
 import org.koin.test.inject
+import org.robolectric.shadows.ShadowLooper
 
 @RunWith(AndroidJUnit4::class)
 class LyricsViewModelTest : KoinTest {
@@ -35,6 +38,8 @@ class LyricsViewModelTest : KoinTest {
   private val playingTrackFlow = MutableStateFlow<TrackInfo>(BasicTrackInfo())
   private val playingPositionFlow = MutableStateFlow(PlayingPosition())
   private val playerStatusFlow = MutableStateFlow(PlayerStatusModel())
+  private val trackDetailsFlow = MutableStateFlow(TrackDetails.EMPTY)
+  private val showAlbumArtistFlow = MutableStateFlow(false)
 
   private val testModule =
     module {
@@ -44,9 +49,15 @@ class LyricsViewModelTest : KoinTest {
           every { playingTrack } returns playingTrackFlow
           every { playingPosition } returns playingPositionFlow
           every { playerStatus } returns playerStatusFlow
+          every { playingTrackDetails } returns trackDetailsFlow
         }
       }
       single<UserActionUseCase> { mockk(relaxed = true) }
+      single<ArtistDisplaySettings> {
+        object : ArtistDisplaySettings {
+          override val showAlbumArtistFlow = this@LyricsViewModelTest.showAlbumArtistFlow
+        }
+      }
       singleOf(::LyricsViewModel)
     }
 
@@ -80,6 +91,32 @@ class LyricsViewModelTest : KoinTest {
       }
     }
   }
+
+  @Test
+  fun `displayArtist starts with the known track artist instead of an empty line`() {
+    playingTrackFlow.value = BasicTrackInfo(artist = "Track Artist")
+
+    assertThat(viewModel.displayArtist.value).isEqualTo("Track Artist")
+  }
+
+  @Test
+  fun `displayArtist switches to the album artist and back with the setting`() =
+    runTest(testDispatcher) {
+      playingTrackFlow.value = BasicTrackInfo(artist = "Track Artist")
+      trackDetailsFlow.value = TrackDetails(albumArtist = "Album Artist")
+
+      viewModel.displayArtist.test {
+        assertThat(awaitItem()).isEqualTo("Track Artist")
+
+        showAlbumArtistFlow.value = true
+        ShadowLooper.idleMainLooper()
+        assertThat(awaitItem()).isEqualTo("Album Artist")
+
+        showAlbumArtistFlow.value = false
+        ShadowLooper.idleMainLooper()
+        assertThat(awaitItem()).isEqualTo("Track Artist")
+      }
+    }
 
   @Test fun playingTrackShouldReflectAppState() {
     runTest(testDispatcher) {

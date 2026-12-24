@@ -84,6 +84,7 @@ object SettingsDataStore {
     val REQUIRED_UPDATE_CHECK = longPreferencesKey("update_required_check")
     val HALF_STAR_RATING = booleanPreferencesKey("mbrc.settings.half_star_rating")
     val SHOW_RATING_ON_PLAYER = booleanPreferencesKey("mbrc.settings.show_rating_on_player")
+    val SHOW_ALBUM_ARTIST = booleanPreferencesKey("mbrc.settings.show_album_artist")
     val VOLUME_STEP = intPreferencesKey("mbrc.settings.volume_step")
     val KEEP_SCREEN_ON = stringPreferencesKey("mbrc.settings.keep_screen_on_mode")
 
@@ -110,6 +111,7 @@ object SettingsDataStore {
     const val REQUIRED_UPDATE_CHECK = 0L
     const val HALF_STAR_RATING = true
     const val SHOW_RATING_ON_PLAYER = false
+    const val SHOW_ALBUM_ARTIST = false
     const val KEEP_SCREEN_ON = KeepScreenOn.NEVER
 
     // Library sorting defaults (format: "field:order")

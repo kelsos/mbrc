@@ -84,6 +84,8 @@
   <string name="setting_half_star_rating_summary">Autoriser les notes par demi-étoile (0,5, 1,5, etc.)</string>
   <string name="setting_show_rating_on_player">Afficher la note dans le lecteur</string>
   <string name="setting_show_rating_on_player_summary">Affiche la note en étoiles sous les informations du titre, dans l’écran du lecteur</string>
+  <string name="setting_show_album_artist">Afficher l’artiste de l’album dans le lecteur</string>
+  <string name="setting_show_album_artist_summary">Remplace l’artiste du titre dans le lecteur, les paroles et le mini-lecteur lorsque le titre a un artiste de l’album</string>
   <string name="setting_keep_screen_on">Garder l’écran allumé</string>
   <string name="setting_keep_screen_on_never">Jamais</string>
   <string name="setting_keep_screen_on_while_charging">Pendant la charge</string>

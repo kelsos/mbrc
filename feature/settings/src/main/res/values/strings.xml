@@ -91,6 +91,8 @@
   <string name="setting_half_star_rating_summary">Enable half-star increments (0.5, 1.5, etc.)</string>
   <string name="setting_show_rating_on_player">Show rating on player</string>
   <string name="setting_show_rating_on_player_summary">Display star rating below track info on player screen</string>
+  <string name="setting_show_album_artist">Show album artist on player</string>
+  <string name="setting_show_album_artist_summary">Replaces the track artist on the player, lyrics screen and mini player when the track has an album artist</string>
   <string name="setting_keep_screen_on">Keep screen on</string>
   <string name="setting_keep_screen_on_never">Never</string>
   <string name="setting_keep_screen_on_while_charging">While charging</string>

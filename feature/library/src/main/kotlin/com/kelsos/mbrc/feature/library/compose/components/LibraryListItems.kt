@@ -30,6 +30,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -163,14 +165,25 @@ fun AlbumGridItem(
       )
   ) {
     Column {
-      AlbumCoverByKey(
-        artist = album.artist,
-        album = album.album,
-        modifier = Modifier
-          .fillMaxWidth()
-          .aspectRatio(1f)
-          .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
-      )
+      Box {
+        AlbumCoverByKey(
+          artist = album.artist,
+          album = album.album,
+          modifier = Modifier
+            .fillMaxWidth()
+            .aspectRatio(1f)
+            .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
+        )
+        RowQueueMenu(
+          expanded = menuExpanded,
+          onExpand = { menuExpanded = true },
+          onDismiss = { menuExpanded = false },
+          actions = playQueueActions,
+          onQueue = onQueue,
+          modifier = Modifier.align(Alignment.TopEnd),
+          buttonModifier = Modifier.coverScrim(MaterialTheme.colorScheme.surface)
+        )
+      }
       Text(
         text = title,
         style = MaterialTheme.typography.bodySmall,
@@ -193,17 +206,16 @@ fun AlbumGridItem(
           .padding(bottom = 6.dp)
       )
     }
-
-    Box(modifier = Modifier.wrapContentSize(Alignment.TopEnd)) {
-      QueueMenu(
-        expanded = menuExpanded,
-        onDismiss = { menuExpanded = false },
-        actions = playQueueActions,
-        onQueue = onQueue
-      )
-    }
   }
 }
+
+/** A translucent disc that keeps an icon button readable over any artwork. */
+private fun Modifier.coverScrim(color: Color): Modifier = drawBehind {
+  drawCircle(color = color.copy(alpha = COVER_SCRIM_ALPHA), radius = COVER_SCRIM_RADIUS.toPx())
+}
+
+private const val COVER_SCRIM_ALPHA = 0.75f
+private val COVER_SCRIM_RADIUS = 16.dp
 
 @Composable
 fun TrackListItem(
@@ -286,7 +298,7 @@ private fun RowIcon(imageVector: ImageVector) {
   )
 }
 
-/** The overflow button of a list row and the [QueueMenu] it opens, anchored to the button. */
+/** The overflow button of a library item and the [QueueMenu] it opens, anchored to the button. */
 @Composable
 private fun RowQueueMenu(
   expanded: Boolean,
@@ -294,10 +306,12 @@ private fun RowQueueMenu(
   onDismiss: () -> Unit,
   actions: List<QueueAction>,
   onQueue: (Queue) -> Unit,
+  modifier: Modifier = Modifier,
+  buttonModifier: Modifier = Modifier,
   onGoToAlbums: (() -> Unit)? = null
 ) {
-  Box(modifier = Modifier.wrapContentSize(Alignment.TopEnd)) {
-    MoreOptionsButton(onClick = onExpand)
+  Box(modifier = modifier.wrapContentSize(Alignment.TopEnd)) {
+    MoreOptionsButton(onClick = onExpand, modifier = buttonModifier)
     QueueMenu(
       expanded = expanded,
       onDismiss = onDismiss,

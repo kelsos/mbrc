@@ -1,6 +1,7 @@
 package com.kelsos.mbrc.screenshots
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.filled.Album
@@ -10,6 +11,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.android.tools.screenshot.PreviewTest
 import com.kelsos.mbrc.core.data.library.album.Album
 import com.kelsos.mbrc.core.data.library.artist.Artist
@@ -17,6 +19,7 @@ import com.kelsos.mbrc.core.data.library.genre.Genre
 import com.kelsos.mbrc.core.data.library.track.Track
 import com.kelsos.mbrc.core.ui.compose.EmptyScreen
 import com.kelsos.mbrc.core.ui.theme.RemoteTheme
+import com.kelsos.mbrc.feature.library.compose.components.AlbumGridItem
 import com.kelsos.mbrc.feature.library.compose.components.AlbumListItem
 import com.kelsos.mbrc.feature.library.compose.components.ArtistListItem
 import com.kelsos.mbrc.feature.library.compose.components.GenreListItem
@@ -119,6 +122,48 @@ fun AlbumListItemDark() {
         ),
         onClick = {},
         onQueue = {}
+      )
+    }
+  }
+}
+
+@PreviewTest
+@Preview(showBackground = true)
+@Composable
+fun AlbumGridItemLight() {
+  RemoteTheme(darkTheme = false) {
+    Surface {
+      AlbumGridItem(
+        album = Album(
+          id = 1,
+          artist = "Pink Floyd",
+          album = "The Dark Side of the Moon",
+          cover = null
+        ),
+        onClick = {},
+        onQueue = {},
+        modifier = Modifier.width(120.dp)
+      )
+    }
+  }
+}
+
+@PreviewTest
+@Preview(showBackground = true)
+@Composable
+fun AlbumGridItemDark() {
+  RemoteTheme(darkTheme = true) {
+    Surface {
+      AlbumGridItem(
+        album = Album(
+          id = 1,
+          artist = "Pink Floyd",
+          album = "The Dark Side of the Moon",
+          cover = null
+        ),
+        onClick = {},
+        onQueue = {},
+        modifier = Modifier.width(120.dp)
       )
     }
   }

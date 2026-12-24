@@ -6,6 +6,7 @@ Changelog
 - Volume buttons now adjust MusicBee by 5 points per press. Choose 1, 2, 5 or 10 points in Settings → Miscellaneous → Volume button step.
 - Scan now also uses mDNS to find MusicBee Remote plugin 1.5.0 and later. Older plugins still work with the existing discovery method.
 - Drag the scrollbar to move quickly through long library lists and album grids. A letter shows your position as you browse.
+- Album grids now show a menu button on each cover to play or queue the album. Pressing and holding a cover still opens the same menu.
 - MusicBee Remote now supports French, German, Greek and Japanese. The French, German and Japanese translations were machine-generated and may contain errors. They still need review by native speakers. We welcome [translation corrections](TRANSLATING.md).
 
 ### Changed

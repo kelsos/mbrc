@@ -2,6 +2,7 @@ package com.kelsos.mbrc.feature.settings
 
 import com.kelsos.mbrc.core.common.settings.ChangeLogChecker
 import com.kelsos.mbrc.core.common.settings.LibrarySettings
+import com.kelsos.mbrc.core.common.settings.VolumeSettings
 import com.kelsos.mbrc.feature.settings.connectlink.ConnectLinkViewModel
 import com.kelsos.mbrc.feature.settings.data.ClientInformationStore
 import com.kelsos.mbrc.feature.settings.data.ClientInformationStoreImpl
@@ -46,6 +47,7 @@ val settingsModule = module {
   singleOf(::SettingsManagerDataStore) {
     bind<SettingsManager>()
     bind<LibrarySettings>()
+    bind<VolumeSettings>()
     bind<ChangeLogChecker>()
   }
 

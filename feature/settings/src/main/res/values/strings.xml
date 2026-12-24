@@ -126,4 +126,6 @@
   <string name="plugin_update__description">Please update the MusicBee plugin to version %1$s to enjoy all features.</string>
   <string name="plugin_update__title">Plugin Outdated</string>
   <string name="update_required__content_description">Update icon</string>
+  <string name="setting_volume_step">Volume button step</string>
+  <string name="setting_volume_step_value">%1$d%%</string>
 </resources>

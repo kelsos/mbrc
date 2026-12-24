@@ -3,6 +3,7 @@ package com.kelsos.mbrc.feature.settings
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.kelsos.mbrc.core.common.settings.TrackAction
+import com.kelsos.mbrc.core.common.settings.VolumeStep
 import com.kelsos.mbrc.core.common.test.testDispatcher
 import com.kelsos.mbrc.core.common.test.testDispatcherModule
 import com.kelsos.mbrc.core.platform.service.ServiceRestarter
@@ -52,6 +53,7 @@ class SettingsViewModelTest : KoinTest {
   @Before
   fun setUp() {
     settingsManager = mockk(relaxed = true) {
+      every { volumeStepFlow } returns MutableStateFlow(VolumeStep.Default)
       every { themeFlow } returns this@SettingsViewModelTest.themeFlow
       every { pluginUpdateCheckFlow } returns this@SettingsViewModelTest.pluginUpdateCheckFlow
       every { debugLoggingFlow } returns this@SettingsViewModelTest.debugLoggingFlow
@@ -98,6 +100,14 @@ class SettingsViewModelTest : KoinTest {
     viewModel.visibleDialog.test {
       assertThat(awaitItem()).isNull()
     }
+  }
+
+  @Test
+  fun `volume changes save without restarting playback`() = runTest(testDispatcher) {
+    viewModel.updateVolumeStep(VolumeStep.Two)
+    advanceUntilIdle()
+    coVerify(exactly = 1) { settingsManager.setVolumeStep(VolumeStep.Two) }
+    verify(exactly = 0) { serviceRestarter.restartService() }
   }
 
   @Test

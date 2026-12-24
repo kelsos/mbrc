@@ -1,6 +1,8 @@
 package com.kelsos.mbrc.core.networking.protocol
 
 import com.google.common.truth.Truth.assertThat
+import com.kelsos.mbrc.core.common.settings.VolumeSettings
+import com.kelsos.mbrc.core.common.settings.VolumeStep
 import com.kelsos.mbrc.core.common.state.AppStateFlow
 import com.kelsos.mbrc.core.common.state.PlayerStatusModel
 import com.kelsos.mbrc.core.common.test.coroutineTestTimeout
@@ -20,7 +22,9 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Rule
@@ -35,6 +39,10 @@ class VolumeModifyUseCaseImplTest {
   private lateinit var messageQueue: MessageQueue
   private lateinit var volumeModifyUseCase: VolumeModifyUseCaseImpl
 
+  private val steps = MutableStateFlow(VolumeStep.Default)
+  private val settings = object : VolumeSettings {
+    override val volumeStepFlow = steps
+  }
   private val playerStatusFlow = MutableStateFlow(PlayerStatusModel())
 
   @Before
@@ -42,181 +50,232 @@ class VolumeModifyUseCaseImplTest {
     appStateFlow = mockk()
     messageQueue = mockk(relaxed = true)
     every { appStateFlow.playerStatus } returns playerStatusFlow
-    volumeModifyUseCase = VolumeModifyUseCaseImpl(appStateFlow, messageQueue, testDispatchers)
-  }
-
-  // ==================== increase() tests ====================
-
-  @Test
-  fun `increase should add step when volume is at 0`() = runTest {
-    // Given
-    playerStatusFlow.value = PlayerStatusModel(volume = 0)
-
-    // When
-    volumeModifyUseCase.increase()
-
-    // Then
-    val slot = slot<SocketMessage>()
-    coVerify { messageQueue.queue(capture(slot)) }
-    assertThat(slot.captured.context).isEqualTo(Protocol.PLAYER_VOLUME)
-    assertThat(slot.captured.data).isEqualTo(10)
+    volumeModifyUseCase = VolumeModifyUseCaseImpl(
+      appStateFlow,
+      messageQueue,
+      settings,
+      testDispatchers
+    )
   }
 
   @Test
-  fun `increase should add step when volume is divisible by step`() = runTest {
-    // Given
+  fun `buttons apply exact steps without snapping`() = runTest(testDispatcher) {
+    val sent = mutableListOf<SocketMessage>()
+    coEvery { messageQueue.queue(capture(sent)) } returns Unit
+    for (step in VolumeStep.entries) {
+      steps.value = step
+      for (current in 0..100) {
+        playerStatusFlow.value = PlayerStatusModel(volume = current)
+        VolumeModifyUseCaseImpl(appStateFlow, messageQueue, settings, testDispatchers).tryIncrease()
+        VolumeModifyUseCaseImpl(appStateFlow, messageQueue, settings, testDispatchers).tryDecrease()
+        runCurrent()
+        assertThat(sent.map { it.data }).containsExactly(
+          minOf(100, current + step.points),
+          maxOf(0, current - step.points)
+        ).inOrder()
+        assertThat(sent.map { it.context }.distinct()).containsExactly(Protocol.PLAYER_VOLUME)
+        sent.clear()
+      }
+    }
+  }
+
+  @Test
+  fun `button changes use the latest desktop volume and setting`() = runTest(testDispatcher) {
+    playerStatusFlow.value = PlayerStatusModel(volume = 35)
+    volumeModifyUseCase.tryIncrease()
+    runCurrent()
+    playerStatusFlow.value = PlayerStatusModel(volume = 47)
+    steps.value = VolumeStep.One
+    volumeModifyUseCase.tryDecrease()
+    runCurrent()
+
+    val sent = mutableListOf<SocketMessage>()
+    coVerify(exactly = 2) { messageQueue.queue(capture(sent)) }
+    assertThat(sent.map { it.data }).containsExactly(40, 46).inOrder()
+  }
+
+  @Test
+  fun `rapid presses accumulate through delayed desktop replies`() = runTest(testDispatcher) {
+    playerStatusFlow.value = PlayerStatusModel(volume = 40)
+    volumeModifyUseCase.tryIncrease()
+    volumeModifyUseCase.tryIncrease()
+    volumeModifyUseCase.tryDecrease()
+    runCurrent()
     playerStatusFlow.value = PlayerStatusModel(volume = 50)
-
-    // When
-    volumeModifyUseCase.increase()
-
-    // Then
-    val slot = slot<SocketMessage>()
-    coVerify { messageQueue.queue(capture(slot)) }
-    assertThat(slot.captured.data).isEqualTo(60)
+    volumeModifyUseCase.tryIncrease()
+    runCurrent()
+    assertSent(45, 50, 45, 50)
   }
 
   @Test
-  fun `increase should round up to next step when mod is less than half step`() = runTest {
-    // Given - volume 52, mod = 2, less than half step (5)
-    playerStatusFlow.value = PlayerStatusModel(volume = 52)
-
-    // When
-    volumeModifyUseCase.increase()
-
-    // Then - should go to 60 (52 + (10 - 2) = 60)
-    val slot = slot<SocketMessage>()
-    coVerify { messageQueue.queue(capture(slot)) }
-    assertThat(slot.captured.data).isEqualTo(60)
+  fun `unconfirmed adjustments expire after one second`() = runTest(testDispatcher) {
+    playerStatusFlow.value = PlayerStatusModel(volume = 40)
+    volumeModifyUseCase.tryIncrease()
+    advanceTimeBy(999)
+    volumeModifyUseCase.tryIncrease()
+    advanceTimeBy(1000)
+    runCurrent()
+    volumeModifyUseCase.tryIncrease()
+    advanceTimeBy(1001)
+    volumeModifyUseCase.tryIncrease()
+    runCurrent()
+    assertSent(45, 50, 45, 45)
   }
 
   @Test
-  fun `increase should round up to next double step when mod is greater than half step`() =
-    runTest {
-      // Given - volume 57, mod = 7, greater than half step (5)
-      playerStatusFlow.value = PlayerStatusModel(volume = 57)
+  fun `slider keeps the latest absolute target and allows repeats`() = runTest(testDispatcher) {
+    volumeModifyUseCase.setVolume(43)
+    volumeModifyUseCase.setVolume(37)
+    advanceTimeBy(49)
+    coVerify(exactly = 0) { messageQueue.queue(any()) }
+    advanceTimeBy(1)
+    runCurrent()
+    assertSent(37)
+    playerStatusFlow.value = PlayerStatusModel(volume = 60)
+    volumeModifyUseCase.setVolume(37)
+    advanceTimeBy(51)
+    assertSent(37, 37)
+  }
 
-      // When
-      volumeModifyUseCase.increase()
+  @Test
+  fun `buttons and reduction consume pending slider targets`() = runTest(testDispatcher) {
+    volumeModifyUseCase.setVolume(37)
+    volumeModifyUseCase.tryIncrease()
+    runCurrent()
+    volumeModifyUseCase.setVolume(50)
+    runCurrent()
+    volumeModifyUseCase.reduceVolume()
+    advanceUntilIdle()
+    assertSent(42, 10)
+  }
 
-      // Then - should go to 70 (57 + (20 - 7) = 70)
-      val slot = slot<SocketMessage>()
-      coVerify { messageQueue.queue(capture(slot)) }
-      assertThat(slot.captured.data).isEqualTo(70)
+  @Test
+  fun `mute supersedes a drag and protects against volume down before acknowledgement`() =
+    runTest(testDispatcher) {
+      playerStatusFlow.value = PlayerStatusModel(volume = 90)
+      volumeModifyUseCase.setVolume(85)
+      volumeModifyUseCase.setMute()
+      volumeModifyUseCase.tryDecrease()
+      advanceUntilIdle()
+      val sent = slot<SocketMessage>()
+      coVerify(exactly = 1) { messageQueue.queue(capture(sent)) }
+      assertThat(sent.captured.context).isEqualTo(Protocol.PlayerMute.context)
+      assertThat(sent.captured.data).isEqualTo(Protocol.TOGGLE)
     }
 
   @Test
-  fun `increase should cap at max volume when near max`() = runTest {
-    // Given
-    playerStatusFlow.value = PlayerStatusModel(volume = 95)
-
-    // When
-    volumeModifyUseCase.increase()
-
-    // Then
-    val slot = slot<SocketMessage>()
-    coVerify { messageQueue.queue(capture(slot)) }
-    assertThat(slot.captured.data).isEqualTo(100)
+  fun `muted down stays silent and up starts from zero`() = runTest(testDispatcher) {
+    playerStatusFlow.value = PlayerStatusModel(volume = 90, mute = true)
+    steps.value = VolumeStep.Two
+    volumeModifyUseCase.tryDecrease()
+    volumeModifyUseCase.tryIncrease()
+    advanceUntilIdle()
+    assertSent(2)
   }
 
   @Test
-  fun `increase should stay at max when already at max`() = runTest {
-    // Given
-    playerStatusFlow.value = PlayerStatusModel(volume = 100)
-
-    // When
-    volumeModifyUseCase.increase()
-
-    // Then
-    val slot = slot<SocketMessage>()
-    coVerify { messageQueue.queue(capture(slot)) }
-    assertThat(slot.captured.data).isEqualTo(100)
-  }
-
-  // ==================== decrease() tests ====================
-
-  @Test
-  fun `decrease should subtract step when volume is at 100`() = runTest {
-    // Given
-    playerStatusFlow.value = PlayerStatusModel(volume = 100)
-
-    // When
-    volumeModifyUseCase.decrease()
-
-    // Then
-    val slot = slot<SocketMessage>()
-    coVerify { messageQueue.queue(capture(slot)) }
-    assertThat(slot.captured.data).isEqualTo(90)
+  fun `a desktop mute during a drag cancels the unsent target`() = runTest(testDispatcher) {
+    volumeModifyUseCase.setVolume(85)
+    runCurrent()
+    playerStatusFlow.value = PlayerStatusModel(volume = 90, mute = true)
+    advanceUntilIdle()
+    coVerify(exactly = 0) { messageQueue.queue(any()) }
   }
 
   @Test
-  fun `decrease should subtract step when volume is divisible by step`() = runTest {
-    // Given
+  fun `absolute requests clamp to the plugin range`() = runTest(testDispatcher) {
+    for (target in listOf(-1, 0, 1, 99, 100, 101)) {
+      volumeModifyUseCase.setVolume(target)
+      advanceTimeBy(51)
+    }
+    assertSent(0, 0, 1, 99, 100, 100)
+  }
+
+  @Test
+  fun `first reply to a repeated target preserves later commands`() = runTest(testDispatcher) {
+    playerStatusFlow.value = PlayerStatusModel(volume = 40)
+    volumeModifyUseCase.tryIncrease()
+    volumeModifyUseCase.tryIncrease()
+    volumeModifyUseCase.tryDecrease()
+    runCurrent()
+    playerStatusFlow.value = PlayerStatusModel(volume = 45)
+    volumeModifyUseCase.tryDecrease()
+    runCurrent()
     playerStatusFlow.value = PlayerStatusModel(volume = 50)
-
-    // When
-    volumeModifyUseCase.decrease()
-
-    // Then
-    val slot = slot<SocketMessage>()
-    coVerify { messageQueue.queue(capture(slot)) }
-    assertThat(slot.captured.data).isEqualTo(40)
+    volumeModifyUseCase.tryIncrease()
+    runCurrent()
+    assertSent(45, 50, 45, 40, 45)
   }
 
   @Test
-  fun `decrease should round down when mod is less than half step`() = runTest {
-    // Given - volume 52, mod = 2, less than half step (5)
-    playerStatusFlow.value = PlayerStatusModel(volume = 52)
-
-    // When
-    volumeModifyUseCase.decrease()
-
-    // Then - should go to 40 (52 - (10 + 2) = 40)
-    val slot = slot<SocketMessage>()
-    coVerify { messageQueue.queue(capture(slot)) }
-    assertThat(slot.captured.data).isEqualTo(40)
+  fun `expired history uses the reported volume`() = runTest(testDispatcher) {
+    steps.value = VolumeStep.One
+    for (count in 63..65) {
+      val control = VolumeModifyUseCaseImpl(appStateFlow, messageQueue, settings, testDispatchers)
+      playerStatusFlow.value = PlayerStatusModel(volume = 0)
+      repeat(count) { control.tryIncrease() }
+      runCurrent()
+      playerStatusFlow.value = PlayerStatusModel(volume = 1)
+      control.tryIncrease()
+      runCurrent()
+      val sent = mutableListOf<SocketMessage>()
+      coVerify { messageQueue.queue(capture(sent)) }
+      assertThat(sent.last().data).isEqualTo(if (count > 64) 2 else count + 1)
+    }
   }
 
   @Test
-  fun `decrease should round down to step boundary when mod is greater than half step`() = runTest {
-    // Given - volume 57, mod = 7, greater than half step (5)
-    playerStatusFlow.value = PlayerStatusModel(volume = 57)
-
-    // When
-    volumeModifyUseCase.decrease()
-
-    // Then - should go to 50 (57 - 7 = 50)
-    val slot = slot<SocketMessage>()
-    coVerify { messageQueue.queue(capture(slot)) }
-    assertThat(slot.captured.data).isEqualTo(50)
+  fun `muted presses accumulate from zero`() = runTest(testDispatcher) {
+    playerStatusFlow.value = PlayerStatusModel(volume = 90, mute = true)
+    volumeModifyUseCase.tryIncrease()
+    volumeModifyUseCase.tryIncrease()
+    advanceUntilIdle()
+    assertSent(5, 10)
   }
 
   @Test
-  fun `decrease should floor at min volume when near min`() = runTest {
-    // Given
-    playerStatusFlow.value = PlayerStatusModel(volume = 5)
-
-    // When
-    volumeModifyUseCase.decrease()
-
-    // Then
-    val slot = slot<SocketMessage>()
-    coVerify { messageQueue.queue(capture(slot)) }
-    assertThat(slot.captured.data).isEqualTo(0)
+  fun `desktop mute cancels slider and down`() = runTest(testDispatcher) {
+    playerStatusFlow.value = PlayerStatusModel(volume = 90)
+    volumeModifyUseCase.setVolume(85)
+    runCurrent()
+    playerStatusFlow.value = PlayerStatusModel(volume = 90, mute = true)
+    volumeModifyUseCase.tryDecrease()
+    advanceUntilIdle()
+    coVerify(exactly = 0) { messageQueue.queue(any()) }
   }
 
   @Test
-  fun `decrease should stay at min when already at min`() = runTest {
-    // Given
-    playerStatusFlow.value = PlayerStatusModel(volume = 0)
+  fun `desktop mute invalidates unconfirmed targets`() = runTest(testDispatcher) {
+    playerStatusFlow.value = PlayerStatusModel(volume = 20)
+    volumeModifyUseCase.setVolume(85)
+    advanceTimeBy(60)
+    playerStatusFlow.value = PlayerStatusModel(volume = 20, mute = true)
+    volumeModifyUseCase.tryDecrease()
+    runCurrent()
+    playerStatusFlow.value = PlayerStatusModel(volume = 20, mute = false)
+    volumeModifyUseCase.tryIncrease()
+    advanceUntilIdle()
+    assertSent(85, 25)
+  }
 
-    // When
-    volumeModifyUseCase.decrease()
+  @Test
+  fun `a desktop mute cycle between commands clears stale volume`() = runTest(testDispatcher) {
+    playerStatusFlow.value = PlayerStatusModel(volume = 20)
+    volumeModifyUseCase.setVolume(85)
+    advanceTimeBy(60)
+    playerStatusFlow.value = PlayerStatusModel(volume = 20, mute = true)
+    runCurrent()
+    playerStatusFlow.value = PlayerStatusModel(volume = 20)
+    volumeModifyUseCase.tryIncrease()
+    advanceUntilIdle()
+    assertSent(85, 25)
+  }
 
-    // Then
-    val slot = slot<SocketMessage>()
-    coVerify { messageQueue.queue(capture(slot)) }
-    assertThat(slot.captured.data).isEqualTo(0)
+  private fun assertSent(vararg volumes: Int) {
+    val sent = mutableListOf<SocketMessage>()
+    coVerify(exactly = volumes.size) { messageQueue.queue(capture(sent)) }
+    assertThat(sent.map { it.data }).containsExactlyElementsIn(volumes.toList()).inOrder()
+    assertThat(sent.map { it.context }.distinct()).containsExactly(Protocol.PLAYER_VOLUME)
   }
 
   // ==================== reduceVolume() tests ====================
@@ -287,7 +346,7 @@ class VolumeModifyUseCaseImplTest {
     // Then
     val slot = slot<SocketMessage>()
     coVerify { messageQueue.queue(capture(slot)) }
-    assertThat(slot.captured.data).isEqualTo(30)
+    assertThat(slot.captured.data).isEqualTo(25)
   }
 
   @Test
@@ -302,7 +361,7 @@ class VolumeModifyUseCaseImplTest {
     // Then
     val slot = slot<SocketMessage>()
     coVerify { messageQueue.queue(capture(slot)) }
-    assertThat(slot.captured.data).isEqualTo(10)
+    assertThat(slot.captured.data).isEqualTo(15)
   }
 
   @Test
@@ -321,7 +380,7 @@ class VolumeModifyUseCaseImplTest {
     val neverDrained = mockk<MessageQueue>()
     coEvery { neverDrained.queue(any()) } coAnswers { awaitCancellation() }
     playerStatusFlow.value = PlayerStatusModel(volume = 20)
-    val useCase = VolumeModifyUseCaseImpl(appStateFlow, neverDrained, dispatchers)
+    val useCase = VolumeModifyUseCaseImpl(appStateFlow, neverDrained, settings, dispatchers)
 
     // When
     useCase.tryIncrease()

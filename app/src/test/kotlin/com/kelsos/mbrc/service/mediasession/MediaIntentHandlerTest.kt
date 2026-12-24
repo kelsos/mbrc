@@ -35,6 +35,7 @@ class MediaIntentHandlerTest {
     volumeModifyUseCase = mockk {
       every { tryIncrease() } just Runs
       every { tryDecrease() } just Runs
+      every { setMute() } just Runs
     }
     mediaIntentHandler = MediaIntentHandler(userActionUseCase, volumeModifyUseCase)
   }
@@ -149,6 +150,16 @@ class MediaIntentHandlerTest {
   // region Volume control tests
 
   @Test
+  fun `releasing a volume key does not apply the step a second time`() {
+    for (key in listOf(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN)) {
+      mediaIntentHandler.handleMediaIntent(createMediaButtonIntent(key))
+      mediaIntentHandler.handleMediaIntent(createMediaButtonIntent(key, KeyEvent.ACTION_UP))
+    }
+    verify(exactly = 1) { volumeModifyUseCase.tryIncrease() }
+    verify(exactly = 1) { volumeModifyUseCase.tryDecrease() }
+  }
+
+  @Test
   fun `handleMediaIntent should handle KEYCODE_VOLUME_UP`() {
     val intent = createMediaButtonIntent(KeyEvent.KEYCODE_VOLUME_UP)
 
@@ -176,9 +187,7 @@ class MediaIntentHandlerTest {
     val result = mediaIntentHandler.handleMediaIntent(intent)
 
     assertThat(result).isTrue()
-    val slot = slot<UserAction>()
-    verify { userActionUseCase.tryPerform(capture(slot)) }
-    assertThat(slot.captured.protocol).isEqualTo(Protocol.PlayerMute)
+    verify { volumeModifyUseCase.setMute() }
   }
 
   // endregion

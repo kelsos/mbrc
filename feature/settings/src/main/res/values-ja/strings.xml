@@ -124,4 +124,6 @@
   <string name="plugin_update__description">すべての機能を利用するには、MusicBee プラグインをバージョン %1$s に更新してください。</string>
   <string name="plugin_update__title">プラグインが古くなっています</string>
   <string name="update_required__content_description">更新アイコン</string>
+  <string name="setting_volume_step">音量ボタンの調整幅</string>
+  <string name="setting_volume_step_value">%1$d%%</string>
 </resources>

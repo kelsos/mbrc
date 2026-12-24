@@ -3,6 +3,7 @@ Changelog
 
 ## [Unreleased]
 ### Added
+- Volume buttons now adjust MusicBee by 5 points per press. Choose 1, 2, 5 or 10 points in Settings → Miscellaneous → Volume button step.
 - Scan now also uses mDNS to find MusicBee Remote plugin 1.5.0 and later. Older plugins still work with the existing discovery method.
 - Drag the scrollbar to move quickly through long library lists and album grids. A letter shows your position as you browse.
 - MusicBee Remote now supports French, German, Greek and Japanese. The French, German and Japanese translations were machine-generated and may contain errors. They still need review by native speakers. We welcome [translation corrections](TRANSLATING.md).
@@ -12,6 +13,8 @@ Changelog
 - Album artwork uses less memory during playback and in notifications. The app also releases cached images when you leave it.
 
 ### Fixed
+- Rapid volume button presses now add up correctly. Both the Android and in-app sliders accept repeated selections, and delayed slider updates no longer undo button presses.
+- When MusicBee is muted, volume down keeps it muted. Volume up starts at one step above zero instead of restoring the previous volume.
 - Scan now checks that MusicBee answers before saving a connection. If the advertised address fails, the app tries the address that sent the reply.
 - The output picker now shows a message when MusicBee reports no output devices. An unexpected reply shows an error instead of closing the app.
 - Fixes a sync that fails or is interrupted removing items from the app. When the connection dropped while genres, artists, albums, tracks, playlists or radio stations were loading, everything in that list that had not been loaded again yet was deleted and stayed missing until the next complete sync. The existing items are now kept, and items no longer in MusicBee are only removed once the whole list has loaded.

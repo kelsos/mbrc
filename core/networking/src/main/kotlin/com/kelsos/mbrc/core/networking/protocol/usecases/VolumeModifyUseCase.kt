@@ -1,131 +1,183 @@
 package com.kelsos.mbrc.core.networking.protocol.usecases
 
+import com.kelsos.mbrc.core.common.settings.VolumeSettings
 import com.kelsos.mbrc.core.common.state.AppStateFlow
 import com.kelsos.mbrc.core.common.utilities.coroutines.AppCoroutineDispatchers
 import com.kelsos.mbrc.core.networking.client.MessageQueue
 import com.kelsos.mbrc.core.networking.client.SocketMessage
 import com.kelsos.mbrc.core.networking.protocol.base.Protocol
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.yield
 
-/**
- * Handles the step based volume changes.
- */
 interface VolumeModifyUseCase {
-  /**
-   * Increases the volume by a step up to a maximum of 100
-   */
-  suspend fun increase()
-
-  /**
-   * Decreases the volume by a step down to a minimum of 0
-   */
-  suspend fun decrease()
-
-  /**
-   * Reduces volume to 20% of the original volume
-   */
   suspend fun reduceVolume()
 
-  /**
-   * Fire-and-forget [increase], for callers on the main thread.
-   *
-   * Sending is a suspending queue write that parks until a collector drains it, so a main-thread
-   * caller must never wait for it. See [UserActionUseCase.tryPerform].
-   */
   fun tryIncrease()
 
-  /**
-   * Fire-and-forget [decrease], for callers on the main thread. See [tryIncrease].
-   */
   fun tryDecrease()
+
+  fun setVolume(volume: Int)
+
+  /** A null value toggles mute on the desktop. */
+  fun setMute(muted: Boolean? = null)
 }
 
 class VolumeModifyUseCaseImpl(
   private val appState: AppStateFlow,
   private val queue: MessageQueue,
+  private val settings: VolumeSettings,
   dispatchers: AppCoroutineDispatchers
 ) : VolumeModifyUseCase {
-  private val job = SupervisorJob()
-  private val scope = CoroutineScope(job + dispatchers.network)
+  private val scope = CoroutineScope(SupervisorJob() + dispatchers.network)
+  private val lock = Mutex()
+  private var sliderTarget: Int? = null
+  private var sliderJob: Job? = null
+  private var mutedAtInput = false
+  private val pending = ArrayDeque<Int>()
+  private var lastReported = 0
+  private var expiry: Job? = null
+  private var awaitingMute = false
+  private var wasMuted = false
+  private var unmuteTarget = MIN_VOLUME
+
+  // Enter the FIFO mutex in input order, before switching dispatchers.
+  private fun submit(action: suspend () -> Unit) {
+    scope.launch(start = CoroutineStart.UNDISPATCHED) {
+      lock.withLock {
+        yield()
+        action()
+      }
+    }
+  }
 
   override fun tryIncrease() {
-    scope.launch { increase() }
+    submit { adjust(1) }
   }
 
   override fun tryDecrease() {
-    scope.launch { decrease() }
+    submit { adjust(-1) }
   }
 
-  private suspend fun currentVolume() = appState.playerStatus.firstOrNull()?.volume ?: 0
-
-  private suspend fun isMute() = appState.playerStatus.firstOrNull()?.mute == true
-
-  override suspend fun increase() {
-    val volume: Int
-    val currentVolume = currentVolume()
-
-    volume =
-      if (currentVolume <= MAX_VOLUME - DEFAULT_STEP) {
-        val mod = currentVolume % DEFAULT_STEP
-        when {
-          mod == MIN_VOLUME -> currentVolume + DEFAULT_STEP
-          mod < HALF_STEP -> currentVolume + (DEFAULT_STEP - mod)
-          else -> currentVolume + (DOUBLE_STEP - mod)
+  override fun setVolume(volume: Int) {
+    submit {
+      sliderTarget = volume.coerceIn(MIN_VOLUME, MAX_VOLUME)
+      mutedAtInput = reportedStatus().mute
+      if (sliderJob == null) {
+        sliderJob = scope.launch {
+          delay(SLIDER_INTERVAL_MS)
+          lock.withLock {
+            sliderJob = null
+            val target = takeSliderTarget()
+            if (target != null) send(target)
+          }
         }
-      } else {
-        MAX_VOLUME
       }
-
-    send(volume)
+    }
   }
 
-  override suspend fun decrease() {
-    val volume: Int
-    val currentVolume = currentVolume()
+  private fun takeSliderTarget(): Int? {
+    val target = sliderTarget
+    sliderTarget = null
+    return target.takeIf { mutedAtInput || !reportedStatus().mute }
+  }
 
-    volume =
-      if (currentVolume >= DEFAULT_STEP) {
-        val mod = currentVolume % DEFAULT_STEP
+  override fun setMute(muted: Boolean?) {
+    submit {
+      sliderTarget = null
+      pending.clear()
+      unmuteTarget = MIN_VOLUME
+      awaitingMute = muted ?: !reportedStatus().mute
+      queue.queue(SocketMessage.create(Protocol.PlayerMute, muted ?: Protocol.TOGGLE))
+      scheduleExpiry()
+    }
+  }
 
-        when {
-          mod == MIN_VOLUME -> currentVolume - DEFAULT_STEP
-          mod < HALF_STEP -> currentVolume - (DEFAULT_STEP + mod)
-          else -> currentVolume - mod
-        }
-      } else {
-        MIN_VOLUME
-      }
+  private fun reportedStatus() = appState.playerStatus.value.also { status ->
+    if (status.mute != wasMuted) {
+      wasMuted = status.mute
+      if (status.mute) pending.clear()
+      unmuteTarget = MIN_VOLUME
+      awaitingMute = false
+    }
+  }
 
-    send(volume)
+  private suspend fun adjust(direction: Int) {
+    val step = settings.volumeStepFlow.first().points
+    val status = reportedStatus()
+    val slider = takeSliderTarget()
+    val current = if (status.mute || awaitingMute) {
+      if (direction < 0) return
+      unmuteTarget
+    } else {
+      slider ?: currentVolume(status.volume)
+    }
+    val target = (current + direction * step).coerceIn(MIN_VOLUME, MAX_VOLUME)
+    send(target)
+    if (status.mute) unmuteTarget = target
   }
 
   override suspend fun reduceVolume() {
-    val volume = currentVolume()
-    val mute = isMute()
-    if (mute || volume == 0) {
-      return
+    lock.withLock {
+      val status = reportedStatus()
+      val slider = takeSliderTarget()
+      if (status.mute || awaitingMute) return
+      val volume = slider ?: currentVolume(status.volume)
+      if (volume > 0 || slider != null) send((volume * VOLUME_PERCENTAGE).toInt())
     }
-    send((volume * VOLUME_PERCENTAGE).toInt())
   }
 
-  /**
-   * Sends a messages with the new volume value through the active socket
-   *
-   * @param volume The new volume value that will be send to the plugin.
-   */
+  // A reply may acknowledge an earlier press while newer targets are still in flight.
+  private fun currentVolume(reported: Int): Int {
+    if (lastReported != reported) {
+      lastReported = reported
+      val index = pending.indexOf(reported)
+      if (index < 0) pending.clear() else repeat(index + 1) { pending.removeFirst() }
+    }
+    return pending.lastOrNull() ?: reported
+  }
+
   private suspend fun send(volume: Int) {
+    currentVolume(appState.playerStatus.value.volume)
     queue.queue(SocketMessage.create(Protocol.PlayerVolume, volume))
+    awaitingMute = false
+    if (pending.lastOrNull() != volume) {
+      if (pending.size == MAX_PENDING_REPLIES) pending.removeFirst()
+      pending.addLast(volume)
+    }
+    scheduleExpiry()
   }
 
-  companion object {
-    const val DEFAULT_STEP = 10
-    const val HALF_STEP = DEFAULT_STEP.div(other = 2)
-    const val DOUBLE_STEP = DEFAULT_STEP.times(other = 2)
-    const val MAX_VOLUME = 100
+  private fun scheduleExpiry() {
+    expiry?.cancel()
+    expiry = scope.launch {
+      withTimeoutOrNull(REPLY_TIMEOUT_MS) {
+        appState.playerStatus.collect {
+          lock.withLock { reportedStatus() }
+        }
+      }
+      lock.withLock {
+        pending.clear()
+        unmuteTarget = MIN_VOLUME
+        awaitingMute = false
+      }
+    }
+  }
+
+  private companion object {
     const val MIN_VOLUME = 0
+    const val MAX_VOLUME = 100
     const val VOLUME_PERCENTAGE = 0.2
+    const val SLIDER_INTERVAL_MS = 50L
+    const val MAX_PENDING_REPLIES = 64
+    const val REPLY_TIMEOUT_MS = 1_000L
   }
 }

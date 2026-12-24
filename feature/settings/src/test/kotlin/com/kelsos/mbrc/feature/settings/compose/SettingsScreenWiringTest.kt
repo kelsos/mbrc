@@ -12,6 +12,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertWithMessage
 import com.kelsos.mbrc.core.common.settings.TrackAction
+import com.kelsos.mbrc.core.common.settings.VolumeStep
 import com.kelsos.mbrc.core.common.utilities.AppInfo
 import com.kelsos.mbrc.core.platform.service.ServiceRestarter
 import com.kelsos.mbrc.core.ui.layout.ReadableContentDefaults
@@ -49,6 +50,7 @@ class SettingsScreenWiringTest {
   private val visibleDialog = MutableStateFlow<SettingsDialogType?>(null)
   private val viewModel = mockk<SettingsViewModel>(relaxed = true) {
     every { currentTheme } returns MutableStateFlow(Theme.System)
+    every { volumeStep } returns MutableStateFlow(VolumeStep.Five)
     every { keepScreenOn } returns MutableStateFlow(KeepScreenOn.Never)
     every { pluginUpdatesEnabled } returns MutableStateFlow(false)
     every { debugLoggingEnabled } returns MutableStateFlow(false)
@@ -74,6 +76,16 @@ class SettingsScreenWiringTest {
   @After
   fun stopKoinForInjectedServices() {
     stopKoin()
+  }
+
+  @Test
+  fun `volume step selection saves the chosen increment and closes the dialog`() {
+    visibleDialog.value = SettingsDialogType.VolumeButtons
+    showSettings()
+    composeRule.onNodeWithText(context.getString(R.string.setting_volume_step_value, 2))
+      .performClick()
+    verify(exactly = 1) { viewModel.updateVolumeStep(VolumeStep.Two) }
+    verify(exactly = 1) { viewModel.hideDialog() }
   }
 
   @Test

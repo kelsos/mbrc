@@ -18,10 +18,12 @@ import com.kelsos.mbrc.core.common.test.testDispatcher
 import com.kelsos.mbrc.core.common.test.testDispatcherModule
 import com.kelsos.mbrc.core.networking.protocol.base.Protocol
 import com.kelsos.mbrc.core.networking.protocol.usecases.UserActionUseCase
+import com.kelsos.mbrc.core.networking.protocol.usecases.VolumeModifyUseCase
 import com.kelsos.mbrc.feature.settings.domain.SettingsManager
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -58,6 +60,7 @@ class PlayerViewModelTest : KoinTest {
         every { playingTrackDetails } returns trackDetailsFlow
       }
     }
+    single<VolumeModifyUseCase> { mockk(relaxed = true) }
     single<UserActionUseCase> { mockk(relaxed = true) }
     single<ChangeLogChecker> { mockk(relaxed = true) }
     single<SettingsManager> {
@@ -69,6 +72,7 @@ class PlayerViewModelTest : KoinTest {
   }
 
   private val viewModel: PlayerViewModel by inject()
+  private val volume: VolumeModifyUseCase by inject()
   private val userActionUseCase: UserActionUseCase by inject()
 
   @Before
@@ -364,15 +368,9 @@ class PlayerViewModelTest : KoinTest {
   }
 
   @Test
-  fun `mute action should send PlayerMute toggle user action`() = runTest(testDispatcher) {
+  fun `mute action toggles volume mute`() {
     viewModel.actions.mute()
-    advanceUntilIdle()
-
-    coVerify {
-      userActionUseCase.perform(
-        match { it.protocol == Protocol.PlayerMute && it.data == Protocol.TOGGLE }
-      )
-    }
+    verify { volume.setMute() }
   }
 
   @Test
@@ -390,12 +388,13 @@ class PlayerViewModelTest : KoinTest {
 
   // endregion
 
-  // Note: Volume and seek actions use sample() for rate limiting.
-  // Testing the sample behavior requires complex time-based test setup.
-  // The core functionality is verified through the actions interface availability
-  // and the state flow tests above.
-
-  // endregion
+  @Test
+  fun `the in-app slider sends the last absolute volume without rounding`() {
+    val actions = viewModel.actions
+    actions.changeVolume(43)
+    actions.changeVolume(37)
+    verify(exactly = 1) { volume.setVolume(37) }
+  }
 
   // region Favorite/Ban Toggle Tests
 

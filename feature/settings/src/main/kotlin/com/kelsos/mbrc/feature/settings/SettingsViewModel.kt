@@ -3,6 +3,7 @@ package com.kelsos.mbrc.feature.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kelsos.mbrc.core.common.settings.TrackAction
+import com.kelsos.mbrc.core.common.settings.VolumeStep
 import com.kelsos.mbrc.core.platform.service.ServiceRestarter
 import com.kelsos.mbrc.feature.settings.data.CallAction
 import com.kelsos.mbrc.feature.settings.data.KeepScreenOn
@@ -22,6 +23,7 @@ sealed interface SettingsDialogType {
   data object Theme : SettingsDialogType
   data object IncomingCallAction : SettingsDialogType
   data object TrackDefaultAction : SettingsDialogType
+  data object VolumeButtons : SettingsDialogType
   data object KeepScreenOn : SettingsDialogType
 }
 
@@ -55,6 +57,13 @@ class SettingsViewModel(
 
   val showRatingOnPlayerEnabled: StateFlow<Boolean> = settingsManager.showRatingOnPlayerFlow
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+  val volumeStep = settingsManager.volumeStepFlow
+    .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), VolumeStep.Default)
+
+  fun updateVolumeStep(step: VolumeStep) {
+    viewModelScope.launch { settingsManager.setVolumeStep(step) }
+  }
 
   val keepScreenOn: StateFlow<KeepScreenOn> = settingsManager.keepScreenOnFlow
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), KeepScreenOn.Never)

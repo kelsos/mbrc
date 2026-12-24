@@ -10,6 +10,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
 import com.kelsos.mbrc.core.common.settings.TrackAction
+import com.kelsos.mbrc.core.common.settings.VolumeStep
 import com.kelsos.mbrc.core.common.utilities.AppInfo
 import com.kelsos.mbrc.feature.settings.SettingsDialogType
 import com.kelsos.mbrc.feature.settings.data.CallAction
@@ -347,7 +348,7 @@ class SettingsScreenTest : KoinTest {
         )
       }
 
-      composeTestRule.onNodeWithText("Show rating on player").performClick()
+      composeTestRule.onNodeWithText("Show rating on player").performScrollTo().performClick()
       assertThat(showRatingValue).isTrue()
     } finally {
       teardownKoin()
@@ -814,6 +815,8 @@ class SettingsScreenTest : KoinTest {
 class TestSettingsActions(
   override val onThemeClick: () -> Unit = {},
   override val onThemeSelected: (Theme) -> Unit = {},
+  override val onVolumeStepClick: () -> Unit = {},
+  override val onVolumeStepSelected: (VolumeStep) -> Unit = {},
   override val onKeepScreenOnClick: () -> Unit = {},
   override val onKeepScreenOnSelected: (KeepScreenOn) -> Unit = {},
   override val onIncomingCallActionClick: () -> Unit = {},

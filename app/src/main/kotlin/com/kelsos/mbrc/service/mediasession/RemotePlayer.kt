@@ -59,20 +59,6 @@ class RemotePlayer(
 ) : SimpleBasePlayer(context.mainLooper) {
   private val playlistTitle = context.getString(R.string.nav_now_playing)
 
-  /**
-   * Rate-limited streams for the two commands a drag fires continuously.
-   *
-   * Dragging the volume slider or the seek bar issues a command roughly every 10ms, and each one
-   * carries an absolute value rather than a delta, so the intermediate ones tell the plugin
-   * nothing the next one does not. Sending all of them costs a socket write and a state broadcast
-   * back for every pixel of travel, so a single drag turns into a couple of hundred round trips.
-   *
-   * [sample] keeps the movement visible while it is happening, and [debounce] guarantees the value
-   * the drag settles on is sent even if the finger lifts between samples, which is the one thing a
-   * plain sample gets wrong: it would leave the volume wherever the last tick happened to fall.
-   * The two overlap by design, so equal values are dropped rather than sent twice.
-   */
-  private val volumeRequests = latestWins<Int>()
   private val seekRequests = latestWins<Long>()
 
   private fun <T> latestWins() =
@@ -97,11 +83,6 @@ class RemotePlayer(
       }
     }.launchIn(scope)
 
-    scope.launch(dispatchers.network) {
-      volumeRequests.throttled().collect {
-        userActionUseCase.perform(UserAction(Protocol.PlayerVolume, it))
-      }
-    }
     scope.launch(dispatchers.network) {
       seekRequests.throttled().collect {
         userActionUseCase.performUserAction(Protocol.NowPlayingPosition, it)
@@ -307,29 +288,26 @@ class RemotePlayer(
 
   override fun handleSetDeviceVolume(deviceVolume: Int, flags: Int): ListenableFuture<*> {
     Timber.d("received device volume: $deviceVolume")
-    volumeRequests.tryEmit(deviceVolume)
+    volumeModifyUseCase.setVolume(deviceVolume)
     return immediateVoidFuture()
   }
 
   override fun handleIncreaseDeviceVolume(flags: Int): ListenableFuture<*> {
     Timber.d("received increase device volume")
-    return dispatch {
-      volumeModifyUseCase.increase()
-    }
+    volumeModifyUseCase.tryIncrease()
+    return immediateVoidFuture()
   }
 
   override fun handleDecreaseDeviceVolume(flags: Int): ListenableFuture<*> {
     Timber.d("received decrease device volume")
-    return dispatch {
-      volumeModifyUseCase.decrease()
-    }
+    volumeModifyUseCase.tryDecrease()
+    return immediateVoidFuture()
   }
 
   override fun handleSetDeviceMuted(muted: Boolean, flags: Int): ListenableFuture<*> {
     Timber.d("received device muted: $muted")
-    return dispatch {
-      userActionUseCase.perform(UserAction(Protocol.PlayerMute, muted))
-    }
+    volumeModifyUseCase.setMute(muted)
+    return immediateVoidFuture()
   }
 
   override fun handleSetMediaItems(

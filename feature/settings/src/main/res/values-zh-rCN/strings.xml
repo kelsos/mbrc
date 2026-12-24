@@ -117,4 +117,6 @@
   <string name="plugin_update__description">请将 MusicBee 插件更新至 %1$s 版本以享受全部功能。</string>
   <string name="plugin_update__title">插件已过时</string>
   <string name="update_required__content_description">更新图标</string>
+  <string name="setting_volume_step">音量键步长</string>
+  <string name="setting_volume_step_value">%1$d%%</string>
 </resources>

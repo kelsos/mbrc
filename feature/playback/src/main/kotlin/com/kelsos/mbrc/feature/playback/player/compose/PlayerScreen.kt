@@ -110,6 +110,7 @@ import com.kelsos.mbrc.feature.playback.player.IPlayerActions
 import com.kelsos.mbrc.feature.playback.player.PlaybackState
 import com.kelsos.mbrc.feature.playback.player.PlayerViewModel
 import com.kelsos.mbrc.feature.playback.player.VolumeState
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -1077,14 +1078,13 @@ private fun VolumeSection(
 ) {
   var sliderPosition by remember { mutableFloatStateOf(0f) }
   var isUserDragging by remember { mutableStateOf(false) }
-  var ignoreServerUpdates by remember { mutableStateOf(false) }
-  val scope = rememberCoroutineScope()
-
   val volumeNormalized = volumeState.volume.toFloat() / PlayerConstants.VOLUME_MAX
+  var pendingRelease by remember { mutableStateOf(false) }
 
-  LaunchedEffect(volumeState.volume) {
-    if (!isUserDragging && !ignoreServerUpdates) {
-      sliderPosition = volumeNormalized
+  LaunchedEffect(pendingRelease, isUserDragging, volumeState.mute) {
+    if (pendingRelease && !isUserDragging) {
+      delay(PlayerConstants.SLIDER_DEBOUNCE_MS)
+      pendingRelease = false
     }
   }
 
@@ -1110,7 +1110,7 @@ private fun VolumeSection(
     ThinSlider(
       value = if (volumeState.mute) {
         0f
-      } else if (isUserDragging || ignoreServerUpdates) {
+      } else if (isUserDragging || pendingRelease) {
         sliderPosition
       } else {
         volumeNormalized
@@ -1118,16 +1118,11 @@ private fun VolumeSection(
       onValueChange = {
         isUserDragging = true
         sliderPosition = it
-        actions.changeVolume((it * PlayerConstants.VOLUME_MAX).toInt())
+        actions.changeVolume((it * PlayerConstants.VOLUME_MAX).roundToInt())
       },
       onValueChangeFinished = {
         isUserDragging = false
-        ignoreServerUpdates = true
-        // Keep ignoring server updates for a bit after release to prevent jumping
-        scope.launch {
-          delay(PlayerConstants.SLIDER_DEBOUNCE_MS)
-          ignoreServerUpdates = false
-        }
+        pendingRelease = true
       },
       trackColor = MaterialTheme.colorScheme.onSurface,
       inactiveTrackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),

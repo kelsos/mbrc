@@ -11,6 +11,7 @@ import com.kelsos.mbrc.core.common.state.TrackInfo
 import com.kelsos.mbrc.core.common.state.TrackRating
 import com.kelsos.mbrc.core.networking.protocol.base.Protocol
 import com.kelsos.mbrc.core.networking.protocol.usecases.UserActionUseCase
+import com.kelsos.mbrc.core.networking.protocol.usecases.VolumeModifyUseCase
 import com.kelsos.mbrc.core.networking.protocol.usecases.performUserAction
 import com.kelsos.mbrc.feature.settings.domain.SettingsManager
 import kotlinx.coroutines.FlowPreview
@@ -28,10 +29,10 @@ class PlayerViewModel(
   changeLogChecker: ChangeLogChecker,
   appState: AppStateFlow,
   private val userActionUseCase: UserActionUseCase,
+  volume: VolumeModifyUseCase,
   settingsManager: SettingsManager
 ) : BaseViewModel<PlayerUiMessage>() {
   private val progressRelay: MutableSharedFlow<Int> = MutableSharedFlow()
-  private val volumeRelay: MutableSharedFlow<Int> = MutableSharedFlow()
 
   // Separate flows for granular recomposition
   val playingTrack: StateFlow<TrackInfo> = appState.playingTrack
@@ -68,19 +69,13 @@ class PlayerViewModel(
     userActionUseCase = userActionUseCase,
     scope = viewModelScope,
     progressRelay = progressRelay,
-    volumeRelay = volumeRelay
+    volume = volume
   )
 
   init {
     viewModelScope.launch {
       progressRelay.sample(ACTION_DEBOUNCE_MS).collect { position ->
         userActionUseCase.performUserAction(Protocol.NowPlayingPosition, position)
-      }
-    }
-
-    viewModelScope.launch {
-      volumeRelay.sample(ACTION_DEBOUNCE_MS).collect { volume ->
-        userActionUseCase.performUserAction(Protocol.PlayerVolume, volume)
       }
     }
 

@@ -125,4 +125,6 @@
   <string name="plugin_update__description">Ενημερώστε το πρόσθετο του MusicBee στην έκδοση %1$s για να έχετε όλες τις λειτουργίες.</string>
   <string name="plugin_update__title">Παλιά έκδοση πρόσθετου</string>
   <string name="update_required__content_description">Εικονίδιο ενημέρωσης</string>
+  <string name="setting_volume_step">Βήμα πλήκτρων έντασης</string>
+  <string name="setting_volume_step_value">%1$d%%</string>
 </resources>

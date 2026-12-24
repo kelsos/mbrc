@@ -5,6 +5,7 @@ import com.kelsos.mbrc.core.common.state.LfmRating
 import com.kelsos.mbrc.core.networking.protocol.actions.UserAction
 import com.kelsos.mbrc.core.networking.protocol.base.Protocol
 import com.kelsos.mbrc.core.networking.protocol.usecases.UserActionUseCase
+import com.kelsos.mbrc.core.networking.protocol.usecases.VolumeModifyUseCase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
@@ -35,7 +36,7 @@ class PlayerActions(
   userActionUseCase: UserActionUseCase,
   scope: CoroutineScope,
   progressRelay: MutableSharedFlow<Int>,
-  volumeRelay: MutableSharedFlow<Int>
+  volume: VolumeModifyUseCase
 ) : IPlayerActions {
 
   override val playPause: () -> Unit = {
@@ -74,17 +75,9 @@ class PlayerActions(
     }
   }
 
-  override val mute: () -> Unit = {
-    scope.launch {
-      userActionUseCase.perform(UserAction.toggle(Protocol.PlayerMute))
-    }
-  }
+  override val mute: () -> Unit = { volume.setMute() }
 
-  override val changeVolume: (Int) -> Unit = { volume ->
-    scope.launch {
-      volumeRelay.emit(volume)
-    }
-  }
+  override val changeVolume: (Int) -> Unit = volume::setVolume
 
   override val seek: (Int) -> Unit = { position ->
     scope.launch {

@@ -114,4 +114,6 @@
   <string name="plugin_update__description">Mettez à jour le plugin MusicBee vers la version %1$s pour profiter de toutes les fonctionnalités.</string>
   <string name="plugin_update__title">Plugin obsolète</string>
   <string name="update_required__content_description">Icône de mise à jour</string>
+  <string name="setting_volume_step">Pas des boutons de volume</string>
+  <string name="setting_volume_step_value">%1$d%%</string>
 </resources>

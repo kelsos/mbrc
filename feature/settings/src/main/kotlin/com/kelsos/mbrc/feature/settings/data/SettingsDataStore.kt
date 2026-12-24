@@ -6,6 +6,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.SharedPreferencesMigration
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -83,6 +84,7 @@ object SettingsDataStore {
     val REQUIRED_UPDATE_CHECK = longPreferencesKey("update_required_check")
     val HALF_STAR_RATING = booleanPreferencesKey("mbrc.settings.half_star_rating")
     val SHOW_RATING_ON_PLAYER = booleanPreferencesKey("mbrc.settings.show_rating_on_player")
+    val VOLUME_STEP = intPreferencesKey("mbrc.settings.volume_step")
     val KEEP_SCREEN_ON = stringPreferencesKey("mbrc.settings.keep_screen_on_mode")
 
     // Library sorting preferences

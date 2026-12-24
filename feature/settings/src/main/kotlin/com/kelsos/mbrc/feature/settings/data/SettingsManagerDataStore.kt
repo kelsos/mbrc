@@ -15,6 +15,7 @@ import com.kelsos.mbrc.core.common.settings.SortPreference
 import com.kelsos.mbrc.core.common.settings.TrackAction
 import com.kelsos.mbrc.core.common.settings.TrackSortField
 import com.kelsos.mbrc.core.common.settings.TrackSortPreference
+import com.kelsos.mbrc.core.common.settings.VolumeStep
 import com.kelsos.mbrc.core.common.utilities.AppInfo
 import com.kelsos.mbrc.core.common.utilities.coroutines.AppCoroutineDispatchers
 import com.kelsos.mbrc.core.common.utilities.logging.FileLoggingTree
@@ -133,6 +134,10 @@ class SettingsManagerDataStore(
     preferences[PreferenceKeys.SHOW_RATING_ON_PLAYER] ?: DefaultValues.SHOW_RATING_ON_PLAYER
   }
 
+  override val volumeStepFlow = dataStore.data.map { preferences ->
+    VolumeStep.fromPoints(preferences[PreferenceKeys.VOLUME_STEP])
+  }.distinctUntilChanged()
+
   override val keepScreenOnFlow: Flow<KeepScreenOn> = dataStore.data.map { preferences ->
     val mode = preferences[PreferenceKeys.KEEP_SCREEN_ON] ?: DefaultValues.KEEP_SCREEN_ON
     KeepScreenOn.fromString(mode)
@@ -225,6 +230,10 @@ class SettingsManagerDataStore(
     dataStore.edit { preferences ->
       preferences[PreferenceKeys.SHOW_RATING_ON_PLAYER] = enabled
     }
+  }
+
+  override suspend fun setVolumeStep(step: VolumeStep) {
+    dataStore.edit { it[PreferenceKeys.VOLUME_STEP] = step.points }
   }
 
   override suspend fun setKeepScreenOn(mode: KeepScreenOn) {

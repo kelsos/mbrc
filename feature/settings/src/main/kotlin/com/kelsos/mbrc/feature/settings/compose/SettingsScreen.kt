@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kelsos.mbrc.core.common.settings.TrackAction
+import com.kelsos.mbrc.core.common.settings.VolumeStep
 import com.kelsos.mbrc.core.common.utilities.AppInfo
 import com.kelsos.mbrc.core.platform.service.ServiceRestarter
 import com.kelsos.mbrc.core.ui.compose.ScreenScaffold
@@ -75,6 +76,7 @@ class PreviewAppInfo(
 @Immutable
 data class SettingsContentState(
   val currentTheme: Theme = Theme.System,
+  val volumeStep: VolumeStep = VolumeStep.Default,
   val keepScreenOn: KeepScreenOn = KeepScreenOn.Never,
   val pluginUpdatesEnabled: Boolean = false,
   val debugLoggingEnabled: Boolean = false,
@@ -92,6 +94,8 @@ data class SettingsContentState(
 interface ISettingsActions {
   val onThemeClick: () -> Unit
   val onThemeSelected: (Theme) -> Unit
+  val onVolumeStepClick: () -> Unit
+  val onVolumeStepSelected: (VolumeStep) -> Unit
   val onKeepScreenOnClick: () -> Unit
   val onKeepScreenOnSelected: (KeepScreenOn) -> Unit
   val onIncomingCallActionClick: () -> Unit
@@ -113,6 +117,8 @@ interface ISettingsActions {
 object EmptySettingsActions : ISettingsActions {
   override val onThemeClick: () -> Unit = {}
   override val onThemeSelected: (Theme) -> Unit = {}
+  override val onVolumeStepClick: () -> Unit = {}
+  override val onVolumeStepSelected: (VolumeStep) -> Unit = {}
   override val onKeepScreenOnClick: () -> Unit = {}
   override val onKeepScreenOnSelected: (KeepScreenOn) -> Unit = {}
   override val onIncomingCallActionClick: () -> Unit = {}
@@ -187,6 +193,7 @@ fun SettingsScreen(
 @Composable
 private fun collectSettingsContentState(viewModel: SettingsViewModel): SettingsContentState {
   val currentTheme by viewModel.currentTheme.collectAsStateWithLifecycle()
+  val volumeStep by viewModel.volumeStep.collectAsStateWithLifecycle()
   val keepScreenOn by viewModel.keepScreenOn.collectAsStateWithLifecycle()
   val pluginUpdatesEnabled by viewModel.pluginUpdatesEnabled.collectAsStateWithLifecycle()
   val debugLoggingEnabled by viewModel.debugLoggingEnabled.collectAsStateWithLifecycle()
@@ -198,6 +205,7 @@ private fun collectSettingsContentState(viewModel: SettingsViewModel): SettingsC
 
   return SettingsContentState(
     currentTheme = currentTheme,
+    volumeStep = volumeStep,
     keepScreenOn = keepScreenOn,
     pluginUpdatesEnabled = pluginUpdatesEnabled,
     debugLoggingEnabled = debugLoggingEnabled,
@@ -221,6 +229,10 @@ private class ViewModelSettingsActions(
 ) : ISettingsActions {
   override val onThemeClick: () -> Unit = { viewModel.showDialog(SettingsDialogType.Theme) }
   override val onThemeSelected: (Theme) -> Unit = viewModel::updateTheme
+  override val onVolumeStepClick: () -> Unit = {
+    viewModel.showDialog(SettingsDialogType.VolumeButtons)
+  }
+  override val onVolumeStepSelected: (VolumeStep) -> Unit = viewModel::updateVolumeStep
   override val onKeepScreenOnClick: () -> Unit = {
     viewModel.showDialog(SettingsDialogType.KeepScreenOn)
   }
@@ -269,6 +281,8 @@ fun SettingsScreenContent(
 
       // Miscellaneous Settings Section
       MiscellaneousContentSection(
+        volumeStep = state.volumeStep,
+        onVolumeStepClick = actions.onVolumeStepClick,
         incomingCallAction = state.incomingCallAction,
         pluginUpdatesEnabled = state.pluginUpdatesEnabled,
         debugLoggingEnabled = state.debugLoggingEnabled,
@@ -326,6 +340,18 @@ fun SettingsScreenContent(
       onDismiss = actions.onDismissDialog
     )
 
+    SettingsDialogType.VolumeButtons -> RadioSelectionDialog(
+      title = stringResource(R.string.setting_volume_step),
+      values = VolumeStep.entries.map { it.name }.toTypedArray(),
+      labels = VolumeStep.entries.map { volumeStepLabel(it) }.toTypedArray(),
+      currentValue = state.volumeStep.name,
+      onValueSelected = {
+        actions.onVolumeStepSelected(VolumeStep.valueOf(it))
+        actions.onDismissDialog()
+      },
+      onDismiss = actions.onDismissDialog
+    )
+
     SettingsDialogType.KeepScreenOn -> KeepScreenOnDialog(
       currentMode = state.keepScreenOn,
       onModeSelected = { mode ->
@@ -378,6 +404,8 @@ private fun AppearanceContentSection(
  */
 @Composable
 private fun MiscellaneousContentSection(
+  volumeStep: VolumeStep,
+  onVolumeStepClick: () -> Unit,
   incomingCallAction: CallAction,
   pluginUpdatesEnabled: Boolean,
   debugLoggingEnabled: Boolean,
@@ -386,6 +414,12 @@ private fun MiscellaneousContentSection(
   onDebugLoggingChanged: (Boolean) -> Unit
 ) {
   SettingsSection(title = stringResource(R.string.settings_miscellaneous)) {
+    SettingsItem(
+      title = stringResource(R.string.setting_volume_step),
+      subtitle = volumeStepLabel(volumeStep),
+      onClick = onVolumeStepClick
+    )
+
     SettingsItem(
       title = stringResource(R.string.settings_miscellaneous_incoming_call_action),
       subtitle = getIncomingCallActionDisplayName(incomingCallAction),
@@ -716,6 +750,10 @@ internal fun SettingsToggleItem(
 }
 
 // Helper functions
+@Composable
+private fun volumeStepLabel(step: VolumeStep): String =
+  stringResource(R.string.setting_volume_step_value, step.points)
+
 @Composable
 private fun getThemeDisplayName(theme: Theme): String = when (theme) {
   Theme.System -> stringResource(R.string.theme_system)

@@ -68,7 +68,10 @@ class MediaIntentHandler(
         true
       }
 
-      KeyEvent.KEYCODE_VOLUME_MUTE -> postAction(UserAction.toggle(Protocol.PlayerMute))
+      KeyEvent.KEYCODE_VOLUME_MUTE -> {
+        volumeModifyUseCase.setMute()
+        true
+      }
 
       else -> false
     }

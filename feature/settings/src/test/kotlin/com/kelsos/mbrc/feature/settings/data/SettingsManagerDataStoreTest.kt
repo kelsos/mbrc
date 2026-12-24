@@ -13,6 +13,7 @@ import com.kelsos.mbrc.core.common.settings.GenreSortField
 import com.kelsos.mbrc.core.common.settings.SortOrder
 import com.kelsos.mbrc.core.common.settings.SortPreference
 import com.kelsos.mbrc.core.common.settings.TrackSortField
+import com.kelsos.mbrc.core.common.settings.VolumeStep
 import com.kelsos.mbrc.core.common.test.testDispatchers
 import com.kelsos.mbrc.core.common.utilities.AppInfo
 import com.kelsos.mbrc.feature.settings.data.SettingsDataStore.dataStore
@@ -38,6 +39,20 @@ class SettingsManagerDataStoreTest {
   @Before
   fun setUp() {
     runBlocking { context.dataStore.edit { it.clear() } }
+  }
+
+  @Test
+  fun `volume buttons default to five and persist each supported step`() = runTest {
+    val settings = manager()
+    assertThat(settings.volumeStepFlow.first().points).isEqualTo(5)
+    for (step in VolumeStep.entries) {
+      settings.setVolumeStep(step)
+      assertThat(manager().volumeStepFlow.first()).isEqualTo(step)
+    }
+    for (invalid in listOf(-1, 0, 3, 11)) {
+      context.dataStore.edit { it[SettingsDataStore.PreferenceKeys.VOLUME_STEP] = invalid }
+      assertThat(settings.volumeStepFlow.first()).isEqualTo(VolumeStep.Five)
+    }
   }
 
   @Test

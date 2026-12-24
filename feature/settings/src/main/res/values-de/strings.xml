@@ -125,4 +125,6 @@
   <string name="plugin_update__description">Bitte aktualisiere das MusicBee-Plugin auf Version %1$s, um alle Funktionen nutzen zu können.</string>
   <string name="plugin_update__title">Plugin veraltet</string>
   <string name="update_required__content_description">Update-Symbol</string>
+  <string name="setting_volume_step">Schrittweite der Lautstärketasten</string>
+  <string name="setting_volume_step_value">%1$d%%</string>
 </resources>

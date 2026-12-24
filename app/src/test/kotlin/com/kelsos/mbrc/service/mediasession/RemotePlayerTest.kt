@@ -22,26 +22,17 @@ import com.kelsos.mbrc.service.mediasession.RemotePlayer.Companion.POSITION_DRIF
 import com.kelsos.mbrc.service.mediasession.RemotePlayer.Companion.departsFrom
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import java.time.Duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.shadows.ShadowSystemClock
 
-/**
- * Covers the state Media3 reads back from the player: what it reports about playback, and which
- * commands it offers.
- *
- * The command handlers (play/pause/seek/volume) are deliberately NOT covered here. They are
- * `protected` on `SimpleBasePlayer`, and driving them through the public `Player` API under
- * Robolectric never reaches them: the command is accepted (`released` is false, the command is in
- * `availableCommands`, the looper matches) but the work the handler launches never runs, because
- * the player's collectors need a `backgroundScope` while its commands need a scheduler that
- * `advanceUntilIdle` actually drives, and the two cannot be satisfied at once here. The throttling
- * behaviour and the #345 non-blocking guarantee therefore remain verified only on a device.
- */
 @RunWith(AndroidJUnit4::class)
 class RemotePlayerTest {
   private val userActionUseCase: UserActionUseCase = mockk(relaxed = true)
@@ -70,6 +61,42 @@ class RemotePlayerTest {
       scope
     )
   }
+
+  @Test
+  fun `media session buttons adjust once each while the slider stays absolute`() =
+    runTest(testDispatcher) {
+      status.value = PlayerStatusModel(state = PlayerState.Playing, volume = 42)
+      val player = player(backgroundScope)
+      runCurrent()
+      player.increaseDeviceVolume(0)
+      runCurrent()
+      player.decreaseDeviceVolume(0)
+      runCurrent()
+      player.setDeviceVolume(37, 0)
+      runCurrent()
+      advanceTimeBy(150)
+      runCurrent()
+
+      verify(exactly = 1) { volumeModifyUseCase.tryIncrease() }
+      verify(exactly = 1) { volumeModifyUseCase.tryDecrease() }
+      verify(exactly = 1) { volumeModifyUseCase.setVolume(37) }
+    }
+
+  @Test
+  fun `system slider accepts an immediate request and the same target after a desktop change`() =
+    runTest(testDispatcher) {
+      status.value = PlayerStatusModel(state = PlayerState.Playing, volume = 42)
+      val player = player(backgroundScope)
+      player.setDeviceVolume(37, 0)
+      runCurrent()
+      status.value = status.value.copy(volume = 37)
+      runCurrent()
+      status.value = status.value.copy(volume = 60)
+      runCurrent()
+      assertThat(player.deviceVolume).isEqualTo(60)
+      player.setDeviceVolume(37, 0)
+      verify(exactly = 2) { volumeModifyUseCase.setVolume(37) }
+    }
 
   @Test
   fun `a playing state is reported as ready and playing`() = runTest(testDispatcher) {

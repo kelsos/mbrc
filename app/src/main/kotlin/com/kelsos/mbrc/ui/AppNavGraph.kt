@@ -20,6 +20,7 @@ import com.kelsos.mbrc.feature.library.compose.drilldown.AlbumTracksScreen
 import com.kelsos.mbrc.feature.library.compose.drilldown.ArtistAlbumsScreen
 import com.kelsos.mbrc.feature.library.compose.drilldown.GenreAlbumsScreen
 import com.kelsos.mbrc.feature.library.compose.drilldown.GenreArtistsScreen
+import com.kelsos.mbrc.feature.library.compose.drilldown.GenreTracksScreen
 import com.kelsos.mbrc.feature.misc.help.compose.HelpFeedbackScreen
 import com.kelsos.mbrc.feature.playback.nowplaying.compose.NowPlayingScreen
 import com.kelsos.mbrc.feature.playback.player.compose.PlayerScreen
@@ -73,6 +74,9 @@ fun AppNavGraph(
         },
         onNavigateToGenreAlbums = { genre ->
           navController.navigateFrom(entry, Screen.GenreAlbums(genre.id, genre.genre).route)
+        },
+        onNavigateToGenreTracks = { genre ->
+          navController.navigateFrom(entry, Screen.GenreTracks(genre.genre).route)
         },
         onNavigateToArtistAlbums = { artist ->
           navController.navigateFrom(entry, Screen.ArtistAlbums(artist.id, artist.artist).route)
@@ -218,6 +222,18 @@ fun AppNavGraph(
       )
     }
 
+    composable(
+      route = Screen.GenreTracks.ROUTE,
+      arguments = listOf(navArgument("genreName") { type = NavType.StringType })
+    ) { backStackEntry ->
+      GenreTracksScreen(
+        genreName = backStackEntry.arguments?.getString("genreName").orEmpty(),
+        onNavigateBack = { navController.popFrom(backStackEntry) },
+        onNavigateToPlayer = { navController.navigateFrom(backStackEntry, Screen.Home.route) },
+        snackbarHostState = snackbarHostState
+      )
+    }
+
     composable(Screen.NowPlayingList.route) { entry ->
       val trackRepository: TrackRepository = koinInject()
       val scope = rememberCoroutineScope()
@@ -302,6 +318,13 @@ sealed class Screen(val route: String) {
     Screen("genre_albums/$genreId/${Uri.encode(genreName)}") {
     companion object {
       const val ROUTE = "genre_albums/{genreId}/{genreName}"
+    }
+  }
+
+  data class GenreTracks(val genreName: String) :
+    Screen("genre_tracks/${Uri.encode(genreName)}") {
+    companion object {
+      const val ROUTE = "genre_tracks/{genreName}"
     }
   }
 }

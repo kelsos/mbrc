@@ -6,6 +6,7 @@ import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import com.kelsos.mbrc.core.common.settings.GenreSortField
 import com.kelsos.mbrc.core.common.settings.GenreSortPreference
+import com.kelsos.mbrc.core.common.settings.GenreTapAction
 import com.kelsos.mbrc.core.common.settings.LibrarySettings
 import com.kelsos.mbrc.core.common.settings.SortOrder
 import com.kelsos.mbrc.core.common.settings.SortPreference
@@ -40,6 +41,7 @@ import org.koin.test.inject
 @RunWith(AndroidJUnit4::class)
 class BrowseGenreViewModelTest : KoinTest {
   private val searchTermFlow = MutableStateFlow("")
+  private val genreTapAction = MutableStateFlow(GenreTapAction.ARTISTS)
 
   private val testModule =
     module {
@@ -70,6 +72,7 @@ class BrowseGenreViewModelTest : KoinTest {
     every { repository.search(any()) } returns flowOf(PagingData.empty())
     every { repository.search(any(), any()) } returns flowOf(PagingData.empty())
     every { librarySettings.libraryTrackDefaultActionFlow } returns flowOf(TrackAction.PlayNow)
+    every { librarySettings.genreTapActionFlow } returns genreTapAction
     every { librarySettings.genreSortPreferenceFlow } returns flowOf(
       SortPreference(GenreSortField.NAME, SortOrder.ASC)
     )
@@ -102,20 +105,24 @@ class BrowseGenreViewModelTest : KoinTest {
   }
 
   @Test
-  fun queueShouldEmitOpenArtistsWhenQueueIsDefault() {
-    runTest(testDispatcher) {
-      val genre = Genre(id = 1, genre = "Rock")
+  fun `tapping a genre follows the action stored at that moment`() = runTest(testDispatcher) {
+    val genre = Genre(id = 1, genre = "Rock")
+    val expected = mapOf(
+      GenreTapAction.TRACKS to GenreUiMessage.OpenTracks(genre),
+      GenreTapAction.ALBUMS to GenreUiMessage.OpenAlbums(genre),
+      GenreTapAction.ARTISTS to GenreUiMessage.OpenArtists(genre)
+    )
 
-      viewModel.events.test {
+    viewModel.events.test {
+      for ((action, event) in expected) {
+        genreTapAction.value = action
         viewModel.queue(Queue.Default, genre)
         testDispatcher.scheduler.advanceUntilIdle()
 
-        val event = awaitItem()
-        assertThat(event).isEqualTo(GenreUiMessage.OpenArtists(genre))
+        assertThat(awaitItem()).isEqualTo(event)
       }
-
-      coVerify(exactly = 0) { queueHandler.queueGenre(any(), any()) }
     }
+    coVerify(exactly = 0) { queueHandler.queueGenre(any(), any()) }
   }
 
   @Test

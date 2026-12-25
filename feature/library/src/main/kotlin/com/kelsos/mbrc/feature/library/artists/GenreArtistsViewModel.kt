@@ -14,6 +14,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 
@@ -32,10 +33,18 @@ class GenreArtistsViewModel(
     }
 
   override val artists: Flow<PagingData<Artist>> =
-    combine(genre, librarySettings.artistSortPreferenceFlow) { id, sort ->
-      id to sort.order
-    }.flatMapLatest { (id, order) ->
-      repository.getArtistByGenre(id, order)
+    combine(
+      genre,
+      librarySettings.shouldDisplayOnlyArtists,
+      librarySettings.artistSortPreferenceFlow
+    ) { id, albumArtists, sort ->
+      Triple(id, albumArtists, sort.order)
+    }.distinctUntilChanged().flatMapLatest { (id, albumArtists, order) ->
+      if (albumArtists) {
+        repository.getAlbumArtistsByGenre(id, order)
+      } else {
+        repository.getArtistByGenre(id, order)
+      }
     }.cachedIn(viewModelScope)
 
   fun load(id: Long) {

@@ -101,6 +101,10 @@
   <string name="preferences_about_version">Έκδοση MusicBee Remote</string>
   <string name="preferences_category_about">Σχετικά με το MusicBee Remote</string>
   <string name="preferences_library_track_default_action_title">Ενέργεια για κομμάτια βιβλιοθήκης</string>
+  <string name="setting_genre_tap_action">Ενέργεια στο πάτημα είδους</string>
+  <string name="media__artists">Καλλιτέχνες</string>
+  <string name="media__albums">Άλμπουμ</string>
+  <string name="media__tracks">Κομμάτια</string>
 
   <!-- Theme options -->
   <string name="theme_dark">Σκούρο</string>

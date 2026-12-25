@@ -8,11 +8,14 @@ Changelog
 - Drag the scrollbar to move quickly through long library lists and album grids. A letter shows your position as you browse.
 - Album grids now show a menu button on each cover to play or queue the album. Pressing and holding a cover still opens the same menu.
 - The player, lyrics screen and mini player can now show the album artist instead of the track artist. Turn it on in Settings → Appearance → Show album artist on player. Tracks without an album artist keep showing the track artist.
+- Choose what tapping a genre in the library opens: its artists, albums or tracks. Set it in Settings → Library → Genre Tap Action. Artists stays the default.
 - MusicBee Remote now supports French, German, Greek and Japanese. The French, German and Japanese translations were machine-generated and may contain errors. They still need review by native speakers. We welcome [translation corrections](TRANSLATING.md).
 
 ### Changed
 - MusicBee Remote now requires Android 7.0 or later. Devices running Android 6.0 can continue using version 1.7.1.
 - Album artwork uses less memory during playback and in notifications. The app also releases cached images when you leave it.
+- The artists of a genre now follow the library menu's Only Album Artists option.
+- Library tracks without an artist now show their album artist and sort by it. Play Artist on such a track plays that album artist.
 
 ### Fixed
 - Rapid volume button presses now add up correctly. Both the Android and in-app sliders accept repeated selections, and delayed slider updates no longer undo button presses.
@@ -23,6 +26,7 @@ Changelog
 - Fixes a sync that fails or is interrupted removing items from the app. When the connection dropped while genres, artists, albums, tracks, playlists or radio stations were loading, everything in that list that had not been loaded again yet was deleted and stayed missing until the next complete sync. The existing items are now kept, and items no longer in MusicBee are only removed once the whole list has loaded.
 - Fixes the playlist or radio list going empty when it was refreshed twice in quick succession, for example by pulling to refresh right after opening the screen.
 - Fixes a library sync that was cut short never being picked up again. The app only synced on its own when the library was completely empty, so a first sync that stopped after the genres left artists, albums and tracks missing until you synced by hand. The app now starts it again the next time it connects.
+- Only Album Artists now also lists names that appear only as album artists, such as Various Artists.
 - Fixes an album missing from the library when another album's title and artist read the same put together, such as tracks by Metallica without an album next to an album named Metallica without an artist.
 
 ## [1.7.1] - 2026-11-27

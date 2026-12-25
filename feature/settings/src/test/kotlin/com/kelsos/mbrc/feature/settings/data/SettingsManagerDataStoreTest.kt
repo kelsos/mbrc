@@ -10,6 +10,7 @@ import com.kelsos.mbrc.core.common.settings.AlbumSortField
 import com.kelsos.mbrc.core.common.settings.AlbumViewMode
 import com.kelsos.mbrc.core.common.settings.ArtistSortField
 import com.kelsos.mbrc.core.common.settings.GenreSortField
+import com.kelsos.mbrc.core.common.settings.GenreTapAction
 import com.kelsos.mbrc.core.common.settings.SortOrder
 import com.kelsos.mbrc.core.common.settings.SortPreference
 import com.kelsos.mbrc.core.common.settings.TrackSortField
@@ -201,6 +202,17 @@ class SettingsManagerDataStoreTest {
     manager.setShowAlbumArtist(true)
 
     assertThat(manager.showAlbumArtistFlow.first()).isTrue()
+  }
+
+  @Test
+  fun `tapping a genre opens its artists until another action is stored`() = runTest {
+    assertThat(manager().genreTapActionFlow.first()).isEqualTo(GenreTapAction.ARTISTS)
+
+    for (action in GenreTapAction.entries) {
+      manager().setGenreTapAction(action)
+
+      assertThat(manager().genreTapActionFlow.first()).isEqualTo(action)
+    }
   }
 
   @Test

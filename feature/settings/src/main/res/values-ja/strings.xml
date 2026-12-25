@@ -100,6 +100,10 @@
   <string name="preferences_about_version">MusicBee Remote のバージョン</string>
   <string name="preferences_category_about">MusicBee Remote について</string>
   <string name="preferences_library_track_default_action_title">ライブラリの曲をタップしたときの動作</string>
+  <string name="setting_genre_tap_action">ジャンルをタップしたときの動作</string>
+  <string name="media__artists">アーティスト</string>
+  <string name="media__albums">アルバム</string>
+  <string name="media__tracks">曲</string>
 
   <!-- Theme options -->
   <string name="theme_dark">ダーク</string>

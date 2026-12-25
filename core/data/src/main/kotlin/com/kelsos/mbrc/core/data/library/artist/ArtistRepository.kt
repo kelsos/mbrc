@@ -11,6 +11,8 @@ interface ArtistRepository : Repository<Artist> {
 
   fun getArtistByGenre(genreId: Long, sortOrder: SortOrder): Flow<PagingData<Artist>>
 
+  fun getAlbumArtistsByGenre(genreId: Long, sortOrder: SortOrder): Flow<PagingData<Artist>>
+
   fun getAll(sortOrder: SortOrder): Flow<PagingData<Artist>>
 
   fun getAlbumArtistsOnly(sortOrder: SortOrder): Flow<PagingData<Artist>>

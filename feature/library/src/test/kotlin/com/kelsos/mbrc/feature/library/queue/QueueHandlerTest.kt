@@ -135,6 +135,17 @@ class QueueHandlerTest {
   }
 
   @Test
+  fun `playing the artist of a track without one plays its album artist`() =
+    runTest(testDispatcher) {
+      every { trackRepository.getTrackPaths(TrackQuery.Artist("Tool")) } returns listOf(track.src)
+      respondWith(OK)
+
+      val result = handler.queueTrack(track.copy(artist = ""), Queue.PlayArtist)
+
+      assertThat(result).isEqualTo(Outcome.Success(1))
+    }
+
+  @Test
   fun `queueTrack with AddAll and queueAlbum queues the album and plays the track`() =
     runTest(testDispatcher) {
       val paths = listOf("a.mp3", track.src)

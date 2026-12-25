@@ -11,6 +11,24 @@ import com.kelsos.mbrc.core.data.library.SECTION_ORDER
 import com.kelsos.mbrc.core.data.library.SectionCount
 import kotlinx.coroutines.flow.Flow
 
+private const val ALBUM_ARTIST_TRACKS =
+  """
+  select min(id) as id, album_artist as artist, 0 as date_added
+  from track where trim(album_artist) != ''
+  """
+
+/**
+ * One row per album artist, identified by one of its tracks. The artist table only holds track
+ * artists, so a name used solely as an album artist, such as "Various Artists", is missing from it.
+ */
+private const val ALBUM_ARTISTS = "($ALBUM_ARTIST_TRACKS group by album_artist)"
+
+private const val GENRE_ALBUM_ARTISTS =
+  """
+  ($ALBUM_ARTIST_TRACKS and genre = (select genre from genre where id = :genreId)
+  group by album_artist)
+  """
+
 @Dao
 interface ArtistDao {
   @Query(
@@ -25,9 +43,7 @@ interface ArtistDao {
   @Query(
     """
     $SECTION_COUNTS
-    SELECT $ARTIST_KEY AS sortKey FROM (
-      SELECT artist.artist FROM artist
-      INNER JOIN track ON artist.artist = track.album_artist GROUP BY artist.artist)
+    SELECT $ARTIST_KEY AS sortKey FROM $ALBUM_ARTISTS
     $SECTION_ORDER
     """
   )
@@ -144,31 +160,35 @@ interface ArtistDao {
 
   @Query(
     """
-      select distinct artist.id, artist.artist, artist.date_added
-      from artist inner join track on artist.artist = track.album_artist
-      group by artist.artist
-      order by
-        CASE
-          WHEN LOWER(artist.artist) LIKE 'the %' THEN SUBSTR(artist.artist, 5)
-          ELSE artist.artist
-        END COLLATE NOCASE ASC
+      select * from $ALBUM_ARTISTS
+      order by $ARTIST_KEY COLLATE NOCASE ASC
     """
   )
   fun getAlbumArtistsAsc(): PagingSource<Int, ArtistEntity>
 
   @Query(
     """
-      select distinct artist.id, artist.artist, artist.date_added
-      from artist inner join track on artist.artist = track.album_artist
-      group by artist.artist
-      order by
-        CASE
-          WHEN LOWER(artist.artist) LIKE 'the %' THEN SUBSTR(artist.artist, 5)
-          ELSE artist.artist
-        END COLLATE NOCASE DESC
+      select * from $ALBUM_ARTISTS
+      order by $ARTIST_KEY COLLATE NOCASE DESC
     """
   )
   fun getAlbumArtistsDesc(): PagingSource<Int, ArtistEntity>
+
+  @Query(
+    """
+      select * from $GENRE_ALBUM_ARTISTS
+      order by $ARTIST_KEY COLLATE NOCASE ASC
+    """
+  )
+  fun getAlbumArtistsByGenreAsc(genreId: Long): PagingSource<Int, ArtistEntity>
+
+  @Query(
+    """
+      select * from $GENRE_ALBUM_ARTISTS
+      order by $ARTIST_KEY COLLATE NOCASE DESC
+    """
+  )
+  fun getAlbumArtistsByGenreDesc(genreId: Long): PagingSource<Int, ArtistEntity>
 
   @Query("select * from artist where id = :id")
   fun getById(id: Long): ArtistEntity?

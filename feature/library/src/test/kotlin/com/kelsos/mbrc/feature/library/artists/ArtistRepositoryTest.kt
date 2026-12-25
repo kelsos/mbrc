@@ -15,6 +15,7 @@ import com.kelsos.mbrc.core.data.library.artist.ArtistEntity
 import com.kelsos.mbrc.core.data.library.artist.ArtistRepository
 import com.kelsos.mbrc.core.data.library.genre.GenreEntity
 import com.kelsos.mbrc.core.data.library.track.TrackEntity
+import com.kelsos.mbrc.core.data.test.TrackGenerator
 import com.kelsos.mbrc.core.data.test.testDatabaseModule
 import com.kelsos.mbrc.core.networking.api.LibraryApi
 import com.kelsos.mbrc.core.networking.dto.ArtistDto
@@ -807,6 +808,67 @@ class ArtistRepositoryTest : KoinTest {
         .inOrder()
     }
   }
+
+  private val various = "Various Artists"
+
+  private suspend fun insertCompilationLibrary(): Long {
+    database.genreDao().insertAll(listOf(GenreEntity("Rock"), GenreEntity("Pop")))
+    dao.insertAll(listOf(ArtistEntity("Guest"), ArtistEntity("The Band"), ArtistEntity("Singer")))
+    fun track(src: String, artist: String, albumArtist: String, genre: String = "Rock") =
+      TrackGenerator(genre = genre).generateTrack {
+        this.src = src
+        this.artist = artist
+        this.albumArtist = albumArtist
+      }
+    database.trackDao().insertAll(
+      listOf(
+        track("1", "Guest", various),
+        track("2", "Singer", various),
+        track("3", "Guest", "The Band"),
+        track("4", "The Band", "The Band"),
+        track("5", "", ""),
+        track("6", "Guest", "  "),
+        track("7", "", "Zeta"),
+        track("8", "Singer", "Singer", genre = "Pop")
+      )
+    )
+    return database.genreDao().genres().first { it.genre == "Rock" }.id
+  }
+
+  @Test
+  fun `the album artists of a genre include compilations and skip blank tags`() =
+    runTest(testDispatcher) {
+      val rock = insertCompilationLibrary()
+
+      val ascending = repository.getAlbumArtistsByGenre(rock, SortOrder.ASC).asSnapshot()
+      val descending = repository.getAlbumArtistsByGenre(rock, SortOrder.DESC).asSnapshot()
+
+      assertThat(ascending.map { it.artist })
+        .containsExactly("The Band", various, "Zeta").inOrder()
+      assertThat(descending).containsExactlyElementsIn(ascending.reversed()).inOrder()
+    }
+
+  @Test
+  fun `the track artists of a genre leave out names used only as album artists`() =
+    runTest(testDispatcher) {
+      val rock = insertCompilationLibrary()
+
+      val artists = repository.getArtistByGenre(rock, SortOrder.ASC).asSnapshot()
+
+      assertThat(artists.map { it.artist }).containsExactly("The Band", "Guest", "Singer").inOrder()
+    }
+
+  @Test
+  fun `an album artist that is not stored as an artist still appears with a unique id`() =
+    runTest(testDispatcher) {
+      insertCompilationLibrary()
+
+      val artists = repository.getAlbumArtistsOnly(SortOrder.ASC).asSnapshot()
+
+      assertThat(artists.map { it.artist })
+        .containsExactly("The Band", "Singer", various, "Zeta").inOrder()
+      assertThat(artists.map { it.id }).containsNoDuplicates()
+    }
 
   @Test
   fun `cached artists survive a fetch that fails before the first page`() =

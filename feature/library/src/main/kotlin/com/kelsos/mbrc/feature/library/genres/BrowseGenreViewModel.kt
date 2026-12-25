@@ -25,7 +25,7 @@ class BrowseGenreViewModel(
   searchModel: LibrarySearchModel,
   private val librarySettings: LibrarySettings,
   connectionStateFlow: ConnectionStateFlow
-) : BaseGenreViewModel(queueHandler, connectionStateFlow) {
+) : BaseGenreViewModel(queueHandler, librarySettings, connectionStateFlow) {
 
   val sortPreference: Flow<GenreSortPreference> = librarySettings.genreSortPreferenceFlow
 

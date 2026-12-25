@@ -78,6 +78,7 @@ object SettingsDataStore {
     val PLUGIN_UPDATE_CHECK = booleanPreferencesKey("plugin_update_check")
     val INCOMING_CALL_ACTION = stringPreferencesKey("incoming_call_action")
     val LIBRARY_TRACK_DEFAULT_ACTION = stringPreferencesKey("mbrc.library_track_default")
+    val GENRE_TAP_ACTION = stringPreferencesKey("mbrc.library.genre_tap_action")
     val ALBUM_ARTISTS_ONLY = booleanPreferencesKey("mbrc.settings.album_artist_only")
     val LAST_UPDATE_CHECK = longPreferencesKey("last_update_check")
     val LAST_VERSION_RUN = longPreferencesKey(LAST_VERSION_RUN_KEY_NAME)
@@ -105,6 +106,7 @@ object SettingsDataStore {
     const val PLUGIN_UPDATE_CHECK = false
     const val INCOMING_CALL_ACTION = "none"
     const val LIBRARY_TRACK_DEFAULT_ACTION = "now"
+    const val GENRE_TAP_ACTION = "artists"
     const val ALBUM_ARTISTS_ONLY = false
     const val LAST_UPDATE_CHECK = 0L
     const val LAST_VERSION_RUN = 0L

@@ -25,6 +25,7 @@ import com.kelsos.mbrc.feature.library.artists.GenreArtistsViewModel
 import com.kelsos.mbrc.feature.library.compose.drilldown.AlbumTracksScreen
 import com.kelsos.mbrc.feature.library.compose.drilldown.ArtistAlbumsScreen
 import com.kelsos.mbrc.feature.library.compose.drilldown.GenreArtistsScreen
+import com.kelsos.mbrc.feature.library.compose.drilldown.GenreTracksScreen
 import com.kelsos.mbrc.feature.library.compose.tabs.AlbumsTab
 import com.kelsos.mbrc.feature.library.compose.tabs.ArtistsTab
 import com.kelsos.mbrc.feature.library.compose.tabs.GenresTab
@@ -32,10 +33,12 @@ import com.kelsos.mbrc.feature.library.compose.tabs.TracksTab
 import com.kelsos.mbrc.feature.library.genres.BrowseGenreViewModel
 import com.kelsos.mbrc.feature.library.tracks.AlbumTracksViewModel
 import com.kelsos.mbrc.feature.library.tracks.BrowseTrackViewModel
+import com.kelsos.mbrc.feature.library.tracks.GenreTracksViewModel
 import com.kelsos.mbrc.feature.minicontrol.MiniControlState
 import com.kelsos.mbrc.feature.minicontrol.MiniControlViewModel
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import org.junit.After
@@ -162,6 +165,7 @@ class ScreenQueueResultsTest {
         showSortSheet = false,
         onNavigateToGenreArtists = {},
         onNavigateToGenreAlbums = {},
+        onNavigateToGenreTracks = {},
         onDismissSortSheet = {},
         onSync = {},
         viewModel = viewModel
@@ -229,6 +233,26 @@ class ScreenQueueResultsTest {
         viewModel = viewModel
       )
     }
+  }
+
+  @Test
+  fun `the genre tracks screen shows how many tracks were queued`() {
+    val viewModel = mockk<GenreTracksViewModel>(relaxed = true) {
+      every { tracks } returns flowOf(PagingData.empty())
+      every { sortPreference } returns flowOf(SortPreference(TrackSortField.TITLE, SortOrder.ASC))
+      every { queueResults } returns flowOf(Outcome.Success(2))
+    }
+
+    assertSnackbar(queuedMessage(2)) { screen ->
+      GenreTracksScreen(
+        genreName = "Jazz",
+        onNavigateBack = {},
+        onNavigateToPlayer = {},
+        snackbarHostState = screen,
+        viewModel = viewModel
+      )
+    }
+    verify(exactly = 1) { viewModel.load("Jazz") }
   }
 
   private fun assertSnackbar(expected: String, tab: @Composable (SnackbarHostState) -> Unit) {

@@ -7,4 +7,6 @@ sealed interface GenreUiMessage : UiMessageBase {
   data class OpenArtists(val genre: Genre) : GenreUiMessage
 
   data class OpenAlbums(val genre: Genre) : GenreUiMessage
+
+  data class OpenTracks(val genre: Genre) : GenreUiMessage
 }

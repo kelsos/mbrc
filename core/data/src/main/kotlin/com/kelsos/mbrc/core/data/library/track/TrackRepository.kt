@@ -28,6 +28,12 @@ interface TrackRepository : Repository<Track> {
 
   fun getTracks(query: PagingTrackQuery): Flow<PagingData<Track>>
 
+  fun getGenreTracks(
+    genre: String,
+    field: TrackSortField,
+    order: SortOrder
+  ): Flow<PagingData<Track>>
+
   fun getTrackPaths(query: TrackQuery): List<String>
 
   suspend fun getByPath(path: String): Track?

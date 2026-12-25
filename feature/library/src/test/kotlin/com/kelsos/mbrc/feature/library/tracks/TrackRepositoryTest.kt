@@ -5,6 +5,7 @@ package com.kelsos.mbrc.feature.library.tracks
 import androidx.paging.testing.asSnapshot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import com.kelsos.mbrc.core.common.data.Progress
 import com.kelsos.mbrc.core.common.settings.SortOrder
 import com.kelsos.mbrc.core.common.settings.TrackSortField
@@ -1224,6 +1225,83 @@ class TrackRepositoryTest : KoinTest {
           it.albumArtist
         }
       ).containsExactly("Alpha Rock", "The Rock Band").inOrder()
+    }
+  }
+
+  @Test
+  fun `a track without an artist sorts by the album artist it displays`() =
+    runTest(testDispatcher) {
+      fun track(name: String, artist: String, albumArtist: String) =
+        TrackGenerator(genre = "Rock").generateTrack {
+          title = name
+          src = name
+          this.artist = artist
+          this.albumArtist = albumArtist
+        }
+      dao.insertAll(
+        listOf(
+          track("t1", artist = "", albumArtist = "Zeta"),
+          track("t2", artist = "Moss", albumArtist = "Zeta"),
+          track("t3", artist = " ", albumArtist = "The Beta"),
+          track("t4", artist = "Alpha", albumArtist = "Zeta")
+        )
+      )
+      val ascending = listOf("t4", "t3", "t2", "t1")
+      val field = TrackSortField.ARTIST
+
+      for ((order, expected) in mapOf(
+        SortOrder.ASC to ascending,
+        SortOrder.DESC to ascending.reversed()
+      )) {
+        val lists = mapOf(
+          "library" to repository.getAll(field, order),
+          "search" to repository.search("t", field, order),
+          "genre" to repository.getGenreTracks("Rock", field, order)
+        )
+        for ((name, tracks) in lists) {
+          assertWithMessage("$name $order")
+            .that(tracks.asSnapshot().map { it.title })
+            .containsExactlyElementsIn(expected).inOrder()
+        }
+      }
+    }
+
+  @Test
+  fun `the tracks of a genre follow every sort in both directions`() = runTest(testDispatcher) {
+    fun track(title: String, artist: String, album: String, albumArtist: String) =
+      TrackGenerator(genre = "Rock").generateTrack {
+        this.title = title
+        this.artist = artist
+        this.album = album
+        this.albumArtist = albumArtist
+        src = title
+      }
+    dao.insertAll(
+      listOf(
+        track("a", artist = "The Zoo", album = "beta", albumArtist = "Middle"),
+        track("B", artist = "", album = "Gamma", albumArtist = "The Alpha"),
+        track("c", artist = "Moss", album = "Alpha", albumArtist = "Zed"),
+        TrackGenerator(genre = "Rock; Pop").generateTrack { src = "other genre" },
+        TrackGenerator(genre = "").generateTrack { src = "no genre" }
+      )
+    )
+    val expected = mapOf(
+      TrackSortField.TITLE to listOf("a", "B", "c"),
+      TrackSortField.ARTIST to listOf("B", "c", "a"),
+      TrackSortField.ALBUM to listOf("c", "a", "B"),
+      TrackSortField.ALBUM_ARTIST to listOf("B", "a", "c")
+    )
+
+    for ((field, titles) in expected) {
+      for ((order, ordered) in mapOf(
+        SortOrder.ASC to titles,
+        SortOrder.DESC to titles.reversed()
+      )) {
+        val result = repository.getGenreTracks("Rock", field, order).asSnapshot()
+
+        assertWithMessage("$field $order")
+          .that(result.map { it.title }).containsExactlyElementsIn(ordered).inOrder()
+      }
     }
   }
 

@@ -26,5 +26,6 @@ class ScreenRouteTest {
     assertThat(Screen.GenreArtists(3, "Drum & Bass").route)
       .isEqualTo("genre_artists/3/Drum%20%26%20Bass")
     assertThat(Screen.GenreAlbums(3, "Hip/Hop").route).isEqualTo("genre_albums/3/Hip%2FHop")
+    assertThat(Screen.GenreTracks("Hip/Hop").route).isEqualTo("genre_tracks/Hip%2FHop")
   }
 }

@@ -35,6 +35,7 @@ fun GenresTab(
   showSortSheet: Boolean,
   onNavigateToGenreArtists: (Genre) -> Unit,
   onNavigateToGenreAlbums: (Genre) -> Unit,
+  onNavigateToGenreTracks: (Genre) -> Unit,
   onDismissSortSheet: () -> Unit,
   onSync: () -> Unit,
   modifier: Modifier = Modifier,
@@ -53,6 +54,7 @@ fun GenresTab(
       when (event) {
         is GenreUiMessage.OpenArtists -> onNavigateToGenreArtists(event.genre)
         is GenreUiMessage.OpenAlbums -> onNavigateToGenreAlbums(event.genre)
+        is GenreUiMessage.OpenTracks -> onNavigateToGenreTracks(event.genre)
       }
     }
   }

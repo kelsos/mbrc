@@ -2,6 +2,7 @@ package com.kelsos.mbrc.feature.settings
 
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
+import com.kelsos.mbrc.core.common.settings.GenreTapAction
 import com.kelsos.mbrc.core.common.settings.TrackAction
 import com.kelsos.mbrc.core.common.settings.VolumeStep
 import com.kelsos.mbrc.core.common.test.testDispatcher
@@ -42,6 +43,7 @@ class SettingsViewModelTest : KoinTest {
   private val debugLoggingFlow = MutableStateFlow(false)
   private val incomingCallActionFlow = MutableStateFlow<CallAction>(CallAction.None)
   private val trackDefaultActionFlow = MutableStateFlow<TrackAction>(TrackAction.PlayNow)
+  private val genreTapActionFlow = MutableStateFlow(GenreTapAction.ARTISTS)
   private val halfStarRatingFlow = MutableStateFlow(false)
   private val showRatingOnPlayerFlow = MutableStateFlow(false)
   private val showAlbumArtistFlow = MutableStateFlow(false)
@@ -61,6 +63,7 @@ class SettingsViewModelTest : KoinTest {
       every { incomingCallActionFlow } returns this@SettingsViewModelTest.incomingCallActionFlow
       every { libraryTrackDefaultActionFlow } returns
         this@SettingsViewModelTest.trackDefaultActionFlow
+      every { genreTapActionFlow } returns this@SettingsViewModelTest.genreTapActionFlow
       every { halfStarRatingFlow } returns this@SettingsViewModelTest.halfStarRatingFlow
       every { showRatingOnPlayerFlow } returns this@SettingsViewModelTest.showRatingOnPlayerFlow
       every { showAlbumArtistFlow } returns this@SettingsViewModelTest.showAlbumArtistFlow
@@ -165,6 +168,20 @@ class SettingsViewModelTest : KoinTest {
 
       coVerify { settingsManager.setLibraryTrackDefaultAction(TrackAction.QueueNext) }
     }
+
+  @Test
+  fun `the genre tap action is stored and follows the stored value`() = runTest(testDispatcher) {
+    viewModel.updateGenreTapAction(GenreTapAction.TRACKS)
+    advanceUntilIdle()
+
+    coVerify(exactly = 1) { settingsManager.setGenreTapAction(GenreTapAction.TRACKS) }
+
+    viewModel.genreTapAction.test {
+      assertThat(awaitItem()).isEqualTo(GenreTapAction.ARTISTS)
+      genreTapActionFlow.value = GenreTapAction.TRACKS
+      assertThat(awaitItem()).isEqualTo(GenreTapAction.TRACKS)
+    }
+  }
 
   @Test
   fun `showDialog should update visibleDialog state`() = runTest(testDispatcher) {

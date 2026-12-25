@@ -2,6 +2,7 @@ package com.kelsos.mbrc.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kelsos.mbrc.core.common.settings.GenreTapAction
 import com.kelsos.mbrc.core.common.settings.TrackAction
 import com.kelsos.mbrc.core.common.settings.VolumeStep
 import com.kelsos.mbrc.core.platform.service.ServiceRestarter
@@ -23,6 +24,7 @@ sealed interface SettingsDialogType {
   data object Theme : SettingsDialogType
   data object IncomingCallAction : SettingsDialogType
   data object TrackDefaultAction : SettingsDialogType
+  data object GenreTapAction : SettingsDialogType
   data object VolumeButtons : SettingsDialogType
   data object KeepScreenOn : SettingsDialogType
 }
@@ -51,6 +53,9 @@ class SettingsViewModel(
 
   val trackDefaultAction: StateFlow<TrackAction> = settingsManager.libraryTrackDefaultActionFlow
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TrackAction.PlayNow)
+
+  val genreTapAction: StateFlow<GenreTapAction> = settingsManager.genreTapActionFlow
+    .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), GenreTapAction.ARTISTS)
 
   val halfStarRatingEnabled: StateFlow<Boolean> = settingsManager.halfStarRatingFlow
     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
@@ -121,6 +126,15 @@ class SettingsViewModel(
   fun updateTrackDefaultAction(action: TrackAction) {
     viewModelScope.launch {
       settingsManager.setLibraryTrackDefaultAction(action)
+    }
+  }
+
+  /**
+   * Updates what tapping a genre in the library opens.
+   */
+  fun updateGenreTapAction(action: GenreTapAction) {
+    viewModelScope.launch {
+      settingsManager.setGenreTapAction(action)
     }
   }
 

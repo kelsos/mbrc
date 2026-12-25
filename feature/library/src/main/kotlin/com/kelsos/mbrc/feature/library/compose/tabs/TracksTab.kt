@@ -15,11 +15,13 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import com.kelsos.mbrc.core.common.settings.SortOrder
 import com.kelsos.mbrc.core.common.settings.SortPreference
 import com.kelsos.mbrc.core.common.settings.TrackSortField
 import com.kelsos.mbrc.core.common.settings.TrackSortPreference
+import com.kelsos.mbrc.core.data.library.track.Track
 import com.kelsos.mbrc.core.queue.Queue
 import com.kelsos.mbrc.core.ui.compose.ListRowPlaceholder
 import com.kelsos.mbrc.feature.library.R
@@ -29,7 +31,7 @@ import com.kelsos.mbrc.feature.library.compose.components.TrackListItem
 import com.kelsos.mbrc.feature.library.tracks.BrowseTrackViewModel
 import org.koin.androidx.compose.koinViewModel
 
-val trackSortOptions = listOf(
+private val trackSortOptions = listOf(
   SortOption(TrackSortField.TITLE, R.string.sort_by_track_title),
   SortOption(TrackSortField.ARTIST, R.string.sort_by_artist),
   SortOption(TrackSortField.ALBUM, R.string.sort_by_album),
@@ -47,10 +49,7 @@ fun TracksTab(
   viewModel: BrowseTrackViewModel = koinViewModel()
 ) {
   val tracks = viewModel.tracks.collectAsLazyPagingItems()
-  val snapshot = tracks.itemSnapshotList
-  val artworkReady = rememberTrackArtworkReady(
-    snapshot.placeholdersBefore until snapshot.size - snapshot.placeholdersAfter
-  )
+  val artworkReady = rememberTrackArtworkReady(tracks)
   val sections by viewModel.sections.collectAsStateWithLifecycle(initialValue = null)
   val showSync by viewModel.showSync.collectAsStateWithLifecycle(initialValue = true)
   val sortPreference by viewModel.sortPreference.collectAsStateWithLifecycle(
@@ -85,17 +84,36 @@ fun TracksTab(
   }
 
   if (showSortSheet) {
-    SortBottomSheet(
-      title = stringResource(R.string.sort_title),
-      options = trackSortOptions,
-      selectedField = sortPreference.field,
-      selectedOrder = sortPreference.order,
-      onSortSelected = { field, order ->
-        viewModel.updateSortPreference(TrackSortPreference(field, order))
-      },
+    TrackSortSheet(
+      preference = sortPreference,
+      onSortSelected = viewModel::updateSortPreference,
       onDismiss = onDismissSortSheet
     )
   }
+}
+
+@Composable
+internal fun TrackSortSheet(
+  preference: TrackSortPreference,
+  onSortSelected: (TrackSortPreference) -> Unit,
+  onDismiss: () -> Unit
+) {
+  SortBottomSheet(
+    title = stringResource(R.string.sort_title),
+    options = trackSortOptions,
+    selectedField = preference.field,
+    selectedOrder = preference.order,
+    onSortSelected = { field, order -> onSortSelected(TrackSortPreference(field, order)) },
+    onDismiss = onDismiss
+  )
+}
+
+@Composable
+internal fun rememberTrackArtworkReady(tracks: LazyPagingItems<Track>): State<Boolean> {
+  val snapshot = tracks.itemSnapshotList
+  return rememberTrackArtworkReady(
+    snapshot.placeholdersBefore until snapshot.size - snapshot.placeholdersAfter
+  )
 }
 
 @Composable

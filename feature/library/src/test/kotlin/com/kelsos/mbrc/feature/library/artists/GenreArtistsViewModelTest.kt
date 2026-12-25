@@ -1,6 +1,7 @@
 package com.kelsos.mbrc.feature.library.artists
 
 import androidx.paging.PagingData
+import androidx.paging.testing.asSnapshot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
@@ -21,6 +22,7 @@ import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -33,9 +35,12 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 import org.koin.test.KoinTest
 import org.koin.test.inject
+import org.robolectric.shadows.ShadowLooper
 
 @RunWith(AndroidJUnit4::class)
 class GenreArtistsViewModelTest : KoinTest {
+  private val albumArtistsOnly = MutableStateFlow(false)
+
   private val testModule =
     module {
       single<ArtistRepository> { mockk(relaxed = true) }
@@ -59,6 +64,7 @@ class GenreArtistsViewModelTest : KoinTest {
 
     every { repository.getArtistByGenre(any(), any()) } returns flowOf(PagingData.empty())
     every { librarySettings.libraryTrackDefaultActionFlow } returns flowOf(TrackAction.PlayNow)
+    every { librarySettings.shouldDisplayOnlyArtists } returns albumArtistsOnly
     every { librarySettings.artistSortPreferenceFlow } returns flowOf(
       ArtistSortPreference(ArtistSortField.NAME, SortOrder.ASC)
     )
@@ -114,6 +120,30 @@ class GenreArtistsViewModelTest : KoinTest {
       coVerify(exactly = 0) { queueHandler.queueArtist(any<Queue>(), any<String>()) }
     }
   }
+
+  @Test
+  fun `the genre lists album artists only while the album artist option is on`() =
+    runTest(testDispatcher) {
+      val performer = Artist(id = 1, artist = "Performer")
+      val albumArtist = Artist(id = 2, artist = "Album Artist")
+      every { repository.getArtistByGenre(7, SortOrder.ASC) } returns
+        flowOf(PagingData.from(listOf(performer)))
+      every { repository.getAlbumArtistsByGenre(7, SortOrder.ASC) } returns
+        flowOf(PagingData.from(listOf(albumArtist)))
+      viewModel.load(7)
+
+      viewModel.artists.test {
+        testDispatcher.scheduler.advanceUntilIdle()
+        ShadowLooper.idleMainLooper()
+        assertThat(flowOf(expectMostRecentItem()).asSnapshot()).containsExactly(performer)
+
+        albumArtistsOnly.value = true
+        testDispatcher.scheduler.advanceUntilIdle()
+        ShadowLooper.idleMainLooper()
+        assertThat(flowOf(expectMostRecentItem()).asSnapshot()).containsExactly(albumArtist)
+        cancelAndIgnoreRemainingEvents()
+      }
+    }
 
   @Test
   fun sortPreferenceShouldEmitInitialValue() {

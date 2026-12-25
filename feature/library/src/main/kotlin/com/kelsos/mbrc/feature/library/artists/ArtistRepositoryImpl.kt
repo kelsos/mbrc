@@ -41,6 +41,16 @@ class ArtistRepositoryImpl(
       it.toArtist()
     }
 
+  override fun getAlbumArtistsByGenre(
+    genreId: Long,
+    sortOrder: SortOrder
+  ): Flow<PagingData<Artist>> = paged({
+    when (sortOrder) {
+      SortOrder.ASC -> dao.getAlbumArtistsByGenreAsc(genreId)
+      SortOrder.DESC -> dao.getAlbumArtistsByGenreDesc(genreId)
+    }
+  }, key = { it.id }, loading = PagedLoading.JUMPABLE) { it.toArtist() }
+
   override fun getAll(): Flow<PagingData<Artist>> = getAll(SortOrder.ASC)
 
   override fun getAll(sortOrder: SortOrder): Flow<PagingData<Artist>> = paged({

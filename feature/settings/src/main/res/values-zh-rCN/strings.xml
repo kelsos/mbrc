@@ -93,6 +93,10 @@
   <string name="preferences_about_version">MusicBee Remote 版本</string>
   <string name="preferences_category_about">关于 MusicBee Remote</string>
   <string name="preferences_library_track_default_action_title">音乐库曲目操作</string>
+  <string name="setting_genre_tap_action">点按流派时的操作</string>
+  <string name="media__artists">艺术家</string>
+  <string name="media__albums">专辑</string>
+  <string name="media__tracks">曲目</string>
 
   <!-- Theme options -->
   <string name="theme_dark">深色</string>

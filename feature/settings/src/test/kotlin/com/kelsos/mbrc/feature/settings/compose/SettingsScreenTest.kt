@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
+import com.kelsos.mbrc.core.common.settings.GenreTapAction
 import com.kelsos.mbrc.core.common.settings.TrackAction
 import com.kelsos.mbrc.core.common.settings.VolumeStep
 import com.kelsos.mbrc.core.common.utilities.AppInfo
@@ -828,6 +829,8 @@ class TestSettingsActions(
   override val onShowAlbumArtistChanged: (Boolean) -> Unit = {},
   override val onTrackDefaultActionClick: () -> Unit = {},
   override val onTrackDefaultActionSelected: (TrackAction) -> Unit = {},
+  override val onGenreTapActionClick: () -> Unit = {},
+  override val onGenreTapActionSelected: (GenreTapAction) -> Unit = {},
   override val onNavigateToLicenses: () -> Unit = {},
   override val onNavigateToAppLicense: () -> Unit = {},
   override val onDismissDialog: () -> Unit = {}

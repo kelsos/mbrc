@@ -95,7 +95,7 @@ class QueueHandler(
         Queue.PlayArtist -> {
           action = Queue.AddAll
           path = track.src
-          trackRepository.getTrackPaths(TrackQuery.Artist(track.artist))
+          trackRepository.getTrackPaths(TrackQuery.Artist(track.displayArtist))
         }
 
         else -> {

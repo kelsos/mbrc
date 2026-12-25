@@ -6,10 +6,11 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
-import com.kelsos.mbrc.core.data.library.ARTIST_KEY
+import com.kelsos.mbrc.core.data.library.ALBUM_ARTIST_KEY
 import com.kelsos.mbrc.core.data.library.SECTION_COUNTS
 import com.kelsos.mbrc.core.data.library.SECTION_ORDER
 import com.kelsos.mbrc.core.data.library.SectionCount
+import com.kelsos.mbrc.core.data.library.TRACK_ARTIST_KEY
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -26,7 +27,7 @@ interface TrackDao {
   @Query(
     """
     $SECTION_COUNTS
-    SELECT $ARTIST_KEY AS sortKey FROM track
+    SELECT $TRACK_ARTIST_KEY AS sortKey FROM track
     $SECTION_ORDER
     """
   )
@@ -44,8 +45,7 @@ interface TrackDao {
   @Query(
     """
     $SECTION_COUNTS
-    SELECT CASE WHEN LOWER(album_artist) LIKE 'the %'
-      THEN SUBSTR(album_artist, 5) ELSE album_artist END AS sortKey FROM track
+    SELECT $ALBUM_ARTIST_KEY AS sortKey FROM track
     $SECTION_ORDER
     """
   )
@@ -162,11 +162,7 @@ interface TrackDao {
   @Query(
     """
     select * from track
-    order by
-      CASE
-        WHEN LOWER(artist) LIKE 'the %' THEN SUBSTR(artist, 5)
-        ELSE artist
-      END COLLATE NOCASE ASC,
+    order by $TRACK_ARTIST_KEY collate nocase asc,
       album collate nocase asc, disc asc, trackno asc
     """
   )
@@ -175,11 +171,7 @@ interface TrackDao {
   @Query(
     """
     select * from track
-    order by
-      CASE
-        WHEN LOWER(artist) LIKE 'the %' THEN SUBSTR(artist, 5)
-        ELSE artist
-      END COLLATE NOCASE DESC,
+    order by $TRACK_ARTIST_KEY collate nocase desc,
       album collate nocase asc, disc asc, trackno asc
     """
   )
@@ -214,11 +206,7 @@ interface TrackDao {
     """
     select * from track
     where title LIKE '%' || :term || '%' OR artist LIKE '%' || :term || '%'
-    order by
-      CASE
-        WHEN LOWER(artist) LIKE 'the %' THEN SUBSTR(artist, 5)
-        ELSE artist
-      END COLLATE NOCASE ASC,
+    order by $TRACK_ARTIST_KEY collate nocase asc,
       album collate nocase asc, disc asc, trackno asc
     """
   )
@@ -228,11 +216,7 @@ interface TrackDao {
     """
     select * from track
     where title LIKE '%' || :term || '%' OR artist LIKE '%' || :term || '%'
-    order by
-      CASE
-        WHEN LOWER(artist) LIKE 'the %' THEN SUBSTR(artist, 5)
-        ELSE artist
-      END COLLATE NOCASE DESC,
+    order by $TRACK_ARTIST_KEY collate nocase desc,
       album collate nocase asc, disc asc, trackno asc
     """
   )
@@ -260,11 +244,7 @@ interface TrackDao {
   @Query(
     """
     select * from track
-    order by
-      CASE
-        WHEN LOWER(album_artist) LIKE 'the %' THEN SUBSTR(album_artist, 5)
-        ELSE album_artist
-      END COLLATE NOCASE ASC,
+    order by $ALBUM_ARTIST_KEY collate nocase asc,
       album collate nocase asc, disc asc, trackno asc
     """
   )
@@ -273,11 +253,7 @@ interface TrackDao {
   @Query(
     """
     select * from track
-    order by
-      CASE
-        WHEN LOWER(album_artist) LIKE 'the %' THEN SUBSTR(album_artist, 5)
-        ELSE album_artist
-      END COLLATE NOCASE DESC,
+    order by $ALBUM_ARTIST_KEY collate nocase desc,
       album collate nocase asc, disc asc, trackno asc
     """
   )
@@ -287,11 +263,7 @@ interface TrackDao {
     """
     select * from track
     where title LIKE '%' || :term || '%' OR artist LIKE '%' || :term || '%'
-    order by
-      CASE
-        WHEN LOWER(album_artist) LIKE 'the %' THEN SUBSTR(album_artist, 5)
-        ELSE album_artist
-      END COLLATE NOCASE ASC,
+    order by $ALBUM_ARTIST_KEY collate nocase asc,
       album collate nocase asc, disc asc, trackno asc
     """
   )
@@ -301,13 +273,78 @@ interface TrackDao {
     """
     select * from track
     where title LIKE '%' || :term || '%' OR artist LIKE '%' || :term || '%'
-    order by
-      CASE
-        WHEN LOWER(album_artist) LIKE 'the %' THEN SUBSTR(album_artist, 5)
-        ELSE album_artist
-      END COLLATE NOCASE DESC,
+    order by $ALBUM_ARTIST_KEY collate nocase desc,
       album collate nocase asc, disc asc, trackno asc
     """
   )
   fun searchByAlbumArtistDesc(term: String): PagingSource<Int, TrackEntity>
+
+  // Sorted genre methods
+  @Query(
+    """
+    select * from track where genre = :genre
+    order by title collate nocase asc
+    """
+  )
+  fun getGenreTracksByTitleAsc(genre: String): PagingSource<Int, TrackEntity>
+
+  @Query(
+    """
+    select * from track where genre = :genre
+    order by title collate nocase desc
+    """
+  )
+  fun getGenreTracksByTitleDesc(genre: String): PagingSource<Int, TrackEntity>
+
+  @Query(
+    """
+    select * from track where genre = :genre
+    order by $TRACK_ARTIST_KEY collate nocase asc,
+      album collate nocase asc, disc asc, trackno asc
+    """
+  )
+  fun getGenreTracksByArtistAsc(genre: String): PagingSource<Int, TrackEntity>
+
+  @Query(
+    """
+    select * from track where genre = :genre
+    order by $TRACK_ARTIST_KEY collate nocase desc,
+      album collate nocase asc, disc asc, trackno asc
+    """
+  )
+  fun getGenreTracksByArtistDesc(genre: String): PagingSource<Int, TrackEntity>
+
+  @Query(
+    """
+    select * from track where genre = :genre
+    order by album collate nocase asc, disc asc, trackno asc
+    """
+  )
+  fun getGenreTracksByAlbumAsc(genre: String): PagingSource<Int, TrackEntity>
+
+  @Query(
+    """
+    select * from track where genre = :genre
+    order by album collate nocase desc, disc asc, trackno asc
+    """
+  )
+  fun getGenreTracksByAlbumDesc(genre: String): PagingSource<Int, TrackEntity>
+
+  @Query(
+    """
+    select * from track where genre = :genre
+    order by $ALBUM_ARTIST_KEY collate nocase asc,
+      album collate nocase asc, disc asc, trackno asc
+    """
+  )
+  fun getGenreTracksByAlbumArtistAsc(genre: String): PagingSource<Int, TrackEntity>
+
+  @Query(
+    """
+    select * from track where genre = :genre
+    order by $ALBUM_ARTIST_KEY collate nocase desc,
+      album collate nocase asc, disc asc, trackno asc
+    """
+  )
+  fun getGenreTracksByAlbumArtistDesc(genre: String): PagingSource<Int, TrackEntity>
 }

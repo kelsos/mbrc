@@ -102,6 +102,10 @@
   <string name="preferences_about_version">MusicBee Remote Version</string>
   <string name="preferences_category_about">About MusicBee Remote</string>
   <string name="preferences_library_track_default_action_title">Library Track Action</string>
+  <string name="setting_genre_tap_action">Genre Tap Action</string>
+  <string name="media__artists">Artists</string>
+  <string name="media__albums">Albums</string>
+  <string name="media__tracks">Tracks</string>
 
   <!-- Theme options -->
   <string name="theme_dark">Dark</string>

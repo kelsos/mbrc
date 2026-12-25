@@ -11,6 +11,7 @@ import com.kelsos.mbrc.core.common.settings.ArtistSortField
 import com.kelsos.mbrc.core.common.settings.ArtistSortPreference
 import com.kelsos.mbrc.core.common.settings.GenreSortField
 import com.kelsos.mbrc.core.common.settings.GenreSortPreference
+import com.kelsos.mbrc.core.common.settings.GenreTapAction
 import com.kelsos.mbrc.core.common.settings.SortPreference
 import com.kelsos.mbrc.core.common.settings.TrackAction
 import com.kelsos.mbrc.core.common.settings.TrackSortField
@@ -122,6 +123,12 @@ class SettingsManagerDataStore(
     TrackAction.fromString(actionString)
   }
 
+  override val genreTapActionFlow: Flow<GenreTapAction> = dataStore.data.map { preferences ->
+    GenreTapAction.fromString(
+      preferences[PreferenceKeys.GENRE_TAP_ACTION] ?: DefaultValues.GENRE_TAP_ACTION
+    )
+  }
+
   override val shouldDisplayOnlyArtists: Flow<Boolean> = dataStore.data.map { preferences ->
     preferences[PreferenceKeys.ALBUM_ARTISTS_ONLY] ?: DefaultValues.ALBUM_ARTISTS_ONLY
   }
@@ -215,6 +222,12 @@ class SettingsManagerDataStore(
   override suspend fun setLibraryTrackDefaultAction(action: TrackAction) {
     dataStore.edit { preferences ->
       preferences[PreferenceKeys.LIBRARY_TRACK_DEFAULT_ACTION] = action.value
+    }
+  }
+
+  override suspend fun setGenreTapAction(action: GenreTapAction) {
+    dataStore.edit { preferences ->
+      preferences[PreferenceKeys.GENRE_TAP_ACTION] = action.value
     }
   }
 

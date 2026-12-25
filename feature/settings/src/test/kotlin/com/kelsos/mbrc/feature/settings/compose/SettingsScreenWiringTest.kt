@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertWithMessage
+import com.kelsos.mbrc.core.common.settings.GenreTapAction
 import com.kelsos.mbrc.core.common.settings.TrackAction
 import com.kelsos.mbrc.core.common.settings.VolumeStep
 import com.kelsos.mbrc.core.common.utilities.AppInfo
@@ -56,6 +57,7 @@ class SettingsScreenWiringTest {
     every { debugLoggingEnabled } returns MutableStateFlow(false)
     every { incomingCallAction } returns MutableStateFlow(CallAction.None)
     every { trackDefaultAction } returns MutableStateFlow(TrackAction.PlayNow)
+    every { genreTapAction } returns MutableStateFlow(GenreTapAction.ALBUMS)
     every { halfStarRatingEnabled } returns MutableStateFlow(true)
     every { showRatingOnPlayerEnabled } returns MutableStateFlow(false)
     every { showAlbumArtistEnabled } returns MutableStateFlow(false)
@@ -106,6 +108,30 @@ class SettingsScreenWiringTest {
     composeRule.onNodeWithText(context.getString(R.string.theme_dark)).performClick()
 
     verify(exactly = 1) { viewModel.updateTheme(Theme.Dark) }
+    verify(exactly = 1) { viewModel.hideDialog() }
+  }
+
+  @Test
+  fun `the genre tap action row shows the stored action and opens its dialog`() {
+    showSettings()
+
+    composeRule.onNodeWithText(context.getString(R.string.media__albums)).assertExists()
+    composeRule.onNodeWithText(context.getString(R.string.setting_genre_tap_action))
+      .performScrollTo()
+      .performClick()
+
+    verify(exactly = 1) { viewModel.showDialog(SettingsDialogType.GenreTapAction) }
+  }
+
+  @Test
+  fun `picking a genre tap action saves it and closes the dialog`() {
+    visibleDialog.value = SettingsDialogType.GenreTapAction
+    showSettings()
+
+    composeRule.onNodeWithText(context.getString(R.string.media__artists)).assertExists()
+    composeRule.onNodeWithText(context.getString(R.string.media__tracks)).performClick()
+
+    verify(exactly = 1) { viewModel.updateGenreTapAction(GenreTapAction.TRACKS) }
     verify(exactly = 1) { viewModel.hideDialog() }
   }
 

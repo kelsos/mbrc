@@ -49,3 +49,12 @@ internal const val SECTION_COUNTS =
 internal const val SECTION_ORDER = ") GROUP BY initial ORDER BY initial COLLATE NOCASE"
 internal const val ARTIST_KEY =
   "CASE WHEN LOWER(artist) LIKE 'the %' THEN SUBSTR(artist, 5) ELSE artist END"
+private const val TRACK_ARTIST =
+  "CASE WHEN TRIM(artist) = '' THEN album_artist ELSE artist END"
+
+/** Orders tracks by the artist they display, see [com.kelsos.mbrc.core.data.library.track.Track]. */
+internal const val TRACK_ARTIST_KEY =
+  "CASE WHEN LOWER($TRACK_ARTIST) LIKE 'the %' THEN SUBSTR($TRACK_ARTIST, 5) " +
+    "ELSE $TRACK_ARTIST END"
+internal const val ALBUM_ARTIST_KEY =
+  "CASE WHEN LOWER(album_artist) LIKE 'the %' THEN SUBSTR(album_artist, 5) ELSE album_artist END"

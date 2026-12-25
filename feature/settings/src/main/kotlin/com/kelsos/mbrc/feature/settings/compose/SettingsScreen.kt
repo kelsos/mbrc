@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.kelsos.mbrc.core.common.settings.GenreTapAction
 import com.kelsos.mbrc.core.common.settings.TrackAction
 import com.kelsos.mbrc.core.common.settings.VolumeStep
 import com.kelsos.mbrc.core.common.utilities.AppInfo
@@ -82,6 +83,7 @@ data class SettingsContentState(
   val debugLoggingEnabled: Boolean = false,
   val incomingCallAction: CallAction = CallAction.None,
   val trackDefaultAction: TrackAction = TrackAction.PlayNow,
+  val genreTapAction: GenreTapAction = GenreTapAction.ARTISTS,
   val halfStarRatingEnabled: Boolean = true,
   val showRatingOnPlayerEnabled: Boolean = false,
   val showAlbumArtistEnabled: Boolean = false,
@@ -108,6 +110,8 @@ interface ISettingsActions {
   val onShowAlbumArtistChanged: (Boolean) -> Unit
   val onTrackDefaultActionClick: () -> Unit
   val onTrackDefaultActionSelected: (TrackAction) -> Unit
+  val onGenreTapActionClick: () -> Unit
+  val onGenreTapActionSelected: (GenreTapAction) -> Unit
   val onNavigateToLicenses: () -> Unit
   val onNavigateToAppLicense: () -> Unit
   val onDismissDialog: () -> Unit
@@ -132,6 +136,8 @@ object EmptySettingsActions : ISettingsActions {
   override val onShowAlbumArtistChanged: (Boolean) -> Unit = {}
   override val onTrackDefaultActionClick: () -> Unit = {}
   override val onTrackDefaultActionSelected: (TrackAction) -> Unit = {}
+  override val onGenreTapActionClick: () -> Unit = {}
+  override val onGenreTapActionSelected: (GenreTapAction) -> Unit = {}
   override val onNavigateToLicenses: () -> Unit = {}
   override val onNavigateToAppLicense: () -> Unit = {}
   override val onDismissDialog: () -> Unit = {}
@@ -202,6 +208,7 @@ private fun collectSettingsContentState(viewModel: SettingsViewModel): SettingsC
   val debugLoggingEnabled by viewModel.debugLoggingEnabled.collectAsStateWithLifecycle()
   val incomingCallAction by viewModel.incomingCallAction.collectAsStateWithLifecycle()
   val trackDefaultAction by viewModel.trackDefaultAction.collectAsStateWithLifecycle()
+  val genreTapAction by viewModel.genreTapAction.collectAsStateWithLifecycle()
   val halfStarRatingEnabled by viewModel.halfStarRatingEnabled.collectAsStateWithLifecycle()
   val showRatingOnPlayerEnabled by viewModel.showRatingOnPlayerEnabled.collectAsStateWithLifecycle()
   val showAlbumArtistEnabled by viewModel.showAlbumArtistEnabled.collectAsStateWithLifecycle()
@@ -215,6 +222,7 @@ private fun collectSettingsContentState(viewModel: SettingsViewModel): SettingsC
     debugLoggingEnabled = debugLoggingEnabled,
     incomingCallAction = incomingCallAction,
     trackDefaultAction = trackDefaultAction,
+    genreTapAction = genreTapAction,
     halfStarRatingEnabled = halfStarRatingEnabled,
     showRatingOnPlayerEnabled = showRatingOnPlayerEnabled,
     showAlbumArtistEnabled = showAlbumArtistEnabled,
@@ -254,6 +262,10 @@ private class ViewModelSettingsActions(
   }
   override val onTrackDefaultActionSelected: (TrackAction) -> Unit =
     viewModel::updateTrackDefaultAction
+  override val onGenreTapActionClick: () -> Unit = {
+    viewModel.showDialog(SettingsDialogType.GenreTapAction)
+  }
+  override val onGenreTapActionSelected: (GenreTapAction) -> Unit = viewModel::updateGenreTapAction
   override val onDismissDialog: () -> Unit = viewModel::hideDialog
 }
 
@@ -314,7 +326,9 @@ fun SettingsScreenContent(
       // Library Settings Section
       LibraryContentSection(
         trackDefaultAction = state.trackDefaultAction,
-        onTrackDefaultActionClick = actions.onTrackDefaultActionClick
+        genreTapAction = state.genreTapAction,
+        onTrackDefaultActionClick = actions.onTrackDefaultActionClick,
+        onGenreTapActionClick = actions.onGenreTapActionClick
       )
 
       SettingsDivider()
@@ -373,6 +387,18 @@ fun SettingsScreenContent(
       currentAction = state.trackDefaultAction,
       onActionSelected = { action ->
         actions.onTrackDefaultActionSelected(action)
+        actions.onDismissDialog()
+      },
+      onDismiss = actions.onDismissDialog
+    )
+
+    SettingsDialogType.GenreTapAction -> RadioSelectionDialog(
+      title = stringResource(R.string.setting_genre_tap_action),
+      values = GenreTapAction.entries.map { it.value }.toTypedArray(),
+      labels = GenreTapAction.entries.map { genreTapActionLabel(it) }.toTypedArray(),
+      currentValue = state.genreTapAction.value,
+      onValueSelected = {
+        actions.onGenreTapActionSelected(GenreTapAction.fromString(it))
         actions.onDismissDialog()
       },
       onDismiss = actions.onDismissDialog
@@ -492,13 +518,21 @@ private fun RatingContentSection(
 @Composable
 private fun LibraryContentSection(
   trackDefaultAction: TrackAction,
-  onTrackDefaultActionClick: () -> Unit
+  genreTapAction: GenreTapAction,
+  onTrackDefaultActionClick: () -> Unit,
+  onGenreTapActionClick: () -> Unit
 ) {
   SettingsSection(title = stringResource(R.string.common_library)) {
     SettingsItem(
       title = stringResource(R.string.preferences_library_track_default_action_title),
       subtitle = getTrackActionDisplayName(trackDefaultAction),
       onClick = onTrackDefaultActionClick
+    )
+
+    SettingsItem(
+      title = stringResource(R.string.setting_genre_tap_action),
+      subtitle = genreTapActionLabel(genreTapAction),
+      onClick = onGenreTapActionClick
     )
   }
 }
@@ -792,6 +826,13 @@ private fun getTrackActionDisplayName(trackAction: TrackAction): String = when (
   TrackAction.QueueLast -> stringResource(R.string.menu_queue_last)
   TrackAction.PlayNow -> stringResource(R.string.menu_play)
   TrackAction.PlayNowQueueAll -> stringResource(R.string.menu_play_queue_all)
+}
+
+@Composable
+private fun genreTapActionLabel(action: GenreTapAction): String = when (action) {
+  GenreTapAction.ARTISTS -> stringResource(R.string.media__artists)
+  GenreTapAction.ALBUMS -> stringResource(R.string.media__albums)
+  GenreTapAction.TRACKS -> stringResource(R.string.media__tracks)
 }
 
 private fun hasPhonePermission(context: Context): Boolean = ContextCompat.checkSelfPermission(

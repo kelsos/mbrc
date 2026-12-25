@@ -19,7 +19,11 @@ data class Track(
   val genre: String,
   val year: String,
   val id: Long
-)
+) {
+  /** The track artist, or the album artist when the track has none. */
+  val displayArtist: String
+    get() = artist.ifBlank { albumArtist }
+}
 
 @Entity(tableName = "track", indices = [Index("src", name = "track_src_index", unique = true)])
 data class TrackEntity(

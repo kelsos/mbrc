@@ -54,6 +54,34 @@ class TrackRepositoryImpl(
       ) { it.toTrack() }
   }
 
+  override fun getGenreTracks(
+    genre: String,
+    field: TrackSortField,
+    order: SortOrder
+  ): Flow<PagingData<Track>> = paged({
+    when (field) {
+      TrackSortField.TITLE -> when (order) {
+        SortOrder.ASC -> dao.getGenreTracksByTitleAsc(genre)
+        SortOrder.DESC -> dao.getGenreTracksByTitleDesc(genre)
+      }
+
+      TrackSortField.ARTIST -> when (order) {
+        SortOrder.ASC -> dao.getGenreTracksByArtistAsc(genre)
+        SortOrder.DESC -> dao.getGenreTracksByArtistDesc(genre)
+      }
+
+      TrackSortField.ALBUM -> when (order) {
+        SortOrder.ASC -> dao.getGenreTracksByAlbumAsc(genre)
+        SortOrder.DESC -> dao.getGenreTracksByAlbumDesc(genre)
+      }
+
+      TrackSortField.ALBUM_ARTIST -> when (order) {
+        SortOrder.ASC -> dao.getGenreTracksByAlbumArtistAsc(genre)
+        SortOrder.DESC -> dao.getGenreTracksByAlbumArtistDesc(genre)
+      }
+    }
+  }, key = { it.id }, loading = PagedLoading.JUMPABLE) { it.toTrack() }
+
   override suspend fun getRemote(progress: Progress?) {
     withContext(dispatchers.network) {
       val added = withContext(dispatchers.database) { dao.nextRefreshMarker(epoch()) }

@@ -4,6 +4,9 @@ import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
@@ -177,6 +180,24 @@ class QueueMenuTest {
         context.getString(R.string.menu_play_queue_all)
       )
       .inOrder()
+  }
+
+  @Test
+  fun `a track row falls back from the artist to the album artist to unknown`() {
+    val unknown = context.getString(R.string.unknown_artist)
+    val rows = listOf(
+      track.copy(albumArtist = "Various") to "Artist",
+      track.copy(artist = "", albumArtist = "Various") to "Various",
+      track.copy(artist = " ", albumArtist = "Various") to "Various",
+      track.copy(artist = "", albumArtist = " ") to unknown
+    )
+    var row by mutableStateOf(rows.first().first)
+    composeRule.setContent { TrackListItem(row, onClick = {}, onQueue = {}, showAlbum = false) }
+
+    for ((next, artist) in rows) {
+      row = next
+      composeRule.onNodeWithText(artist).assertExists()
+    }
   }
 
   @Test

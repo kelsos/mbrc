@@ -65,6 +65,7 @@ fun LibraryScreen(
   onOpenDrawer: () -> Unit,
   onNavigateToGenreArtists: (Genre) -> Unit,
   onNavigateToGenreAlbums: (Genre) -> Unit,
+  onNavigateToGenreTracks: (Genre) -> Unit,
   onNavigateToArtistAlbums: (Artist) -> Unit,
   onNavigateToAlbumTracks: (Album) -> Unit,
   onNavigateToPlayer: () -> Unit,
@@ -249,6 +250,7 @@ fun LibraryScreen(
       onDismissSortSheet = { showSortSheet = false },
       onNavigateToGenreArtists = onNavigateToGenreArtists,
       onNavigateToGenreAlbums = onNavigateToGenreAlbums,
+      onNavigateToGenreTracks = onNavigateToGenreTracks,
       onNavigateToArtistAlbums = onNavigateToArtistAlbums,
       onNavigateToAlbumTracks = onNavigateToAlbumTracks,
       onNavigateToPlayer = onNavigateToPlayer,
@@ -348,6 +350,7 @@ private fun LibraryContent(
   onDismissSortSheet: () -> Unit,
   onNavigateToGenreArtists: (Genre) -> Unit,
   onNavigateToGenreAlbums: (Genre) -> Unit,
+  onNavigateToGenreTracks: (Genre) -> Unit,
   onNavigateToArtistAlbums: (Artist) -> Unit,
   onNavigateToAlbumTracks: (Album) -> Unit,
   onNavigateToPlayer: () -> Unit,
@@ -380,6 +383,7 @@ private fun LibraryContent(
         onDismissSortSheet = onDismissSortSheet,
         onNavigateToGenreArtists = onNavigateToGenreArtists,
         onNavigateToGenreAlbums = onNavigateToGenreAlbums,
+        onNavigateToGenreTracks = onNavigateToGenreTracks,
         onNavigateToArtistAlbums = onNavigateToArtistAlbums,
         onNavigateToAlbumTracks = onNavigateToAlbumTracks,
         onSync = onSync
@@ -403,6 +407,7 @@ private fun LibraryTabPage(
   onDismissSortSheet: () -> Unit,
   onNavigateToGenreArtists: (Genre) -> Unit,
   onNavigateToGenreAlbums: (Genre) -> Unit,
+  onNavigateToGenreTracks: (Genre) -> Unit,
   onNavigateToArtistAlbums: (Artist) -> Unit,
   onNavigateToAlbumTracks: (Album) -> Unit,
   onSync: () -> Unit
@@ -414,6 +419,7 @@ private fun LibraryTabPage(
       showSortSheet = showSortSheet,
       onNavigateToGenreArtists = onNavigateToGenreArtists,
       onNavigateToGenreAlbums = onNavigateToGenreAlbums,
+      onNavigateToGenreTracks = onNavigateToGenreTracks,
       onDismissSortSheet = onDismissSortSheet,
       onSync = onSync
     )

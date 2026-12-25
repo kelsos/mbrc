@@ -229,7 +229,7 @@ fun TrackListItem(
 ) {
   var menuExpanded by remember { mutableStateOf(false) }
   val title = track.title.ifEmpty { stringResource(R.string.unknown_title) }
-  val artist = track.artist.ifEmpty { stringResource(R.string.unknown_artist) }
+  val artist = track.displayArtist.ifBlank { stringResource(R.string.unknown_artist) }
   val subtitle = if (showAlbum) {
     val album = track.album.ifEmpty { stringResource(R.string.unknown_album) }
     "$artist - $album"

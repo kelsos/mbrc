@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.Flow
 interface LibrarySettings {
   val shouldDisplayOnlyArtists: Flow<Boolean>
   val libraryTrackDefaultActionFlow: Flow<TrackAction>
+  val genreTapActionFlow: Flow<GenreTapAction>
   suspend fun setShouldDisplayOnlyAlbumArtist(onlyAlbumArtist: Boolean)
 
   // Library sorting preferences

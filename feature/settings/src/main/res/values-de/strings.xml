@@ -101,6 +101,10 @@
   <string name="preferences_about_version">Version von MusicBee Remote</string>
   <string name="preferences_category_about">Über MusicBee Remote</string>
   <string name="preferences_library_track_default_action_title">Aktion für Titel in der Mediathek</string>
+  <string name="setting_genre_tap_action">Aktion beim Tippen auf ein Genre</string>
+  <string name="media__artists">Interpreten</string>
+  <string name="media__albums">Alben</string>
+  <string name="media__tracks">Titel</string>
 
   <!-- Theme options -->
   <string name="theme_dark">Dunkel</string>

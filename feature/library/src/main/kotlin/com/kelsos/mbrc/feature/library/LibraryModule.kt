@@ -23,6 +23,7 @@ import com.kelsos.mbrc.feature.library.genres.GenreRepositoryImpl
 import com.kelsos.mbrc.feature.library.queue.QueueHandler
 import com.kelsos.mbrc.feature.library.tracks.AlbumTracksViewModel
 import com.kelsos.mbrc.feature.library.tracks.BrowseTrackViewModel
+import com.kelsos.mbrc.feature.library.tracks.GenreTracksViewModel
 import com.kelsos.mbrc.feature.library.tracks.TrackRepositoryImpl
 import org.koin.androidx.workmanager.dsl.workerOf
 import org.koin.core.module.dsl.bind
@@ -70,6 +71,7 @@ val libraryModule = module {
   viewModelOf(::BrowseTrackViewModel)
   viewModelOf(::GenreArtistsViewModel)
   viewModelOf(::GenreAlbumsViewModel)
+  viewModelOf(::GenreTracksViewModel)
   viewModelOf(::ArtistAlbumsViewModel)
   viewModelOf(::AlbumTracksViewModel)
 }

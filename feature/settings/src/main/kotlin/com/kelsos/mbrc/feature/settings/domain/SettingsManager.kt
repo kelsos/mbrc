@@ -2,6 +2,7 @@ package com.kelsos.mbrc.feature.settings.domain
 
 import com.kelsos.mbrc.core.common.settings.ArtistDisplaySettings
 import com.kelsos.mbrc.core.common.settings.ChangeLogChecker
+import com.kelsos.mbrc.core.common.settings.GenreTapAction
 import com.kelsos.mbrc.core.common.settings.LibrarySettings
 import com.kelsos.mbrc.core.common.settings.TrackAction
 import com.kelsos.mbrc.core.common.settings.VolumeSettings
@@ -39,6 +40,7 @@ interface SettingsManager :
   suspend fun setPluginUpdateCheck(enabled: Boolean)
   suspend fun setIncomingCallAction(action: CallAction)
   suspend fun setLibraryTrackDefaultAction(action: TrackAction)
+  suspend fun setGenreTapAction(action: GenreTapAction)
   override suspend fun setShouldDisplayOnlyAlbumArtist(onlyAlbumArtist: Boolean)
   suspend fun setHalfStarRating(enabled: Boolean)
   suspend fun setShowRatingOnPlayer(enabled: Boolean)

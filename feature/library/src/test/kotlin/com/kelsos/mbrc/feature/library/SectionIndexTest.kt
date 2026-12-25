@@ -97,6 +97,29 @@ class SectionIndexTest {
     tracks.albumArtistSections().assertSections("D", "D")
     artists.artistSections().assertSections("A", "D", "Z")
     artists.albumArtistSections().assertSections("D")
+    tracks.insertAll(
+      listOf(
+        track.copy(albumArtist = "Various Artists", src = "three"),
+        track.copy(albumArtist = "", src = "four")
+      )
+    )
+    artists.albumArtistSections().assertSections("D", "V")
+  }
+
+  @Test
+  fun `a track without an artist counts under its album artist`() = runTest {
+    val tracks = database.trackDao()
+    val track = TrackEntity("Moss", "One", "one", 1, 1, "Zeta", "Album", "", "", "")
+    tracks.insertAll(
+      listOf(
+        track,
+        track.copy(artist = "", src = "two"),
+        track.copy(artist = " ", albumArtist = "The Beatles", src = "three"),
+        track.copy(artist = "", albumArtist = "", src = "four")
+      )
+    )
+
+    tracks.artistSections().assertSections("#", "B", "M", "Z")
   }
 
   private suspend fun Flow<List<SectionCount>>.assertSections(vararg labels: String) {
